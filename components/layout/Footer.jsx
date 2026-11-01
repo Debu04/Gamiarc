@@ -19,8 +19,8 @@ export default function Footer() {
             </Link>
             <p className="text-[#475569] text-xs leading-relaxed mb-4">Architecting Digital Ecosystems</p>
             <div className="space-y-1.5 text-xs text-[#475569]">
-              <p>contact@qlexia.com</p>
-              <p>Remote, Global</p>
+              <p>contact@gamiarc.com</p>
+              <p>Cortenity Platforms</p>
             </div>
           </div>
 
@@ -50,7 +50,7 @@ export default function Footer() {
 
           {/* Live Projects */}
           <div className="flex flex-col items-center md:items-start">
-            <h4 className="text-white font-semibold text-sm mb-5">Live Projects</h4>
+            <h4 className="text-white font-semibold text-sm mb-5">Other Platforms</h4>
             <ul className="space-y-3 text-sm text-[#475569]">
               <li>
                 <span className="hover:text-[#2563eb] transition-colors cursor-pointer">AI Art Revolution</span>
@@ -63,16 +63,13 @@ export default function Footer() {
 
           {/* Try Our Tools */}
           <div className="flex flex-col items-center md:items-start">
-            <h4 className="text-white font-semibold text-sm mb-5">Try Our Tools</h4>
+            <h4 className="text-white font-semibold text-sm mb-5">Try Our AI Tools</h4>
             <ul className="space-y-3 text-sm text-[#475569]">
               <li>
                 <span className="hover:text-[#2563eb] transition-colors cursor-pointer">Realistic AI Photography</span>
               </li>
               <li>
-                <span className="hover:text-[#2563eb] transition-colors cursor-pointer">Mood to AI Prompt</span>
-              </li>
-              <li>
-                <span className="hover:text-[#2563eb] transition-colors cursor-pointer">Caption Generator</span>
+                <span className="hover:text-[#2563eb] transition-colors cursor-pointer">AI Post Generator</span>
               </li>
               <li>
                 <span className="hover:text-[#2563eb] transition-colors font-semibold text-[#2563eb] cursor-pointer">
@@ -85,17 +82,17 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 text-xs text-[#334155] gap-4">
-          <p>&copy; 2026 Gamiarc. By AI Artz</p>
+          <p>&copy; 2026 Gamiarc. All rights reserved.</p>
 
           <div className="flex items-center gap-5">
             {/* Facebook */}
-            <a href="#" aria-label="Facebook" className="text-[#475569] hover:text-white transition-colors">
+            <a href="https://www.facebook.com/profile.php?id=100095373164605" aria-label="Facebook" className="text-[#475569] hover:text-white transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
               </svg>
             </a>
             {/* Instagram */}
-            <a href="#" aria-label="Instagram" className="text-[#475569] hover:text-white transition-colors">
+            <a href="https://www.instagram.com/ai.artz70/" aria-label="Instagram" className="text-[#475569] hover:text-white transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path
                   fillRule="evenodd"
@@ -105,13 +102,13 @@ export default function Footer() {
               </svg>
             </a>
             {/* X (Twitter) */}
-            <a href="#" aria-label="X (Twitter)" className="text-[#475569] hover:text-white transition-colors">
+            <a href="https://x.com/ai_artz70" aria-label="X (Twitter)" className="text-[#475569] hover:text-white transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932 6.064-6.932zm-1.291 19.497h2.039L6.486 3.24H4.298l13.312 17.41z" />
               </svg>
             </a>
             {/* LinkedIn */}
-            <a href="#" aria-label="LinkedIn" className="text-[#475569] hover:text-white transition-colors">
+            <a href="https://in.linkedin.com/company/cortenity" aria-label="LinkedIn" className="text-[#475569] hover:text-white transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
               </svg>
