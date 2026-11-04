@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { loadGameData, saveGameData } from '../../lib/storage';
+import { loadGameData, saveGameData } from '../../../lib/storage';
 
 const HUMAN = 'X';
 const BOT = 'O';

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 
 const PODIUM = [
   {
@@ -96,12 +97,12 @@ export default function LeaderboardsPage() {
             <p className="text-xs text-[#94a3b8]">Live competitive rankings will launch in an upcoming release. Preview the mock interface below.</p>
           </div>
         </div>
-        <a
+        <Link
           href="/games"
           className="px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold whitespace-nowrap transition-colors flex-shrink-0"
         >
           Play Games
-        </a>
+        </Link>
       </div>
 
       {/* ===== HEADER & PERIOD FILTERS ===== */}

@@ -31,7 +31,7 @@ export default function HomePage() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#a855f7]"></span>
           </span>
           <span className="text-[0.65rem] font-semibold tracking-[0.2em] text-[#c084fc] uppercase">
-            New Platform Update V2.0
+            Simple Games. Instant Fun.
           </span>
         </div>
 
@@ -43,8 +43,7 @@ export default function HomePage() {
         </h1>
 
         <p className="text-[#94a3b8] text-base md:text-lg max-w-xl mx-auto mb-10 leading-relaxed">
-          Experience premium glassmorphic gaming with neon aesthetics. Play the most addictive mini-games right from your
-          browser.
+          Step into a gaming universe built for instant, no-download fun. Challenge yourself with free puzzles, logic games, and classic strategy titles right in your web browser.
         </p>
 
         {/* CTA Buttons */}
@@ -152,7 +151,7 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-white font-bold mb-2">Always Free</h3>
                 <p className="text-[#64748b] text-sm leading-relaxed">
-                  200+ premium mini-games with zero paywalls. Earn daily rewards just for playing.
+                  Premium mini-games with zero paywalls. Earn daily rewards just for playing.
                 </p>
               </div>
             </div>
