@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 
+const DEFAULT_COVER = '/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp';
+const DEFAULT_ALT = 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games';
+
 export default function GameCard({ game, variant = 'standard' }) {
   // Published games that are playable
   const isAvailable = game.status === 'published';
@@ -50,8 +53,14 @@ export default function GameCard({ game, variant = 'standard' }) {
           )}
 
           <img
-            src={game.thumbnail}
-            alt={`${game.name} – Free browser game`}
+            src={game.thumbnail || DEFAULT_COVER}
+            alt={`${game.name} – Free browser game on Gamiarc`}
+            onError={(e) => {
+              if (e.currentTarget.src !== DEFAULT_COVER) {
+                e.currentTarget.src = DEFAULT_COVER;
+                e.currentTarget.alt = DEFAULT_ALT;
+              }
+            }}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
           />
         </div>
@@ -115,8 +124,14 @@ export default function GameCard({ game, variant = 'standard' }) {
           style={{ backgroundColor: `${accentColor}26` }}
         ></div>
         <img
-          src={game.thumbnail}
-          alt={`Play ${game.name} online free`}
+          src={game.thumbnail || DEFAULT_COVER}
+          alt={`Play ${game.name} online free on Gamiarc`}
+          onError={(e) => {
+            if (e.currentTarget.src !== DEFAULT_COVER) {
+              e.currentTarget.src = DEFAULT_COVER;
+              e.currentTarget.alt = DEFAULT_ALT;
+            }
+          }}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
         />
       </div>

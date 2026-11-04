@@ -1,0 +1,194 @@
+import Link from 'next/link';
+
+export const metadata = {
+  title: 'Terms of Service – Gamiarc & Cortenity Platforms',
+  description:
+    'Comprehensive Terms of Service for Gamiarc by Cortenity Platforms. Learn about acceptable use, fair play policies, intellectual property rights, and governing law.',
+  keywords: 'gamiarc terms of service, cortenity terms, browser games terms, fair play policy, gaming legal agreement',
+};
+
+export default function TermsOfServicePage() {
+  return (
+    <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-[#cbd5e1]">
+      {/* ===== HEADER ===== */}
+      <div className="text-center pb-6 mb-8 relative">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-white/[0.03] rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div className="inline-flex items-center gap-2.5 version-badge px-5 py-2 rounded-full mb-6 relative z-10">
+          <span className="w-2 h-2 rounded-full bg-[#a855f7] animate-pulse"></span>
+          <span className="text-[0.65rem] font-semibold tracking-[0.2em] text-[#d8b4fe] uppercase">
+            User Agreement & Service Terms
+          </span>
+        </div>
+
+        <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.08] mb-4 relative z-10">
+          Terms of <span className="hero-title-grad">Service</span>
+        </h1>
+
+        <p className="text-xs sm:text-sm text-[#64748b] leading-relaxed relative z-10 max-w-xl mx-auto">
+          Effective Date: January 1, 2026 &bull; Last Revised: November 2026 &bull; Entity: Cortenity Platforms (Subhra Prakash Mohanty as AI Artz)
+        </p>
+      </div>
+
+      {/* ===== QUICK SUMMARY BANNER ===== */}
+      <div className="game-card rounded-2xl p-6 sm:p-7 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-[#a855f7]/25">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#c084fc] block mb-1">
+            Fair & Transparent Rules
+          </span>
+          <h2 className="text-lg font-bold text-white mb-2">Free Online Entertainment with Zero Paywalls</h2>
+          <p className="text-xs sm:text-sm text-[#94a3b8] leading-relaxed max-w-2xl">
+            By visiting Gamiarc and playing our browser mini-games, you agree to these Terms of Service. Our commitment is to maintain high-speed, free, and accessible gaming while protecting our community and intellectual property.
+          </p>
+        </div>
+        <Link
+          href="/games"
+          className="px-6 py-2.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold whitespace-nowrap transition-colors flex-shrink-0"
+        >
+          Explore Games
+        </Link>
+      </div>
+
+      {/* ===== DETAILED ARTICLES (Consistent Game-Card Modules) ===== */}
+      <div className="space-y-5 text-sm leading-relaxed">
+        {/* Article 1 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">1.</span> Acceptance of Terms & Eligibility
+          </h2>
+          <p className="text-[#94a3b8] mb-3">
+            These Terms of Service (&ldquo;Terms&rdquo;) constitute a legally binding agreement between you (&ldquo;User,&rdquo; &ldquo;Player,&rdquo; or &ldquo;You&rdquo;) and <strong className="text-white">Cortenity Platforms</strong> (&ldquo;Company,&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;), under the leadership of founder <strong className="text-white">Subhra Prakash Mohanty</strong> (operating professionally as <strong className="text-white">AI Artz</strong>), governing your access to and use of <code className="text-white">gamiarc.com</code> (&ldquo;Platform&rdquo;) and its associated game modules.
+          </p>
+          <p className="text-[#94a3b8]">
+            You must be at least <strong className="text-white">13 years of age</strong> to access or use the Platform. By using Gamiarc, you affirm that you meet this age threshold and agree to comply fully with these Terms and our <Link href="/privacy-policy" className="text-[#3b82f6] hover:underline">Privacy Policy</Link>.
+          </p>
+        </section>
+
+        {/* Article 2 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">2.</span> License Grant & Permitted Personal Use
+          </h2>
+          <p className="text-[#94a3b8] mb-3">
+            Subject to your continuous compliance with these Terms, Cortenity Platforms grants you a limited, non-exclusive, non-transferable, revocable license to access, view, and play Gamiarc games solely for your personal, non-commercial entertainment through standard consumer web browsers.
+          </p>
+          <p className="text-[#94a3b8]">
+            No rights or licenses are granted by implication or otherwise, and all rights not expressly granted to you are reserved by Cortenity Platforms.
+          </p>
+        </section>
+
+        {/* Article 3 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">3.</span> Fair Play & Acceptable Use Policy
+          </h2>
+          <p className="text-[#94a3b8] mb-4">
+            To preserve the integrity and enjoyment of Gamiarc for all players, you agree that you will <strong className="text-white">NOT</strong>:
+          </p>
+          <div className="space-y-3 text-xs sm:text-sm">
+            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-start gap-3">
+              <span className="text-red-400 font-bold">&#10005;</span>
+              <div>
+                <strong className="text-white block mb-0.5">Automated Botting & Cheating</strong>
+                <p className="text-[#94a3b8]">Deploy headless scripts, macros, auto-clickers, or automated bots to simulate gameplay or artificially inflate match statistics.</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-start gap-3">
+              <span className="text-red-400 font-bold">&#10005;</span>
+              <div>
+                <strong className="text-white block mb-0.5">Infrastructure Abuse & Scraping</strong>
+                <p className="text-[#94a3b8]">Launch denial-of-service attacks, reverse-engineer proprietary game loops, or scrape game assets for unauthorized rehosting.</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-start gap-3">
+              <span className="text-red-400 font-bold">&#10005;</span>
+              <div>
+                <strong className="text-white block mb-0.5">Defamation & Malicious Exploits</strong>
+                <p className="text-[#94a3b8]">Enter offensive, hateful, or abusive player nicknames, or attempt to inject malicious code via client storage or input fields.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Article 4 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">4.</span> Intellectual Property & Proprietary Rights
+          </h2>
+          <p className="text-[#94a3b8] mb-3">
+            All visual designs, glassmorphic UI components, graphics, color palettes, sound designs, original logos, brand artwork (including <code className="text-white">logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp</code> and <code className="text-white">black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp</code>), and custom software code on Gamiarc are the exclusive intellectual property of <strong className="text-white">Cortenity Platforms</strong> and founder <strong className="text-white">Subhra Prakash Mohanty (AI Artz)</strong>.
+          </p>
+          <p className="text-[#94a3b8]">
+            While classic game rules (such as Ludo and Tic-Tac-Toe) exist in the public domain, our specific code implementations, board geometries, SVG token rendering algorithms, and aesthetic presentation are protected under Indian and international copyright and intellectual property treaties.
+          </p>
+        </section>
+
+        {/* Article 5 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">5.</span> External Ecosystem & Third-Party Links
+          </h2>
+          <p className="text-[#94a3b8] mb-3">
+            Gamiarc includes links to companion platforms operated under the Cortenity umbrella (such as <a href="https://qlexia.com" target="_blank" rel="noopener noreferrer" className="text-[#3b82f6] hover:underline">Qlexia.com</a>, <a href="https://aiartrevolution.com" target="_blank" rel="noopener noreferrer" className="text-[#3b82f6] hover:underline">AI Art Revolution</a>, and <a href="https://bestoftrend.com" target="_blank" rel="noopener noreferrer" className="text-[#3b82f6] hover:underline">Best of Trend</a>) as well as third-party social networks.
+          </p>
+          <p className="text-[#94a3b8]">
+            Each external platform operates under its own published terms and privacy statements. We encourage you to review the policies of any destination site you visit.
+          </p>
+        </section>
+
+        {/* Article 6 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">6.</span> Disclaimer of Warranties (&ldquo;AS-IS&rdquo;)
+          </h2>
+          <p className="text-[#94a3b8] mb-3">
+            The Platform, its games, and all content are provided on an <strong className="text-white">&ldquo;AS IS&rdquo;</strong> and <strong className="text-white">&ldquo;AS AVAILABLE&rdquo;</strong> basis without warranties of any kind, whether express or implied.
+          </p>
+          <p className="text-[#94a3b8]">
+            Cortenity Platforms expressly disclaims all warranties, including but not limited to merchantability, fitness for a particular purpose, non-infringement, and uninterrupted or error-free browser operation.
+          </p>
+        </section>
+
+        {/* Article 7 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">7.</span> Limitation of Liability
+          </h2>
+          <p className="text-[#94a3b8]">
+            To the maximum extent permitted under applicable law, in no event shall Cortenity Platforms, its affiliates, founder Subhra Prakash Mohanty, or licensors be liable for any indirect, punitive, incidental, special, exemplary, or consequential damages arising out of or related to your use of or inability to use Gamiarc.
+          </p>
+        </section>
+
+        {/* Article 8 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-white mb-3 flex items-center gap-2">
+            <span className="text-[#a855f7]">8.</span> Governing Law & Judicial Jurisdiction
+          </h2>
+          <p className="text-[#94a3b8]">
+            These Terms shall be governed by, construed, and enforced in accordance with the <strong className="text-white">laws of India</strong>, without regard to conflict of law principles. You agree that any dispute or claim arising out of or in connection with these Terms or the Platform shall be subject to the exclusive jurisdiction of the competent courts of India.
+          </p>
+        </section>
+
+        {/* Article 9 */}
+        <section className="game-card rounded-2xl p-6 sm:p-7 space-y-2 border-[#a855f7]/25">
+          <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span className="text-[#a855f7]">9.</span> Legal Notices & Corporate Inquiries
+          </h2>
+          <p className="text-[#94a3b8] text-sm leading-relaxed">
+            For questions concerning these Terms, copyright enforcement, or partnership agreements:
+          </p>
+          <div className="pt-2 text-sm">
+            <p className="text-white font-semibold">
+              Legal Desk: <a href="mailto:contact@gamiarc.com" className="text-[#3b82f6] hover:underline">contact@gamiarc.com</a>
+            </p>
+            <p className="text-[#94a3b8] text-xs mt-1">
+              Organization: Cortenity Platforms &bull; Founder: Subhra Prakash Mohanty (AI Artz) &bull; Corporate Portal: <a href="https://cortenity.com" target="_blank" rel="noopener noreferrer" className="text-[#3b82f6] hover:underline">cortenity.com</a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import UpcomingModal from '../common/UpcomingModal';
@@ -33,13 +34,16 @@ export default function Navbar() {
       <header className="fixed top-0 w-full z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/[0.06]">
         <div className="w-full px-6 h-16 flex items-center justify-between md:grid md:grid-cols-3">
           {/* LEFT: Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-white rounded-md flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-black" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V9.236a1 1 0 00-1.447-.894l-4 2a1 1 0 00-.553.894V17zM15.211 6.276a1 1 0 000-1.788l-4.764-2.382a1 1 0 00-.894 0L4.789 4.488a1 1 0 000 1.788l4.764 2.382a1 1 0 00.894 0l4.764-2.382zM4.447 8.342A1 1 0 003 9.236V15a1 1 0 00.553.894l4 2A1 1 0 009 17v-5.764a1 1 0 00-.553-.894l-4-2z" />
-              </svg>
-            </div>
-            <span className="font-black text-white text-[1.05rem] tracking-tight">
+          <Link href="/" className="flex items-center gap-[0.2rem] group">
+            <Image
+              src="/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp"
+              alt="Gamiarc official logo by Subhra Prakash Mohanty (AI Artz) - Free Browser Games Platform"
+              width={32}
+              height={32}
+              priority
+              className="w-8 h-8 rounded-lg object-contain transition-transform group-hover:scale-105"
+            />
+            <span className="font-black text-white text-[1.1rem] tracking-tight">
               GAMIARC
             </span>
           </Link>

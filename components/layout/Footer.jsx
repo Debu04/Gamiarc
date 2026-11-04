@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Footer() {
   return (
@@ -7,12 +8,14 @@ export default function Footer() {
         <div className="footer-top">
           {/* Brand & Parent Company Details */}
           <div className="footer-brand">
-            <Link href="/" className="footer-logo">
-              <div className="footer-logo-icon">
-                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M11 17a1 1 0 001.447.894l4-2A1 1 0 0017 15V9.236a1 1 0 00-1.447-.894l-4 2a1 1 0 00-.553.894V17zM15.211 6.276a1 1 0 000-1.788l-4.764-2.382a1 1 0 00-.894 0L4.789 4.488a1 1 0 000 1.788l4.764 2.382a1 1 0 00.894 0l4.764-2.382zM4.447 8.342A1 1 0 003 9.236V15a1 1 0 00.553.894l4 2A1 1 0 009 17v-5.764a1 1 0 00-.553-.894l-4-2z" />
-                </svg>
-              </div>
+            <Link href="/" className="footer-logo" style={{ gap: '0.2rem' }}>
+              <Image
+                src="/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp"
+                alt="Gamiarc official logo by Subhra Prakash Mohanty (AI Artz) - Free Browser Games Platform"
+                width={30}
+                height={30}
+                className="w-7 h-7 rounded-md object-contain"
+              />
               <span className="footer-logo-text">GamiArc</span>
             </Link>
 
@@ -99,10 +102,28 @@ export default function Footer() {
             </div>
 
             <div className="footer-col">
-              <h3 className="footer-col-heading" >TRY OUR AI TOOLS</h3>
-              <Link href="https://qlexia.com/ai-tools/ai-social-media-post-generator/" target="_blank" rel="noopener noreferrer">Realistic AI Photography</Link>
-              <Link href="https://qlexia.com/ai-tools/realistic-ai-photography-prompt-generator/" target="_blank" rel="noopener noreferrer">AI Post Generator</Link>
-              <Link href="https://qlexia.com/ai-tools/" target="_blank" rel="noopener noreferrer">All Tools</Link>
+              <h3 className="footer-col-heading">TRY OUR AI TOOLS</h3>
+              <a
+                href="https://qlexia.com/ai-tools/realistic-ai-photography-prompt-generator/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Realistic AI Photography
+              </a>
+              <a
+                href="https://qlexia.com/ai-tools/ai-social-media-post-generator/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                AI Post Generator
+              </a>
+              <a
+                href="https://qlexia.com/ai-tools/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                All Tools
+              </a>
             </div>
           </div>
         </div>
