@@ -24,7 +24,7 @@ export default function AboutPage() {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#a855f7]"></span>
           </span>
           <span className="text-[0.65rem] font-semibold tracking-[0.2em] text-[#c084fc] uppercase">
-            Platform Overview &bull; Cortenity Ecosystem
+            Cortenity Ecosystem
           </span>
         </div>
 
@@ -33,7 +33,7 @@ export default function AboutPage() {
         </h1>
 
         <p className="text-[#94a3b8] text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-8 relative z-10">
-          Founded by <strong className="text-white">Subhra Prakash Mohanty</strong> (known across the digital landscape as <strong className="text-white">AI Artz</strong>) and developed under <strong className="text-white">Cortenity Platforms</strong>, Gamiarc reimagines browser gaming with high-fidelity glassmorphism, instant execution, and zero-friction play.
+          Developed under <strong className="text-white">Cortenity Platforms</strong>, Gamiarc reimagines browser gaming with high-fidelity, instant execution, and zero-friction play.
         </p>
 
         {/* Quick Platform Metrics Grid */}
