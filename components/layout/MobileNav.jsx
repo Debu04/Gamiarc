@@ -11,97 +11,135 @@ export default function MobileNav() {
 
   const isHomeActive = pathname === '/';
   const isGamesActive = pathname.startsWith('/games');
-  const isLeaderboardActive = pathname.startsWith('/leaderboards');
-  const isCommunityActive = pathname.startsWith('/community');
 
-  const openUpcoming = (e, name) => {
-    e.preventDefault();
+  const openUpcoming = (name) => {
     setUpcomingModal({ isOpen: true, name });
   };
 
   return (
     <>
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/[0.06]">
-        <div className="flex items-center justify-around h-[60px] px-1">
-          {/* Home */}
-          <Link href="/" className="flex flex-col items-center gap-0.5 group min-w-0">
-            <svg
-              className={`w-5 h-5 ${isHomeActive ? 'text-[#3b82f6]' : 'text-[#64748b]'}`}
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-            </svg>
-            <span
-              className={`text-[0.55rem] font-bold tracking-wider uppercase ${
-                isHomeActive ? 'text-[#3b82f6]' : 'text-[#64748b]'
-              }`}
-            >
-              Home
-            </span>
-          </Link>
+      <nav
+        className="md:hidden fixed bottom-0 left-0 w-full z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/[0.08] shadow-[0_-4px_24px_rgba(0,0,0,0.8)]"
+        style={{ height: '60px' }}
+      >
+        <div className="flex items-center justify-around h-full max-w-md mx-auto px-4">
 
-          {/* Games */}
-          <Link href="/games" className="flex flex-col items-center gap-0.5 min-w-0">
-            <svg
-              className={`w-5 h-5 ${isGamesActive ? 'text-[#3b82f6]' : 'text-[#64748b]'}`}
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z" />
-            </svg>
-            <span
-              className={`text-[0.55rem] font-bold tracking-wider uppercase ${
-                isGamesActive ? 'text-[#3b82f6]' : 'text-[#64748b]'
-              }`}
-            >
-              Games
-            </span>
-          </Link>
-
-          {/* Leaderboard */}
-          <button
-            type="button"
-            onClick={(e) => openUpcoming(e, 'Leaderboards')}
-            className="flex flex-col items-center gap-0.5 min-w-0"
+          {/* 1. Home */}
+          <Link
+            href="/"
+            className={`relative flex items-center justify-center w-12 h-12 rounded-xl transition-all active:scale-90 ${
+              isHomeActive
+                ? 'text-[#38bdf8] mobile-nav-glow'
+                : 'text-[#94a3b8] hover:text-white'
+            }`}
+            aria-label="Home"
           >
             <svg
-              className={`w-5 h-5 ${isLeaderboardActive ? 'text-[#3b82f6]' : 'text-[#64748b]'}`}
-              fill="currentColor"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-6 h-6"
             >
-              <path d="M5 9h3v11H5zm6-5h3v16h-3zm6 8h3v8h-3z" />
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
-            <span
-              className={`text-[0.55rem] font-bold tracking-wider uppercase ${
-                isLeaderboardActive ? 'text-[#3b82f6]' : 'text-[#64748b]'
-              }`}
-            >
-              Leaderboard
-            </span>
-          </button>
+            {isHomeActive && (
+              <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
+            )}
+          </Link>
 
-          {/* Community */}
-          <button
-            type="button"
-            onClick={(e) => openUpcoming(e, 'Community Hub')}
-            className="flex flex-col items-center gap-0.5 min-w-0"
+          {/* 2. Games — Game Controller / Console Icon */}
+          <Link
+            href="/games"
+            className={`relative flex items-center justify-center w-12 h-12 rounded-xl transition-all active:scale-90 ${
+              isGamesActive
+                ? 'text-[#38bdf8] mobile-nav-glow'
+                : 'text-[#94a3b8] hover:text-white'
+            }`}
+            aria-label="Games"
           >
             <svg
-              className={`w-5 h-5 ${isCommunityActive ? 'text-[#3b82f6]' : 'text-[#64748b]'}`}
-              fill="currentColor"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-6 h-6"
             >
-              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+              {/* Gamepad body */}
+              <rect x="2" y="6" width="20" height="12" rx="6" />
+              {/* D-Pad */}
+              <line x1="6" y1="12" x2="10" y2="12" strokeWidth="2.2" />
+              <line x1="8" y1="10" x2="8" y2="14" strokeWidth="2.2" />
+              {/* Action Buttons */}
+              <circle cx="15.5" cy="10.5" r="0.75" fill="currentColor" strokeWidth="1.5" />
+              <circle cx="17.5" cy="13.5" r="0.75" fill="currentColor" strokeWidth="1.5" />
             </svg>
-            <span
-              className={`text-[0.55rem] font-bold tracking-wider uppercase ${
-                isCommunityActive ? 'text-[#3b82f6]' : 'text-[#64748b]'
-              }`}
+            {isGamesActive && (
+              <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
+            )}
+          </Link>
+
+          {/* 3. Leaderboard — Trophy (Opens Coming Soon Popup) */}
+          <button
+            type="button"
+            onClick={() => openUpcoming('Leaderboards')}
+            className="relative flex items-center justify-center w-12 h-12 rounded-xl transition-all active:scale-90 text-[#94a3b8] hover:text-white"
+            aria-label="Leaderboards (Coming Soon)"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-6 h-6"
             >
-              Community
-            </span>
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
           </button>
+
+          {/* 4. Community — Users / People (Opens Coming Soon Popup) */}
+          <button
+            type="button"
+            onClick={() => openUpcoming('Community Hub')}
+            className="relative flex items-center justify-center w-12 h-12 rounded-xl transition-all active:scale-90 text-[#94a3b8] hover:text-white"
+            aria-label="Community Hub (Coming Soon)"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-6 h-6"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </button>
+
         </div>
       </nav>
 

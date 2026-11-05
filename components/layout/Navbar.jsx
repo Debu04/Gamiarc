@@ -69,18 +69,14 @@ export default function Navbar() {
             <button
               type="button"
               onClick={(e) => openUpcoming(e, 'Leaderboards')}
-              className={`text-sm font-medium transition-colors ${
-                isLinkActive('/leaderboards') ? 'text-white' : 'text-[#666] hover:text-white'
-              }`}
+              className="text-sm font-medium transition-colors text-[#666] hover:text-white"
             >
               Leaderboards
             </button>
             <button
               type="button"
               onClick={(e) => openUpcoming(e, 'Community Hub')}
-              className={`text-sm font-medium transition-colors ${
-                isLinkActive('/community') ? 'text-white' : 'text-[#666] hover:text-white'
-              }`}
+              className="text-sm font-medium transition-colors text-[#666] hover:text-white"
             >
               Community
             </button>
