@@ -1,15 +1,91 @@
 import Link from 'next/link';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+
 export const metadata = {
   title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
   description:
-    'Comprehensive Privacy Policy for Gamiarc by Cortenity Platforms. Learn about anonymous browser play, local storage sandboxing, cookie policies, and GDPR/CCPA/COPPA compliance.',
-  keywords: 'gamiarc privacy policy, cortenity privacy, anonymous gaming, local storage security, coppa gaming',
+    'Comprehensive Privacy Policy for Gamiarc by Cortenity Platforms. Learn about anonymous browser play, device data safety, cookie policies, and GDPR/CCPA/COPPA compliance.',
+  keywords: 'gamiarc privacy policy, cortenity privacy, anonymous gaming, browser game privacy, coppa gaming',
+  alternates: {
+    canonical: '/privacy-policy',
+  },
+  openGraph: {
+    title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
+    description:
+      'Comprehensive Privacy Policy for Gamiarc by Cortenity Platforms. Learn about anonymous browser play, device data safety, cookie policies, and compliance.',
+    url: `${siteUrl}/privacy-policy`,
+    siteName: 'Gamiarc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
+    description: 'Learn how Gamiarc protects your privacy with anonymous browser gaming and zero account requirements.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
+};
+
+const privacySchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}/privacy-policy#webpage`,
+      url: `${siteUrl}/privacy-policy`,
+      name: 'Privacy Policy – Gamiarc',
+      description: 'Privacy policy and data governance practices for the Gamiarc gaming platform.',
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteUrl}/privacy-policy#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Privacy Policy',
+          item: `${siteUrl}/privacy-policy`,
+        },
+      ],
+    },
+  ],
 };
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* ===== SCHEMA MARKUP ===== */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(privacySchema) }}
+      />
+
       {/* ===== HERO SECTION ===== */}
       <section className="relative text-center pb-8 mb-10">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-white/[0.03] rounded-full blur-[120px] pointer-events-none"></div>
@@ -41,7 +117,7 @@ export default function PrivacyPolicyPage() {
               We Do Not Sell or Harvest Your Personal Data
             </h2>
             <p className="text-[#94a3b8] text-sm md:text-base leading-relaxed">
-              Gamiarc is intentionally engineered so you can play without creating an account. Match states, sound preferences, and high scores are securely sandboxed in your browser&rsquo;s local storage and never sent to central database trackers.
+              Gamiarc is intentionally engineered so you can play without creating an account. Match states, sound preferences, and high scores stay safely on your personal device and are never sent to central database trackers.
             </p>
           </div>
           <Link
@@ -80,23 +156,23 @@ export default function PrivacyPolicyPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-              <strong className="text-white block text-sm font-bold mb-2">A. Local Browser Storage</strong>
+              <strong className="text-white block text-sm font-bold mb-2">A. On-Device Preferences</strong>
               <p className="text-xs text-[#94a3b8] leading-relaxed">
-                When you play Neon Ludo, Neon Tic-Tac-Toe, or future puzzle games, your custom player aliases, turn preferences, sound toggle settings, and local match statistics are written directly to your device via the HTML5 <code className="text-white">localStorage</code> API under namespaced keys (e.g. <code className="text-[#3b82f6]">gamiarc_game_*</code>). This data is completely isolated to your device and is never uploaded or synched to external servers.
+                When you play games on Gamiarc, your custom player aliases, turn preferences, sound settings, and local match statistics are saved directly on your personal device. This data is private to your browser and is never uploaded or transmitted to external servers.
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
               <strong className="text-white block text-sm font-bold mb-2">B. Infrastructure & Security Logs</strong>
               <p className="text-xs text-[#94a3b8] leading-relaxed">
-                When your browser requests web assets from our servers, standard HTTP access logs are temporarily recorded (including your internet protocol [IP] address, browser user-agent header, language preference, referring URL, and request timestamp). These logs are processed purely for network security, DDoS mitigation, and bot detection.
+                When your browser requests web assets from our servers, standard HTTP access logs are temporarily recorded (including IP address, browser header, language preference, referring URL, and request timestamp) solely for network security and bot detection.
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
               <strong className="text-white block text-sm font-bold mb-2">C. Direct Voluntary Correspondence</strong>
               <p className="text-xs text-[#94a3b8] leading-relaxed">
-                If you contact us via <code className="text-[#3b82f6]">contact@gamiarc.com</code> or our contact portal, we receive your email address, name, and message contents. We use this information solely to address your support request or developer partnership inquiry.
+                If you contact us via <code className="text-[#3b82f6]">contact@gamiarc.com</code> or our contact portal, we receive your email address, name, and message contents solely to address your support request or developer partnership inquiry.
               </p>
             </div>
           </div>
@@ -113,7 +189,7 @@ export default function PrivacyPolicyPage() {
             Gamiarc does not deploy cross-site tracking cookies or fingerprinting scripts. We do not use third-party advertising cookies that track you across different websites.
           </p>
           <p className="text-[#94a3b8] text-sm md:text-base leading-relaxed">
-            You have complete autonomy over your local data. You can inspect, modify, or erase all Gamiarc game data at any time through your browser&rsquo;s Developer Tools or by selecting &ldquo;Clear Site Data&rdquo; in your browser preferences.
+            You have complete autonomy over your local data. You can inspect, modify, or erase your game data at any time through your browser&rsquo;s settings or by selecting &ldquo;Clear Site Data&rdquo; in your browser preferences.
           </p>
         </div>
       </section>
@@ -193,7 +269,7 @@ export default function PrivacyPolicyPage() {
             <span className="text-[#3b82f6]">7.</span> Information Security & Encryption
           </h2>
           <p className="text-[#94a3b8] text-sm md:text-base leading-relaxed">
-            We deploy multiple tiers of technical security: TLS 1.3 HTTPS encryption for all data in transit, strict Content Security Policies (CSP), HTTP Strict Transport Security (HSTS), cross-origin isolation, and defensive prototype pollution sanitization in local storage modules.
+            We implement industry-standard administrative, physical, and technical security controls—including HTTPS encryption for all communications in transit, access restrictions, and Content Security Policies—to protect user sessions and maintain platform availability.
           </p>
         </div>
       </section>

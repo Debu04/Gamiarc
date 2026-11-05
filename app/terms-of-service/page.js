@@ -1,15 +1,91 @@
 import Link from 'next/link';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+
 export const metadata = {
   title: 'Terms of Service – Gamiarc & Cortenity Platforms',
   description:
     'Comprehensive Terms of Service for Gamiarc by Cortenity Platforms. Learn about acceptable use, fair play policies, intellectual property rights, and governing law.',
   keywords: 'gamiarc terms of service, cortenity terms, browser games terms, fair play policy, gaming legal agreement',
+  alternates: {
+    canonical: '/terms-of-service',
+  },
+  openGraph: {
+    title: 'Terms of Service – Gamiarc & Cortenity Platforms',
+    description:
+      'Comprehensive Terms of Service for Gamiarc by Cortenity Platforms. Learn about acceptable use, fair play, and user terms.',
+    url: `${siteUrl}/terms-of-service`,
+    siteName: 'Gamiarc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms of Service – Gamiarc & Cortenity Platforms',
+    description: 'Read the official terms and conditions for playing browser mini games on Gamiarc.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
+};
+
+const termsSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}/terms-of-service#webpage`,
+      url: `${siteUrl}/terms-of-service`,
+      name: 'Terms of Service – Gamiarc',
+      description: 'Terms of service and user agreement for the Gamiarc gaming platform.',
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteUrl}/terms-of-service#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Terms of Service',
+          item: `${siteUrl}/terms-of-service`,
+        },
+      ],
+    },
+  ],
 };
 
 export default function TermsOfServicePage() {
   return (
     <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* ===== SCHEMA MARKUP ===== */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(termsSchema) }}
+      />
+
       {/* ===== HERO SECTION ===== */}
       <section className="relative text-center pb-8 mb-10">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-white/[0.03] rounded-full blur-[120px] pointer-events-none"></div>
@@ -103,14 +179,14 @@ export default function TermsOfServicePage() {
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
               <span className="text-red-400 font-bold block mb-2">&#10005; Infrastructure Abuse</span>
               <p className="text-xs text-[#94a3b8] leading-relaxed">
-                Launch denial-of-service attacks, reverse-engineer proprietary game loops, or scrape game assets for unauthorized rehosting.
+                Launch denial-of-service attacks, tamper with platform code, or scrape website assets for unauthorized commercial rehosting.
               </p>
             </div>
 
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
               <span className="text-red-400 font-bold block mb-2">&#10005; Malicious Exploits</span>
               <p className="text-xs text-[#94a3b8] leading-relaxed">
-                Enter offensive, hateful, or abusive player nicknames, or attempt to inject malicious code via client storage or input fields.
+                Enter offensive, hateful, or abusive player nicknames, or attempt to inject malicious input or exploit service interfaces.
               </p>
             </div>
           </div>
@@ -127,7 +203,7 @@ export default function TermsOfServicePage() {
             All visual designs, UI components, graphics, color palettes, sound designs, original logos, brand artwork, and custom software code on Gamiarc are the exclusive intellectual property of <strong className="text-white">Cortenity Platforms</strong>.
           </p>
           <p className="text-[#94a3b8] text-sm md:text-base leading-relaxed">
-            While classic game rules (such as Ludo and Tic-Tac-Toe) exist in the public domain, our specific code implementations, board geometries, SVG token rendering algorithms, and aesthetic presentation are protected under Indian and international copyright and intellectual property treaties.
+            While classic game rules exist in the public domain, our unique visual artwork, custom designs, software code, and platform presentation are protected under copyright and intellectual property laws.
           </p>
         </div>
       </section>

@@ -3,20 +3,107 @@ import './tictactoe.css';
 import TicTacToeGame from './TicTacToeGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+
 export const metadata = {
   title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined | Gamiarc',
   description:
     'Play Neon Tic-Tac-Toe on Gamiarc. The classic strategy game reimagined with stunning neon aesthetics. Challenge the AI or play with a friend, no download required.',
   keywords: 'neon tic-tac-toe, tic tac toe online, free tic tac toe, strategy game, multiplayer tic tac toe',
+  alternates: {
+    canonical: '/games/tic-tac-toe',
+  },
   openGraph: {
     title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined',
     description: 'Experience the classic strategy game with stunning neon visuals. Play free on Gamiarc.',
+    url: `${siteUrl}/games/tic-tac-toe`,
+    siteName: 'Gamiarc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'Neon Tic-Tac-Toe - Free Online Strategy Game on Gamiarc',
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined',
+    description: 'Experience the classic strategy game with stunning neon visuals. Play free on Gamiarc.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
+};
+
+const tictactoeSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['VideoGame', 'WebApplication'],
+      '@id': `${siteUrl}/games/tic-tac-toe#game`,
+      name: 'Neon Tic-Tac-Toe',
+      url: `${siteUrl}/games/tic-tac-toe`,
+      description: 'Classic Tic-Tac-Toe strategy game reimagined with cyber neon aesthetics. Play solo against AI or against a friend.',
+      genre: ['Puzzle', 'Strategy', 'Classic'],
+      numberOfPlayers: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 2,
+      },
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any Web Browser',
+      browserRequirements: 'Requires HTML5 support',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteUrl}/games/tic-tac-toe#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Games',
+          item: `${siteUrl}/games`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Neon Tic-Tac-Toe',
+          item: `${siteUrl}/games/tic-tac-toe`,
+        },
+      ],
+    },
+  ],
 };
 
 export default function TicTacToePage() {
   return (
     <div className="pb-20-mobile">
+      {/* ===== SCHEMA MARKUP ===== */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tictactoeSchema) }}
+      />
       {/* ===== HERO ===== */}
       <section className="hero" id="hero">
         <div className="orb hero-orb-1"></div>

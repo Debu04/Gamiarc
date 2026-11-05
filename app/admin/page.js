@@ -51,7 +51,7 @@ export default function AdminPage() {
             Encrypted Gateway
           </h2>
           <p className="text-xs sm:text-sm text-[#94a3b8] mb-8 leading-relaxed max-w-md mx-auto">
-            Platform administrative management is restricted to private corporate VPNs and hardware key verification. Public access is disabled.
+            Platform administrative management is restricted to authorized Cortenity personnel. Public access is disabled.
           </p>
 
           {/* Informational security box */}
@@ -61,7 +61,7 @@ export default function AdminPage() {
               <span>Gateway Status: Enforced & Active</span>
             </div>
             <p className="text-xs text-[#64748b] leading-relaxed">
-              Every request to this perimeter is cryptographically authenticated. Unauthorized attempts will be flagged by automated intrusion countermeasures.
+              All administrative requests are authenticated and logged. Unauthorized attempts are prohibited and recorded for security compliance.
             </p>
           </div>
 

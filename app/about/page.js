@@ -1,19 +1,132 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+const logoImage = '/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp';
+const coverImage = '/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp';
+
 export const metadata = {
   title: 'About Gamiarc – Architecture, Mission & Cortenity Ecosystem',
   description:
     'Discover Gamiarc: the browser-first gaming platform founded by Subhra Prakash Mohanty (AI Artz) under Cortenity Platforms. Instant play, zero paywalls, and privacy-by-default.',
   keywords: 'about gamiarc, cortenity platforms, subhra prakash mohanty, ai artz, qlexia, browser games platform, free online games, cyber gaming',
+  alternates: {
+    canonical: '/about',
+  },
+  openGraph: {
+    title: 'About Gamiarc – Mission, Architecture & Cortenity Ecosystem',
+    description:
+      'Discover Gamiarc: the browser-first gaming platform founded by Subhra Prakash Mohanty (AI Artz) under Cortenity Platforms.',
+    url: `${siteUrl}/about`,
+    siteName: 'Gamiarc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Gamiarc – Mission, Architecture & Cortenity Ecosystem',
+    description: 'Learn about the philosophy, architecture, and creative mission behind Gamiarc.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
+};
+
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': `${siteUrl}/about#webpage`,
+      url: `${siteUrl}/about`,
+      name: 'About Gamiarc',
+      description: 'Overview, origin philosophy, ecosystem, and founder spotlight for Gamiarc.',
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteUrl}/about#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'About',
+          item: `${siteUrl}/about`,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}/about#faq`,
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Is Gamiarc really 100% free?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Every single game on Gamiarc is completely free to play without microtransactions, unlock timers, or paywalls.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Do I need to register or download apps?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No registration or download is ever required. Simply open any game page in your browser on desktop, mobile, or tablet to start playing immediately.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How is my match progress saved?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Your game preferences and progress stay securely saved in your browser, ensuring your data never leaves your personal device.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can indie developers submit games?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes! We actively support indie web game creators. Reach out to us through our contact page with your playable demo.',
+          },
+        },
+      ],
+    },
+  ],
 };
 
 export default function AboutPage() {
-  const coverImage = '/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp';
-  const logoImage = '/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp';
-
   return (
     <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* ===== SCHEMA MARKUP ===== */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
+
       {/* ===== HERO SECTION ===== */}
       <section className="relative text-center pb-8 mb-10">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-white/[0.03] rounded-full blur-[120px] pointer-events-none"></div>
@@ -51,7 +164,7 @@ export default function AboutPage() {
           <div className="game-card rounded-2xl p-5 text-center">
             <div className="text-2xl sm:text-3xl font-black text-white mb-1">0 Data</div>
             <div className="text-xs text-[#22c55e] font-semibold uppercase tracking-wider">Anonymous Play</div>
-            <div className="text-[0.75rem] text-[#64748b] mt-1">Local client storage</div>
+            <div className="text-[0.75rem] text-[#64748b] mt-1">Private on your device</div>
           </div>
           <div className="game-card rounded-2xl p-5 text-center">
             <div className="text-2xl sm:text-3xl font-black text-white mb-1">100%</div>
@@ -119,9 +232,9 @@ export default function AboutPage() {
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold mb-4">
               01
             </div>
-            <h3 className="text-white font-bold text-base mb-2">Browser-First Engine</h3>
+            <h3 className="text-white font-bold text-base mb-2">Instant In-Browser Execution</h3>
             <p className="text-[#94a3b8] text-xs leading-relaxed">
-              Every game loop, rule calculation, and graphics rendering cycle happens client-side within your browser using hardware-accelerated Canvas and SVG.
+              Games launch instantly in any modern web browser with silky-smooth responsiveness and zero installation delays.
             </p>
           </div>
 
@@ -129,9 +242,9 @@ export default function AboutPage() {
             <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 font-bold mb-4">
               02
             </div>
-            <h3 className="text-white font-bold text-base mb-2">Strict Privacy Sandboxing</h3>
+            <h3 className="text-white font-bold text-base mb-2">Privacy-by-Default</h3>
             <p className="text-[#94a3b8] text-xs leading-relaxed">
-              We do not track your real identity or harvest your email. All high scores, sound settings, and match states reside safely in your device&rsquo;s isolated localStorage.
+              We do not harvest your email or track your personal identity. All high scores, sound preferences, and game history stay safely on your personal device.
             </p>
           </div>
 
@@ -151,7 +264,7 @@ export default function AboutPage() {
             </div>
             <h3 className="text-white font-bold text-base mb-2">Mobile-Native Touch</h3>
             <p className="text-[#94a3b8] text-xs leading-relaxed">
-              Engineered mobile-first. Generous tap hit zones, intelligent token spread algorithms, and adaptive board scaling provide an authentic tactile experience.
+              Engineered mobile-first. Generous tap hit zones, refined touch controls, and responsive screen scaling provide an authentic tactile experience.
             </p>
           </div>
         </div>
@@ -213,7 +326,7 @@ export default function AboutPage() {
 
           <div className="pt-6 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
             <span className="text-xs text-[#64748b]">
-              Cortenity Platforms &copy; 2026 &bull; Global Server Nodes
+              Cortenity Platforms &copy; 2026 &bull; All Rights Reserved
             </span>
             <a
               href="https://cortenity.com"
@@ -297,14 +410,14 @@ export default function AboutPage() {
           <div className="game-card rounded-2xl p-6">
             <h3 className="text-white font-bold text-base mb-2">How is my match progress saved?</h3>
             <p className="text-[#94a3b8] text-xs sm:text-sm leading-relaxed">
-              Gamiarc stores game settings, match history, and player nicknames locally on your device via standard HTML5 localStorage, ensuring your data never leaves your device.
+              Your game preferences and progress stay securely saved in your browser, ensuring your data never leaves your personal device.
             </p>
           </div>
 
           <div className="game-card rounded-2xl p-6">
             <h3 className="text-white font-bold text-base mb-2">Can indie developers submit games?</h3>
             <p className="text-[#94a3b8] text-xs sm:text-sm leading-relaxed">
-              Yes! We actively support indie web game creators. Reach out to us through our contact page with your playable HTML5/Canvas demo.
+              Yes! We actively support indie web game creators. Reach out to us through our contact page with your playable demo.
             </p>
           </div>
         </div>
@@ -317,7 +430,7 @@ export default function AboutPage() {
             Ready to Experience the Nexus?
           </h2>
           <p className="text-[#94a3b8] text-sm md:text-base max-w-xl mx-auto mb-8">
-            Roll the dice in Neon Ludo or test your tactics against our minimax bot in Neon Tic-Tac-Toe.
+            Roll the dice in Neon Ludo or test your tactics against challenging AI in Neon Tic-Tac-Toe.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link

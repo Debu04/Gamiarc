@@ -1,15 +1,7 @@
-import { Inter } from 'next/font/google';
 import './globals.css';
 import Navbar from '../components/layout/Navbar';
 import MobileNav from '../components/layout/MobileNav';
 import Footer from '../components/layout/Footer';
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-primary',
-  display: 'swap',
-});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
@@ -68,6 +60,8 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Gamiarc – Play Free Mini Games Online',
     description: 'Instant play browser mini-games with neon aesthetics. Zero paywalls. Built by Cortenity Platforms.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
     images: [
       {
         url: mainCoverUrl,
@@ -75,6 +69,59 @@ export const metadata = {
       },
     ],
   },
+};
+
+const globalSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}/#organization`,
+      name: 'Gamiarc',
+      url: siteUrl,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}${logoUrl}`,
+        caption: 'Gamiarc official logo by Subhra Prakash Mohanty (AI Artz)',
+      },
+      image: mainCoverUrl,
+      founder: {
+        '@type': 'Person',
+        name: 'Subhra Prakash Mohanty',
+        alternateName: 'AI Artz',
+      },
+      parentOrganization: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+      sameAs: [
+        'https://x.com/ai_artz70',
+        'https://www.instagram.com/ai.artz70/',
+        'https://in.linkedin.com/company/cortenity',
+        'https://qlexia.com',
+        'https://cortenity.com',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: 'Gamiarc',
+      description: 'Free instant in-browser mini games platform by Cortenity Platforms.',
+      publisher: {
+        '@id': `${siteUrl}/#organization`,
+      },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${siteUrl}/games?search={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
 };
 
 export const viewport = {
@@ -85,8 +132,14 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        />
         <link
           rel="icon"
           type="image/webp"
@@ -99,6 +152,10 @@ export default function RootLayout({ children }) {
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
         />
       </head>
       <body className="text-white font-sans antialiased min-h-screen bg-[#0a0a0a]">
