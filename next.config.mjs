@@ -82,6 +82,16 @@ const nextConfig = {
         destination: '/games/tic-tac-toe',
         permanent: true,
       },
+      {
+        source: '/leaderboards',
+        destination: '/games',
+        permanent: false,
+      },
+      {
+        source: '/community',
+        destination: '/games',
+        permanent: false,
+      },
     ];
   },
 };

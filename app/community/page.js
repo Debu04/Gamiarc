@@ -21,7 +21,7 @@ const TRENDING_DISCUSSIONS = [
     tag: 'Strategy',
     tagColor: '#a855f7',
     title: 'Optimal defensive openings in Neon Tic-Tac-Toe vs Hard AI',
-    preview: 'The minimax bot prioritizes center control, but you can force an alternating fork with this opening...',
+    preview: 'The Hard AI bot prioritizes center control, but you can force an alternating fork with this opening...',
     time: '5 hours ago',
     replies: 28,
     upvotes: 89,

@@ -3,20 +3,108 @@ import './ludo.css';
 import NeonLudoGame from './NeonLudoGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+
 export const metadata = {
   title: 'Neon Ludo – Classic Board Game Reimagined | Gamiarc',
   description:
     'Play Neon Ludo on Gamiarc. The classic Ludo board game reimagined with stunning neon aesthetics. Up to 4 players, no download required.',
   keywords: 'neon ludo, ludo game online, free ludo, board game, multiplayer ludo',
+  alternates: {
+    canonical: '/games/ludo',
+  },
   openGraph: {
     title: 'Neon Ludo – Classic Board Game Reimagined',
     description: 'Experience the classic family board game with stunning neon visuals. Play free on Gamiarc.',
+    url: `${siteUrl}/games/ludo`,
+    siteName: 'Gamiarc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'Neon Ludo - Free Online Board Game on Gamiarc',
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Neon Ludo – Classic Board Game Reimagined',
+    description: 'Experience the classic family board game with stunning neon visuals. Play free on Gamiarc.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
+};
+
+const ludoSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['VideoGame', 'WebApplication'],
+      '@id': `${siteUrl}/games/ludo#game`,
+      name: 'Neon Ludo',
+      url: `${siteUrl}/games/ludo`,
+      description: 'Classic Ludo board game reimagined with neon aesthetics. Play solo against AI or with up to 4 players.',
+      genre: ['Board Game', 'Strategy', 'Casual'],
+      gameItem: ['Board', 'Dice', 'Tokens'],
+      numberOfPlayers: {
+        '@type': 'QuantitativeValue',
+        minValue: 1,
+        maxValue: 4,
+      },
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any Web Browser',
+      browserRequirements: 'Requires HTML5 support',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Cortenity Platforms',
+        url: 'https://cortenity.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${siteUrl}/games/ludo#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${siteUrl}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Games',
+          item: `${siteUrl}/games`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Neon Ludo',
+          item: `${siteUrl}/games/ludo`,
+        },
+      ],
+    },
+  ],
 };
 
 export default function LudoPage() {
   return (
     <div className="pb-20-mobile">
+      {/* ===== SCHEMA MARKUP ===== */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ludoSchema) }}
+      />
       {/* ===== HERO ===== */}
       <section className="hero" id="hero">
         <div className="orb hero-orb-1"></div>

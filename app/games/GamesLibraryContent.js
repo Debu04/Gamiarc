@@ -127,7 +127,7 @@ export default function GamesLibraryContent() {
     <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto">
       {/* ===== HERO / INTRO ===== */}
       <section className="text-center pt-6 pb-10">
-        <div className="inline-flex items-center gap-2 version-badge px-4 py-1.5 rounded-full mb-6">
+        <div className="inline-flex items-center gap-2.5 version-badge px-5 py-2 rounded-full mb-8">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#a855f7] opacity-60"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#a855f7]"></span>
