@@ -13,14 +13,24 @@ export default function GameCard({ game, variant = 'standard' }) {
   const accentColor = game.accentColor || '#3b82f6';
 
   if (variant === 'compact') {
-    const viewsCount = game.views || (game.playersNumber ? `${(game.playersNumber / 1000).toFixed(1).replace('.0', '')}K` : null);
+    // Only available published games show the view/user count (eye mark and number)
+    const viewsCount = isAvailable
+      ? game.views || (game.playersNumber ? `${(game.playersNumber / 1000).toFixed(1).replace('.0', '')}K` : null)
+      : null;
+
+    const gameAlt =
+      game.id === 'ludo'
+        ? 'Gamiarc Neon Ludo game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Board Game'
+        : game.id === 'tic-tac-toe'
+        ? 'Gamiarc Neon Tic-Tac-Toe game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Strategy Game'
+        : `${game.name} – Free browser game on Gamiarc`;
 
     return (
       <article
         className="game-card flex flex-col rounded-2xl overflow-hidden group"
         data-genre={game.genre}
         data-rating={game.rating}
-        data-players={game.playersNumber}
+        data-players={isAvailable ? game.playersNumber : undefined}
       >
         <div className="aspect-video w-full overflow-hidden relative">
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d1220]/90 via-transparent to-transparent z-10"></div>
@@ -39,8 +49,11 @@ export default function GameCard({ game, variant = 'standard' }) {
           )}
 
           {viewsCount && (
-            <span className="absolute top-3 right-3 z-20 px-2 py-0.5 text-[0.6rem] font-semibold rounded-md bg-black/60 backdrop-blur-sm text-white/90 flex items-center gap-1 border border-white/10">
-              <svg className="w-3 h-3 text-white/70" fill="currentColor" viewBox="0 0 20 20">
+            <span
+              className="absolute top-3 right-3 z-20 px-2 py-0.5 text-[0.6rem] font-semibold rounded-md bg-black/60 backdrop-blur-sm text-white/90 flex items-center gap-1 border border-white/10"
+              title="Users Played"
+            >
+              <svg className="w-3 h-3 text-white/70" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
                 <path
                   fillRule="evenodd"
@@ -54,7 +67,7 @@ export default function GameCard({ game, variant = 'standard' }) {
 
           <img
             src={game.thumbnail || DEFAULT_COVER}
-            alt={`${game.name} – Free browser game on Gamiarc`}
+            alt={gameAlt}
             onError={(e) => {
               if (e.currentTarget.src !== DEFAULT_COVER) {
                 e.currentTarget.src = DEFAULT_COVER;
@@ -115,6 +128,17 @@ export default function GameCard({ game, variant = 'standard' }) {
   }
 
   // Standard Variant (matches homepage)
+  const standardAlt =
+    game.id === 'ludo'
+      ? 'Gamiarc Neon Ludo game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Board Game'
+      : game.id === 'tic-tac-toe'
+      ? 'Gamiarc Neon Tic-Tac-Toe game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Strategy Game'
+      : `Play ${game.name} online free on Gamiarc`;
+
+  const standardPlayersCount = isAvailable && game.playersNumber
+    ? game.views || `${(game.playersNumber / 1000).toFixed(1).replace('.0', '')}K`
+    : null;
+
   return (
     <article className="game-card rounded-2xl overflow-hidden group">
       <div className="h-44 overflow-hidden relative">
@@ -123,9 +147,27 @@ export default function GameCard({ game, variant = 'standard' }) {
           className="absolute inset-0 z-10 group-hover:opacity-0 transition-opacity"
           style={{ backgroundColor: `${accentColor}26` }}
         ></div>
+
+        {standardPlayersCount && (
+          <span
+            className="absolute top-3 right-3 z-20 px-2 py-0.5 text-[0.6rem] font-semibold rounded-md bg-black/60 backdrop-blur-sm text-white/90 flex items-center gap-1 border border-white/10"
+            title="Users Played"
+          >
+            <svg className="w-3 h-3 text-white/70" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+              <path
+                fillRule="evenodd"
+                d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+            {standardPlayersCount}
+          </span>
+        )}
+
         <img
           src={game.thumbnail || DEFAULT_COVER}
-          alt={`Play ${game.name} online free on Gamiarc`}
+          alt={standardAlt}
           onError={(e) => {
             if (e.currentTarget.src !== DEFAULT_COVER) {
               e.currentTarget.src = DEFAULT_COVER;

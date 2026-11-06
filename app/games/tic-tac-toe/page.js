@@ -3,39 +3,43 @@ import './tictactoe.css';
 import TicTacToeGame from './TicTacToeGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
-const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
+const tictactoeCoverUrl = `${siteUrl}/images/gamiarc-tic-tac-toe-cover-by-ai-artz.webp`;
 
 export const metadata = {
-  title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined | Gamiarc',
+  title: {
+    absolute: 'Play Tic-Tac-Toe Online Free – vs AI or Friend | GamiArc',
+  },
   description:
-    'Play Neon Tic-Tac-Toe on Gamiarc. The classic strategy game reimagined with stunning neon aesthetics. Challenge the AI or play with a friend, no download required.',
-  keywords: 'neon tic-tac-toe, tic tac toe online, free tic tac toe, strategy game, multiplayer tic tac toe',
+    'Play Tic-Tac-Toe online for free on GamiArc. Challenge the AI or play with a friend in this classic 3×3 strategy game, directly in your browser.',
+  keywords: 'neon tic-tac-toe, tic tac toe online, free tic tac toe, strategy game, multiplayer tic tac toe, 3x3 strategy game, gamiarc',
   alternates: {
     canonical: '/games/tic-tac-toe',
   },
   openGraph: {
-    title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined',
-    description: 'Experience the classic strategy game with stunning neon visuals. Play free on Gamiarc.',
+    title: 'Play Tic-Tac-Toe Online Free – vs AI or Friend | GamiArc',
+    description:
+      'Play Tic-Tac-Toe online for free on GamiArc. Challenge the AI or play with a friend in this classic 3×3 strategy game, directly in your browser.',
     url: `${siteUrl}/games/tic-tac-toe`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
-        url: mainCoverUrl,
+        url: tictactoeCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Neon Tic-Tac-Toe - Free Online Strategy Game on Gamiarc',
+        alt: 'GamiArc Neon Tic-Tac-Toe game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Strategy Game',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Neon Tic-Tac-Toe – Classic Strategy Reimagined',
-    description: 'Experience the classic strategy game with stunning neon visuals. Play free on Gamiarc.',
+    title: 'Play Tic-Tac-Toe Online Free – vs AI or Friend | GamiArc',
+    description:
+      'Play Tic-Tac-Toe online for free on GamiArc. Challenge the AI or play with a friend in this classic 3×3 strategy game, directly in your browser.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
-    images: [mainCoverUrl],
+    images: [tictactoeCoverUrl],
   },
 };
 
@@ -47,6 +51,7 @@ const tictactoeSchema = {
       '@id': `${siteUrl}/games/tic-tac-toe#game`,
       name: 'Neon Tic-Tac-Toe',
       url: `${siteUrl}/games/tic-tac-toe`,
+      image: tictactoeCoverUrl,
       description: 'Classic Tic-Tac-Toe strategy game reimagined with cyber neon aesthetics. Play solo against AI or against a friend.',
       genre: ['Puzzle', 'Strategy', 'Classic'],
       numberOfPlayers: {
@@ -65,8 +70,8 @@ const tictactoeSchema = {
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {
@@ -209,8 +214,8 @@ export default function TicTacToePage() {
                 </svg>
               </div>
               <div>
-                <div className="stat-pill-label">Players Online</div>
-                <div className="stat-pill-value">9,400</div>
+                <div className="stat-pill-label">Users Played</div>
+                <div className="stat-pill-value">2569</div>
               </div>
             </div>
             <div className="divider-vertical"></div>

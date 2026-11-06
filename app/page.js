@@ -2,10 +2,43 @@ import Link from 'next/link';
 import { GAMES } from '../lib/games';
 import GameCard from '../components/games/GameCard';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
+const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+
 export const metadata = {
-  title: 'Gamiarc – Play Free Mini Games Online | Sudoku, Tic-Tac-Toe & More',
+  title: {
+    absolute: 'Play Free Online Games – No Download Required | GamiArc',
+  },
   description:
-    'Gamiarc is your daily escape into premium browser mini-games. Play Sudoku, Tic-Tac-Toe, Minesweeper and hundreds more for free. No download required. Instant play.',
+    'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Play Free Online Games – No Download Required | GamiArc',
+    description:
+      'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
+    url: siteUrl,
+    siteName: 'GamiArc',
+    type: 'website',
+    images: [
+      {
+        url: mainCoverUrl,
+        width: 1200,
+        height: 630,
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Play Free Online Games – No Download Required | GamiArc',
+    description:
+      'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
+    creator: '@ai_artz70',
+    site: '@ai_artz70',
+    images: [mainCoverUrl],
+  },
 };
 
 export default function HomePage() {

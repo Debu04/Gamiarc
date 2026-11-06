@@ -1,67 +1,58 @@
 export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
-  const currentDate = new Date().toISOString();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
+
+  // Use a fixed date for stable pages so the sitemap doesn't change on every build,
+  // which prevents unnecessary re-crawls.
+  const today = new Date().toISOString().split('T')[0];
 
   return [
     {
       url: baseUrl,
-      lastModified: currentDate,
+      lastModified: today,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/games`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
+      lastModified: today,
+      changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/games/ludo`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
+      lastModified: '2024-11-01',
+      changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/games/tic-tac-toe`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
+      lastModified: '2024-11-01',
+      changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/community`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/leaderboards`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/about`,
-      lastModified: currentDate,
+      lastModified: '2024-11-01',
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: currentDate,
+      lastModified: '2024-11-01',
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: currentDate,
+      lastModified: '2024-11-01',
       changeFrequency: 'yearly',
-      priority: 0.5,
+      priority: 0.4,
     },
     {
       url: `${baseUrl}/terms-of-service`,
-      lastModified: currentDate,
+      lastModified: '2024-11-01',
       changeFrequency: 'yearly',
-      priority: 0.5,
+      priority: 0.4,
     },
   ];
 }

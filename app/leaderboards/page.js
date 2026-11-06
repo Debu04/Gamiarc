@@ -150,7 +150,7 @@ export default function LeaderboardsPage() {
             <img
               className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
               src={PODIUM[1].avatar}
-              alt="Rank 2 Avatar"
+              alt={`GamiArc leaderboard rank 2 – ${PODIUM[1].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-white/10 z-20">
               <div className="text-xl font-bold uppercase text-white">{PODIUM[1].name}</div>
@@ -174,7 +174,7 @@ export default function LeaderboardsPage() {
             <img
               className="w-full h-full object-cover transition-all duration-500"
               src={PODIUM[0].avatar}
-              alt="Rank 1 Avatar"
+              alt={`GamiArc leaderboard rank 1 – ${PODIUM[0].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-[#2563eb]/40 z-20">
               <div className="text-2xl font-black uppercase text-[#3b82f6] tracking-tight">{PODIUM[0].name}</div>
@@ -198,7 +198,7 @@ export default function LeaderboardsPage() {
             <img
               className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
               src={PODIUM[2].avatar}
-              alt="Rank 3 Avatar"
+              alt={`GamiArc leaderboard rank 3 – ${PODIUM[2].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-white/10 z-20">
               <div className="text-xl font-bold uppercase text-white">{PODIUM[2].name}</div>

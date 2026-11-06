@@ -1,36 +1,39 @@
 import Link from 'next/link';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
 
 export const metadata = {
-  title: 'Terms of Service – Gamiarc & Cortenity Platforms',
+  title: {
+    absolute: 'Terms of Service – GamiArc',
+  },
   description:
-    'Comprehensive Terms of Service for Gamiarc by Cortenity Platforms. Learn about acceptable use, fair play policies, intellectual property rights, and governing law.',
-  keywords: 'gamiarc terms of service, cortenity terms, browser games terms, fair play policy, gaming legal agreement',
+    'Review the GamiArc Terms of Service, including the rules, conditions and guidelines governing access to and use of our online games.',
+  keywords: 'gamiarc terms of service, online games terms, terms and conditions, user agreement, fair play guidelines',
   alternates: {
     canonical: '/terms-of-service',
   },
   openGraph: {
-    title: 'Terms of Service – Gamiarc & Cortenity Platforms',
+    title: 'Terms of Service – GamiArc',
     description:
-      'Comprehensive Terms of Service for Gamiarc by Cortenity Platforms. Learn about acceptable use, fair play, and user terms.',
+      'Review the GamiArc Terms of Service, including the rules, conditions and guidelines governing access to and use of our online games.',
     url: `${siteUrl}/terms-of-service`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
         url: mainCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Terms of Service – Gamiarc & Cortenity Platforms',
-    description: 'Read the official terms and conditions for playing browser mini games on Gamiarc.',
+    title: 'Terms of Service – GamiArc',
+    description:
+      'Review the GamiArc Terms of Service, including the rules, conditions and guidelines governing access to and use of our online games.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [mainCoverUrl],
@@ -44,16 +47,16 @@ const termsSchema = {
       '@type': 'WebPage',
       '@id': `${siteUrl}/terms-of-service#webpage`,
       url: `${siteUrl}/terms-of-service`,
-      name: 'Terms of Service – Gamiarc',
-      description: 'Terms of service and user agreement for the Gamiarc gaming platform.',
+      name: 'Terms of Service – GamiArc',
+      description: 'Terms of service and user agreement for the GamiArc gaming platform.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {

@@ -1,34 +1,37 @@
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
 
 export const metadata = {
-  title: 'Contact Gamiarc – Support, Inquiries & Partnerships',
+  title: {
+    absolute: 'Contact GamiArc – Support, Feedback & Partnerships',
+  },
   description:
-    'Get in touch with the Gamiarc and Cortenity Platforms team. Submit indie browser games, report bugs, or explore brand and developer partnerships.',
-  keywords: 'contact gamiarc, cortenity support, submit html5 game, game developer inquiry, browser games platform',
+    'Contact GamiArc for game support, feedback, technical issues, developer submissions and business partnerships. Get in touch with our team.',
+  keywords: 'contact gamiarc, game support, feedback, bug report, developer submissions, business partnerships, browser games',
   alternates: {
     canonical: '/contact',
   },
   openGraph: {
-    title: 'Contact Gamiarc – Support, Inquiries & Partnerships',
+    title: 'Contact GamiArc – Support, Feedback & Partnerships',
     description:
-      'Have feedback on a game, encountered a technical bug, or want to collaborate with Cortenity Platforms? Send us an official message.',
+      'Contact GamiArc for game support, feedback, technical issues, developer submissions and business partnerships. Get in touch with our team.',
     url: `${siteUrl}/contact`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
         url: mainCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact Gamiarc – Support, Inquiries & Partnerships',
-    description: 'Direct communication, developer submissions, and platform support for Gamiarc.',
+    title: 'Contact GamiArc – Support, Feedback & Partnerships',
+    description:
+      'Contact GamiArc for game support, feedback, technical issues, developer submissions and business partnerships. Get in touch with our team.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [mainCoverUrl],
@@ -42,16 +45,16 @@ const contactSchema = {
       '@type': 'ContactPage',
       '@id': `${siteUrl}/contact#webpage`,
       url: `${siteUrl}/contact`,
-      name: 'Contact Gamiarc',
-      description: 'Official support, inquiries, and developer partnership channel for Gamiarc.',
+      name: 'Contact GamiArc',
+      description: 'Official support, inquiries, and developer partnership channel for GamiArc.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {
