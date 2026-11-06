@@ -3,18 +3,21 @@ import Navbar from '../components/layout/Navbar';
 import MobileNav from '../components/layout/MobileNav';
 import Footer from '../components/layout/Footer';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
 const logoUrl = '/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp';
 
 export const metadata = {
-  title: 'Gamiarc – Play Free Mini Games Online | Sudoku, Tic-Tac-Toe & More',
+  title: {
+    default: 'Play Free Online Games – No Download Required | GamiArc',
+    template: '%s | GamiArc',
+  },
   description:
-    'Gamiarc is your daily escape into premium browser mini-games by Cortenity Platforms. Play Neon Ludo, Tic-Tac-Toe, Sudoku, and more for free with zero downloads.',
-  keywords: 'mini games, free online games, neon ludo, tic tac toe, browser games, play games online, cortenity, subhra prakash mohanty, ai artz',
-  authors: [{ name: 'Subhra Prakash Mohanty (AI Artz)' }],
-  creator: 'Subhra Prakash Mohanty',
-  publisher: 'Cortenity Platforms',
+    'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
+  keywords: 'mini games, free online games, neon ludo, tic tac toe, browser games, play games online, instant games, gamiarc, subhra প্রকাশ mohanty, ai artz',
+  authors: [{ name: 'Subhra Prakash Mohanty (AI Artz)', url: 'https://www.linkedin.com/in/subhra-prakash/' }],
+  creator: 'Subhra Prakash Mohanty (AI Artz)',
+  publisher: 'GamiArc',
   robots: {
     index: true,
     follow: true,
@@ -41,31 +44,33 @@ export const metadata = {
     ],
   },
   openGraph: {
-    title: 'Gamiarc – Your Daily Escape into Mini Worlds',
+    title: 'Play Free Online Games – No Download Required | GamiArc',
     description:
-      'Experience premium glassmorphic gaming with neon aesthetics. Play the most addictive mini-games right from your browser.',
+      'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     type: 'website',
     url: siteUrl,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
+    locale: 'en_US',
     images: [
       {
         url: mainCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gamiarc – Play Free Mini Games Online',
-    description: 'Instant play browser mini-games with neon aesthetics. Zero paywalls. Built by Cortenity Platforms.',
+    title: 'Play Free Online Games – No Download Required | GamiArc',
+    description:
+      'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [
       {
         url: mainCoverUrl,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
@@ -77,38 +82,32 @@ const globalSchema = {
     {
       '@type': 'Organization',
       '@id': `${siteUrl}/#organization`,
-      name: 'Gamiarc',
+      name: 'GamiArc',
       url: siteUrl,
       logo: {
         '@type': 'ImageObject',
         url: `${siteUrl}${logoUrl}`,
-        caption: 'Gamiarc official logo by Subhra Prakash Mohanty (AI Artz)',
+        caption: 'GamiArc official logo by Subhra Prakash Mohanty (AI Artz)',
       },
       image: mainCoverUrl,
       founder: {
         '@type': 'Person',
         name: 'Subhra Prakash Mohanty',
         alternateName: 'AI Artz',
-      },
-      parentOrganization: {
-        '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        url: 'https://www.linkedin.com/in/subhra-prakash/',
       },
       sameAs: [
         'https://x.com/ai_artz70',
         'https://www.instagram.com/ai.artz70/',
-        'https://in.linkedin.com/company/cortenity',
-        'https://qlexia.com',
-        'https://cortenity.com',
+        'https://www.linkedin.com/in/subhra-prakash/',
       ],
     },
     {
       '@type': 'WebSite',
       '@id': `${siteUrl}/#website`,
       url: siteUrl,
-      name: 'Gamiarc',
-      description: 'Free instant in-browser mini games platform by Cortenity Platforms.',
+      name: 'GamiArc',
+      description: 'Free instant in-browser mini games platform.',
       publisher: {
         '@id': `${siteUrl}/#organization`,
       },

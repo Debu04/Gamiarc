@@ -1,39 +1,42 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
 const logoImage = '/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp';
 const coverImage = '/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp';
 
 export const metadata = {
-  title: 'About Gamiarc – Architecture, Mission & Cortenity Ecosystem',
+  title: {
+    absolute: 'About GamiArc – Our Story, Mission & Gaming Platform',
+  },
   description:
-    'Discover Gamiarc: the browser-first gaming platform founded by Subhra Prakash Mohanty (AI Artz) under Cortenity Platforms. Instant play, zero paywalls, and privacy-by-default.',
-  keywords: 'about gamiarc, cortenity platforms, subhra prakash mohanty, ai artz, qlexia, browser games platform, free online games, cyber gaming',
+    'Get to know GamiArc, a browser-based gaming platform built around accessible entertainment, thoughtfully designed games and simple, instant gameplay.',
+  keywords: 'about gamiarc, gaming platform, subhra prakash mohanty, ai artz, browser games platform, free online games, cyber gaming',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
-    title: 'About Gamiarc – Mission, Architecture & Cortenity Ecosystem',
+    title: 'About GamiArc – Our Story, Mission & Gaming Platform',
     description:
-      'Discover Gamiarc: the browser-first gaming platform founded by Subhra Prakash Mohanty (AI Artz) under Cortenity Platforms.',
+      'Get to know GamiArc, a browser-based gaming platform built around accessible entertainment, thoughtfully designed games and simple, instant gameplay.',
     url: `${siteUrl}/about`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
         url: mainCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About Gamiarc – Mission, Architecture & Cortenity Ecosystem',
-    description: 'Learn about the philosophy, architecture, and creative mission behind Gamiarc.',
+    title: 'About GamiArc – Our Story, Mission & Gaming Platform',
+    description:
+      'Get to know GamiArc, a browser-based gaming platform built around accessible entertainment, thoughtfully designed games and simple, instant gameplay.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [mainCoverUrl],
@@ -47,16 +50,16 @@ const aboutSchema = {
       '@type': 'AboutPage',
       '@id': `${siteUrl}/about#webpage`,
       url: `${siteUrl}/about`,
-      name: 'About Gamiarc',
-      description: 'Overview, origin philosophy, ecosystem, and founder spotlight for Gamiarc.',
+      name: 'About GamiArc',
+      description: 'Overview, origin philosophy, ecosystem, and founder spotlight for GamiArc.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {
@@ -368,7 +371,7 @@ export default function AboutPage() {
                 </a>
                 <span className="text-[#334155]">&bull;</span>
                 <a
-                  href="https://in.linkedin.com/company/cortenity"
+                  href="https://www.linkedin.com/in/subhra-prakash/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#94a3b8] hover:text-white transition-colors"

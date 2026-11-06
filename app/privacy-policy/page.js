@@ -1,36 +1,39 @@
 import Link from 'next/link';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
 
 export const metadata = {
-  title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
+  title: {
+    absolute: 'Privacy Policy – GamiArc',
+  },
   description:
-    'Comprehensive Privacy Policy for Gamiarc by Cortenity Platforms. Learn about anonymous browser play, device data safety, cookie policies, and GDPR/CCPA/COPPA compliance.',
-  keywords: 'gamiarc privacy policy, cortenity privacy, anonymous gaming, browser game privacy, coppa gaming',
+    'Read the GamiArc Privacy Policy to understand how information, browser storage, cookies and personal data are handled when you use our gaming platform.',
+  keywords: 'gamiarc privacy policy, browser storage, cookies, personal data, privacy policy, anonymous gaming',
   alternates: {
     canonical: '/privacy-policy',
   },
   openGraph: {
-    title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
+    title: 'Privacy Policy – GamiArc',
     description:
-      'Comprehensive Privacy Policy for Gamiarc by Cortenity Platforms. Learn about anonymous browser play, device data safety, cookie policies, and compliance.',
+      'Read the GamiArc Privacy Policy to understand how information, browser storage, cookies and personal data are handled when you use our gaming platform.',
     url: `${siteUrl}/privacy-policy`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
         url: mainCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Gamiarc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
+        alt: 'GamiArc dark neon theme cover art by Subhra Prakash Mohanty (AI Artz) - Free Online Browser Games',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Privacy Policy – Gamiarc & Cortenity Platforms',
-    description: 'Learn how Gamiarc protects your privacy with anonymous browser gaming and zero account requirements.',
+    title: 'Privacy Policy – GamiArc',
+    description:
+      'Read the GamiArc Privacy Policy to understand how information, browser storage, cookies and personal data are handled when you use our gaming platform.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [mainCoverUrl],
@@ -44,16 +47,16 @@ const privacySchema = {
       '@type': 'WebPage',
       '@id': `${siteUrl}/privacy-policy#webpage`,
       url: `${siteUrl}/privacy-policy`,
-      name: 'Privacy Policy – Gamiarc',
-      description: 'Privacy policy and data governance practices for the Gamiarc gaming platform.',
+      name: 'Privacy Policy – GamiArc',
+      description: 'Privacy policy and data governance practices for the GamiArc gaming platform.',
       isPartOf: {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {

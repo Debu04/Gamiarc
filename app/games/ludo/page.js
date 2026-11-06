@@ -3,39 +3,43 @@ import './ludo.css';
 import NeonLudoGame from './NeonLudoGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://cortenity.qlexia.com';
-const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
+const ludoCoverUrl = `${siteUrl}/images/gamiarc-ludo-game-cover-by-ai-artz.webp`;
 
 export const metadata = {
-  title: 'Neon Ludo – Classic Board Game Reimagined | Gamiarc',
+  title: {
+    absolute: 'Play Ludo Online Free – Neon Ludo | GamiArc',
+  },
   description:
-    'Play Neon Ludo on Gamiarc. The classic Ludo board game reimagined with stunning neon aesthetics. Up to 4 players, no download required.',
-  keywords: 'neon ludo, ludo game online, free ludo, board game, multiplayer ludo',
+    'Play Ludo online for free with Neon Ludo on GamiArc. Roll the dice, race your tokens and challenge computer opponents or friends in an exciting browser-based board game.',
+  keywords: 'neon ludo, ludo game online, free ludo, board game, multiplayer ludo, gamiarc',
   alternates: {
     canonical: '/games/ludo',
   },
   openGraph: {
-    title: 'Neon Ludo – Classic Board Game Reimagined',
-    description: 'Experience the classic family board game with stunning neon visuals. Play free on Gamiarc.',
+    title: 'Play Ludo Online Free – Neon Ludo | GamiArc',
+    description:
+      'Play Ludo online for free with Neon Ludo on GamiArc. Roll the dice, race your tokens and challenge computer opponents or friends in an exciting browser-based board game.',
     url: `${siteUrl}/games/ludo`,
-    siteName: 'Gamiarc',
+    siteName: 'GamiArc',
     type: 'website',
     images: [
       {
-        url: mainCoverUrl,
+        url: ludoCoverUrl,
         width: 1200,
         height: 630,
-        alt: 'Neon Ludo - Free Online Board Game on Gamiarc',
+        alt: 'GamiArc Neon Ludo game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Board Game',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Neon Ludo – Classic Board Game Reimagined',
-    description: 'Experience the classic family board game with stunning neon visuals. Play free on Gamiarc.',
+    title: 'Play Ludo Online Free – Neon Ludo | GamiArc',
+    description:
+      'Play Ludo online for free with Neon Ludo on GamiArc. Roll the dice, race your tokens and challenge computer opponents or friends in an exciting browser-based board game.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
-    images: [mainCoverUrl],
+    images: [ludoCoverUrl],
   },
 };
 
@@ -47,13 +51,14 @@ const ludoSchema = {
       '@id': `${siteUrl}/games/ludo#game`,
       name: 'Neon Ludo',
       url: `${siteUrl}/games/ludo`,
-      description: 'Classic Ludo board game reimagined with neon aesthetics. Play solo against AI or with up to 4 players.',
+      image: ludoCoverUrl,
+      description: 'Classic Ludo board game reimagined with neon aesthetics. Play solo against AI or with up to 8 players.',
       genre: ['Board Game', 'Strategy', 'Casual'],
       gameItem: ['Board', 'Dice', 'Tokens'],
       numberOfPlayers: {
         '@type': 'QuantitativeValue',
         minValue: 1,
-        maxValue: 4,
+        maxValue: 8,
       },
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any Web Browser',
@@ -66,8 +71,8 @@ const ludoSchema = {
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Cortenity Platforms',
-        url: 'https://cortenity.com',
+        name: 'GamiArc',
+        url: siteUrl,
       },
     },
     {
@@ -237,8 +242,8 @@ export default function LudoPage() {
                 </svg>
               </div>
               <div>
-                <div className="stat-pill-label">Players Online</div>
-                <div className="stat-pill-value">8,204</div>
+                <div className="stat-pill-label">Users Played</div>
+                <div className="stat-pill-value">1436</div>
               </div>
             </div>
             <div className="divider-vertical"></div>
@@ -289,7 +294,7 @@ export default function LudoPage() {
               </div>
               <div>
                 <div className="stat-pill-label">Players</div>
-                <div className="stat-pill-value">1 – 4</div>
+                <div className="stat-pill-value">1 – 8</div>
               </div>
             </div>
           </div>

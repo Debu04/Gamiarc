@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Admin Gateway – Gamiarc Internal Portal',
-  description: 'Gamiarc internal administration and monitoring portal.',
+  title: 'Admin Gateway',
+  description: 'GamiArc internal administration and monitoring portal.',
   robots: {
     index: false,
     follow: false,

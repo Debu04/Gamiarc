@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { GAMES } from '../../lib/games';
 import GameCard from '../../components/games/GameCard';
 
@@ -95,17 +94,17 @@ const SORT_OPTIONS = [
   { id: 'rating', label: 'Top Rated' },
 ];
 
-export default function GamesLibraryContent() {
-  const searchParams = useSearchParams();
-  const initialSearch = searchParams ? searchParams.get('search') || '' : '';
-
+export default function GamesLibraryContent({ initialSearch = '' }) {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeSort, setActiveSort] = useState('newest');
 
-  // Filter and sort games
+  const publishedGames = useMemo(() => GAMES.filter((g) => g.status === 'published'), []);
+  const upcomingGames = useMemo(() => GAMES.filter((g) => g.status !== 'published'), []);
+
+  // Filter and sort published games only
   const filteredGames = useMemo(() => {
-    let list = GAMES.filter((game) => {
+    let list = publishedGames.filter((game) => {
       const matchesCategory = activeCategory === 'all' || game.genre === activeCategory;
       const matchesSearch =
         searchQuery === '' ||
@@ -115,13 +114,13 @@ export default function GamesLibraryContent() {
     });
 
     if (activeSort === 'rating') {
-      list = [...list].sort((a, b) => b.rating - a.rating);
+      list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
     } else if (activeSort === 'popular') {
       list = [...list].sort((a, b) => (b.playersNumber || 0) - (a.playersNumber || 0));
     }
 
     return list;
-  }, [activeCategory, searchQuery, activeSort]);
+  }, [publishedGames, activeCategory, searchQuery, activeSort]);
 
   return (
     <div className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto">
@@ -141,7 +140,7 @@ export default function GamesLibraryContent() {
           <span className="hero-title-grad">Games Library</span>
         </h1>
         <p className="text-[#94a3b8] text-sm md:text-base max-w-xl mx-auto mb-8">
-          Over 200 high-performance mini-games. Filter by category, sort by popularity, or search for your favourite
+          High-performance mini-games. Filter by category, sort by popularity, or search for your favourite
           title.
         </p>
 
@@ -178,11 +177,10 @@ export default function GamesLibraryContent() {
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
-                  isActive
-                    ? 'filter-active text-white'
-                    : 'bg-white/[0.03] border-white/10 text-[#64748b] hover:text-white'
-                }`}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${isActive
+                  ? 'filter-active text-white'
+                  : 'bg-white/[0.03] border-white/10 text-[#64748b] hover:text-white'
+                  }`}
               >
                 <span>{cat.label}</span>
               </button>
@@ -239,24 +237,14 @@ export default function GamesLibraryContent() {
             </div>
           </div>
 
-          {/* Live Count Widget */}
-          <div className="game-card rounded-2xl p-4 bg-[#0d1220]/70 border border-white/[0.07]">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22c55e]"></span>
-              </span>
-              <p className="text-white text-xs font-semibold">Players Online</p>
-            </div>
-            <p className="text-2xl font-black text-white tracking-tight">12,842</p>
-          </div>
+          {/* Live Count Widget — removed: no real-time player data */}
         </aside>
 
         {/* Right Main Grid Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-4">
             <p className="text-[#64748b] text-[0.7rem] font-bold uppercase tracking-[0.18em]">
-              All Games <span className="text-white/80 font-bold ml-1">{filteredGames.length}</span>
+              Playable Games <span className="text-white/80 font-bold ml-1">{filteredGames.length}</span>
             </p>
           </div>
 
@@ -278,6 +266,23 @@ export default function GamesLibraryContent() {
               </svg>
               <p className="text-[#94a3b8] font-medium text-base mb-1">No games found</p>
               <p className="text-[#475569] text-xs">Try selecting a different filter or clearing your search term.</p>
+            </div>
+          )}
+
+          {/* Upcoming Games Section */}
+          {upcomingGames.length > 0 && (
+            <div className="mt-14">
+              <div className="flex items-center gap-3 mb-5">
+                <p className="text-[#64748b] text-[0.7rem] font-bold uppercase tracking-[0.18em]">
+                  Coming Soon <span className="text-white/80 font-bold ml-1">{upcomingGames.length}</span>
+                </p>
+                <div className="flex-1 h-px bg-white/[0.06]"></div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                {upcomingGames.map((game) => (
+                  <GameCard key={game.id} game={game} variant="compact" />
+                ))}
+              </div>
             </div>
           )}
         </div>
