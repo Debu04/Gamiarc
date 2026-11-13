@@ -13,6 +13,106 @@ const WIN_COMBOS = [
   [0, 4, 8], [2, 4, 6],            // diagonals
 ];
 
+// 100% royalty-free Web Audio API synthesizer for rich neon haptics & sounds
+function playTicTacToeSound(type, soundEnabled, ctxRef) {
+  if (!soundEnabled || typeof window === 'undefined') return;
+  try {
+    if (!ctxRef.current) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctxRef.current = new AudioCtx();
+    }
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      try {
+        const res = ctx.resume();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } catch (e) {}
+    }
+    const now = ctx.currentTime;
+
+    if (type === 'moveX') {
+      // Crisp neon chime for X
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(820, now + 0.08);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } else if (type === 'moveO') {
+      // Warm rounded resonance for O
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === 'win') {
+      // Triumphant 4-note neon victory arpeggio
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.3);
+      });
+    } else if (type === 'draw') {
+      // Gentle balanced chord
+      const notes = [440, 392, 349.23];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+        gain.gain.setValueAtTime(0.15, now + idx * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.1);
+        osc.stop(now + idx * 0.1 + 0.24);
+      });
+    } else if (type === 'rematch') {
+      // Energetic restart whoosh/chime
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+  } catch (e) {}
+}
+
+// Mobile vibration / haptic feedback helper
+function triggerVibration(pattern) {
+  if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+}
+
 export default function TicTacToeGame() {
   const [board, setBoard] = useState(Array(9).fill(null));
   const [currentPlayer, setCurrentPlayer] = useState(HUMAN);
@@ -28,11 +128,22 @@ export default function TicTacToeGame() {
   const [showModeSelector, setShowModeSelector] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
+  const soundEnabledRef = useRef(soundEnabled);
+  const audioCtxRef = useRef(null);
   const botTimeoutRef = useRef(null);
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const playAudio = useCallback((type) => {
+    playTicTacToeSound(type, soundEnabledRef.current, audioCtxRef);
   }, []);
 
   // Lock body scroll and prevent page bleed-through when fullscreen is active
@@ -122,7 +233,7 @@ export default function TicTacToeGame() {
     };
   }, [isFullscreen]);
 
-  // Keyboard shortcut: F to toggle fullscreen, ESC to exit
+  // Keyboard shortcut: F to toggle fullscreen, ESC to exit, M to toggle sound
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -131,6 +242,8 @@ export default function TicTacToeGame() {
         toggleFullscreen();
       } else if (e.key === 'Escape' && isFullscreen) {
         toggleFullscreen();
+      } else if (e.key === 'm' || e.key === 'M') {
+        setSoundEnabled((prev) => !prev);
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -156,10 +269,18 @@ export default function TicTacToeGame() {
     }
   }, [scores, gameStarted]);
 
-  // Clean up bot timeout on unmount
+  // Clean up bot timeout & audio context on unmount
   useEffect(() => {
     return () => {
       if (botTimeoutRef.current) clearTimeout(botTimeoutRef.current);
+      if (audioCtxRef.current) {
+        try {
+          if (typeof audioCtxRef.current.close === 'function') {
+            audioCtxRef.current.close().catch?.(() => {});
+          }
+        } catch (e) {}
+        audioCtxRef.current = null;
+      }
     };
   }, []);
 
@@ -209,6 +330,8 @@ export default function TicTacToeGame() {
         ? 'Your turn. Place your mark (✕) on the board.'
         : "Player X's turn. Click a cell to place your mark."
     );
+    playAudio('rematch');
+    triggerVibration(30);
   };
 
   const minimax = (b, depth, isMaximizing, alpha, beta) => {
@@ -283,6 +406,10 @@ export default function TicTacToeGame() {
     nextBoard[index] = mark;
     setBoard(nextBoard);
 
+    // Play move sound & haptic vibration
+    playAudio(mark === HUMAN ? 'moveX' : 'moveO');
+    triggerVibration(25);
+
     // Check Win
     const winningCombo = checkWin(nextBoard, mark);
     if (winningCombo) {
@@ -293,6 +420,8 @@ export default function TicTacToeGame() {
       const label = getPlayerLabel(mark);
       addLog(`${label} wins! 🎉`);
       setStatusMessage(`${label} wins the round!`);
+      playAudio('win');
+      triggerVibration([50, 60, 100]);
       return;
     }
 
@@ -303,6 +432,8 @@ export default function TicTacToeGame() {
       setScores((prev) => ({ ...prev, draw: prev.draw + 1 }));
       addLog("It's a draw!");
       setStatusMessage("It's a draw! No one wins this round.");
+      playAudio('draw');
+      triggerVibration([40, 50, 40]);
       return;
     }
 
@@ -388,6 +519,18 @@ export default function TicTacToeGame() {
       </div>
 
       <div className="ttt-unified-actions">
+        {/* Sound toggle button */}
+        <button
+          type="button"
+          className={`ttt-unified-action-btn ${soundEnabled ? 'active' : ''}`}
+          onClick={() => setSoundEnabled((prev) => !prev)}
+          title={soundEnabled ? 'Mute sound (M)' : 'Enable sound (M)'}
+          aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
+        >
+          <span>{soundEnabled ? '🔊' : '🔇'}</span>
+          <span className="ttt-action-text">{soundEnabled ? 'Sound' : 'Mute'}</span>
+        </button>
+
         {isFs ? (
           <button
             type="button"
@@ -399,7 +542,7 @@ export default function TicTacToeGame() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
             </svg>
-            <span className="ttt-action-text">Exit Fullscreen</span>
+            <span className="ttt-action-text">Exit</span>
           </button>
         ) : (
           <button
@@ -515,20 +658,18 @@ export default function TicTacToeGame() {
     </div>
   );
 
-  // Fullscreen Focus Overlay — mounted directly to document.body: renders the same score-display, ttt-arena-controls and ttt-board-container
+  // Fullscreen Focus Overlay — mounted directly to document.body: renders the arena controls at the top, followed by score-display and ttt-board-container
   const renderFullscreenOverlay = () => {
     if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
 
     const overlayContent = (
       <div className="ttt-fullscreen-overlay" role="dialog" aria-label="Fullscreen Tic-Tac-Toe mode">
+        {/* 1. Arena Controls at the very top (full width topbar like Neon Ludo) */}
+        {renderArenaControls(true)}
+
+        {/* 2. Centered game content wrapper */}
         <div className="ttt-fs-game-wrapper">
-          {/* 1. Score Display */}
           {renderScoreDisplay(true)}
-
-          {/* 2. Arena Controls (with Exit Fullscreen button) */}
-          {renderArenaControls(true)}
-
-          {/* 3. Board Container (with Dimmed Board & Center Rematch Button) */}
           {renderBoardContainer(true)}
         </div>
       </div>
@@ -600,11 +741,11 @@ export default function TicTacToeGame() {
         <div className={`game-layout ${!gameStarted ? 'filter blur-md opacity-30 pointer-events-none' : ''}`}>
           <div className="board-panel">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-              {/* 1. Score Display */}
-              {renderScoreDisplay(false)}
-
-              {/* 2. Quick Action & Turn Bar (All in One Screen) */}
+              {/* 1. Quick Action & Turn Bar (On Top) */}
               {renderArenaControls(false)}
+
+              {/* 2. Score Display */}
+              {renderScoreDisplay(false)}
 
               {/* 3. Game Board (with Dimmed Board & Center Rematch Button) */}
               {renderBoardContainer(false)}
