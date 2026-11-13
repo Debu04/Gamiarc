@@ -405,10 +405,10 @@ function Lobby({ onStart }) {
         <div className="nludo-lobby-header">
           <div className="nludo-lobby-badge">
             <span className="nludo-badge-dot" />
-            NEON LUDO
+            GAMIARC NEON LUDO
           </div>
           <h2 className="nludo-lobby-title">Match Setup</h2>
-          <p className="nludo-lobby-subtitle">2–4 players (Classic Board) or 5–8 players (8-Player Star Board).</p>
+          <p className="nludo-lobby-subtitle">More Players. More Possibilities. One Great Game.</p>
         </div>
 
         {/* Presets */}
@@ -677,7 +677,7 @@ function VictoryScreen({ winner, players, playerCount, onPlayAgain, onNewGame })
 // DICE COMPONENT
 // ============================================================
 
-function DiceFace({ value, rolling, colorHex, glowColor, onClick, interactive, idle }) {
+function DiceFace({ value, rolling, colorHex, glowColor, onClick, interactive, idle, rollKey }) {
   const dotPositions = {
     1: [[50, 50]],
     2: [[25, 25], [75, 75]],
@@ -699,12 +699,14 @@ function DiceFace({ value, rolling, colorHex, glowColor, onClick, interactive, i
 
   return (
     <div
+      key={rollKey}
       className={classNames}
       onClick={interactive ? onClick : undefined}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={interactive ? 'Roll dice' : undefined}
       onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick && onClick(); } } : undefined}
+      onTouchEnd={interactive ? (e) => { e.preventDefault(); onClick && onClick(); } : undefined}
       style={interactive ? { cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' } : {}}
     >
       <svg viewBox="0 0 100 100" width="100%" height="100%">
@@ -1524,12 +1526,15 @@ export default function NeonLudoGame() {
   const phaseRef = useRef(phase);
   const configRef = useRef(config);
   const soundEnabledRef = useRef(soundEnabled);
+  const diceRollingRef = useRef(false);
+  const [rollCount, setRollCount] = useState(0);
 
   useEffect(() => { playersRef.current = players; }, [players]);
   useEffect(() => { currentIdxRef.current = currentIdx; }, [currentIdx]);
   useEffect(() => { phaseRef.current = phase; }, [phase]);
   useEffect(() => { configRef.current = config; }, [config]);
   useEffect(() => { soundEnabledRef.current = soundEnabled; }, [soundEnabled]);
+  useEffect(() => { diceRollingRef.current = diceRolling; }, [diceRolling]);
 
   // 1. REHYDRATE SAVED GAME ON MOUNT (Prevent reload/refresh from losing match)
   useEffect(() => {
@@ -1639,8 +1644,10 @@ export default function NeonLudoGame() {
 
   function clearTimer() {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+  }
+
+  function clearDiceTimer() {
     if (diceRollTimerRef.current) { clearTimeout(diceRollTimerRef.current); diceRollTimerRef.current = null; }
-    if (capturedTimerRef.current) { clearTimeout(capturedTimerRef.current); capturedTimerRef.current = null; }
   }
 
   function delay(ms, fn) {
@@ -1651,6 +1658,9 @@ export default function NeonLudoGame() {
   // Explicit Reset: cleans storage and returns to Lobby
   function handleResetGame() {
     clearTimer();
+    clearDiceTimer();
+    if (capturedTimerRef.current) { clearTimeout(capturedTimerRef.current); capturedTimerRef.current = null; }
+    setDiceRolling(false);
     try {
       const storage = getSafeStorage();
       if (storage) storage.removeItem(STORAGE_KEY);
@@ -1702,9 +1712,10 @@ export default function NeonLudoGame() {
     delay(500, () => {
       const roll = rollDie();
       setDiceRolling(true);
+      setRollCount(prev => prev + 1);
       triggerSound('roll');
-      if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
-      diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 350);
+      clearDiceTimer();
+      diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 450);
       setDiceValue(roll);
       addLog(`${player.label} rolled ${roll}`);
 
@@ -1723,6 +1734,7 @@ export default function NeonLudoGame() {
 
   function doRollDice() {
     if (phase !== 'roll') return;
+    if (diceRollingRef.current) return;
     const ps = playersRef.current;
     const idx = currentIdxRef.current;
     const cfg = configRef.current;
@@ -1731,9 +1743,10 @@ export default function NeonLudoGame() {
 
     const roll = rollDie();
     setDiceRolling(true);
+    setRollCount(prev => prev + 1);
     triggerSound('roll');
-    if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
-    diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 350);
+    clearDiceTimer();
+    diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 450);
     setDiceValue(roll);
     addLog(`${player.label} rolled ${roll}`);
 
@@ -1984,6 +1997,8 @@ export default function NeonLudoGame() {
   useEffect(() => {
     return () => {
       clearTimer();
+      clearDiceTimer();
+      if (capturedTimerRef.current) { clearTimeout(capturedTimerRef.current); capturedTimerRef.current = null; }
       if (audioCtxRef.current) {
         try {
           if (typeof audioCtxRef.current.close === 'function') {
@@ -2122,6 +2137,7 @@ export default function NeonLudoGame() {
             rolling={diceRolling}
             colorHex={curDef?.colorHex}
             glowColor={curDef?.glowColor}
+            rollKey={rollCount}
           />
         </div>
 
@@ -2246,6 +2262,7 @@ export default function NeonLudoGame() {
                     onClick={doRollDice}
                     interactive={phase === 'roll' && !currentPlayer?.isBot && !diceRolling}
                     idle={phase === 'roll' && !currentPlayer?.isBot && !diceRolling}
+                    rollKey={rollCount}
                   />
                 </div>
 
