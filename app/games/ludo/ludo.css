@@ -2739,6 +2739,7 @@ section {
 
 .nludo-dice.rolling {
   animation: nludo-dice-spin 0.38s ease-out forwards;
+  will-change: transform;
 }
 
 @keyframes nludo-dice-spin {
