@@ -2401,6 +2401,12 @@ section {
   justify-content: center;
 }
 
+@supports not (aspect-ratio: 1 / 1) {
+  .nludo-board-wrap {
+    height: min(94vw, 650px);
+  }
+}
+
 @media (max-width: 640px) {
 
   #arena .container,
