@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { getSafeStorage } from '../../../lib/storage';
 
 // ============================================================
 // LUDO CONSTANTS & 2–8 PLAYER ENGINE
@@ -261,7 +262,14 @@ function playAudioEffect(type, soundEnabled, ctxRef) {
     }
     const ctx = ctxRef.current;
     if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') {
+      try {
+        const res = ctx.resume();
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch (err) {}
+    }
     const now = ctx.currentTime;
 
     if (type === 'roll') {
@@ -731,13 +739,25 @@ function TokenCircle({ pid, ti, cx, cy, r = 15, isMovable, onTokenClick, playerN
   const movable = isMovable(pid, ti);
   const hitRadius = Math.max(r + 14, 26);
 
+  const handleTrigger = (e) => {
+    if (!movable) return;
+    if (e && e.stopPropagation) e.stopPropagation();
+    onTokenClick(pid, ti);
+  };
+
   return (
     <g
-      onClick={() => movable && onTokenClick(pid, ti)}
+      onClick={handleTrigger}
+      onTouchEnd={(e) => {
+        if (movable) {
+          e.preventDefault();
+          handleTrigger(e);
+        }
+      }}
       onKeyDown={(e) => {
         if (movable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
-          onTokenClick(pid, ti);
+          handleTrigger(e);
         }
       }}
       role={movable ? 'button' : undefined}
@@ -749,9 +769,9 @@ function TokenCircle({ pid, ti, cx, cy, r = 15, isMovable, onTokenClick, playerN
         pointerEvents: movable ? 'auto' : 'none',
       }}
     >
-      {/* Generous touch/click hit area ONLY for movable tokens so non-movable tokens never intercept touches */}
+      {/* Generous touch/click hit area ONLY for movable tokens - using rgba(0,0,0,0.001) for universal mobile hit-testing */}
       {movable && (
-        <circle cx={cx} cy={cy} r={hitRadius} fill="transparent" pointerEvents="all" />
+        <circle cx={cx} cy={cy} r={hitRadius} fill="rgba(0,0,0,0.001)" pointerEvents="all" />
       )}
 
       {movable && (
@@ -1497,6 +1517,8 @@ export default function NeonLudoGame() {
 
   const audioCtxRef = useRef(null);
   const timerRef = useRef(null);
+  const diceRollTimerRef = useRef(null);
+  const capturedTimerRef = useRef(null);
   const playersRef = useRef(players);
   const currentIdxRef = useRef(currentIdx);
   const phaseRef = useRef(phase);
@@ -1512,7 +1534,8 @@ export default function NeonLudoGame() {
   // 1. REHYDRATE SAVED GAME ON MOUNT (Prevent reload/refresh from losing match)
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const storage = getSafeStorage();
+      const raw = storage ? storage.getItem(STORAGE_KEY) : null;
       if (raw) {
         const saved = JSON.parse(raw);
         if (saved && saved.screen && saved.players && saved.players.length > 0 && saved.config) {
@@ -1520,14 +1543,31 @@ export default function NeonLudoGame() {
           setConfig(saved.config);
           setPlayers(saved.players);
           setCurrentIdx(saved.currentIdx || 0);
-          setDiceValue(saved.diceValue ?? null);
-          setPhase(saved.phase || 'roll');
+
+          let restoredPhase = saved.phase || 'roll';
+          let restoredDice = saved.diceValue ?? null;
+          // Avoid stuck bot state from interrupted async actions on reload
+          if (restoredPhase === 'bot') {
+            restoredPhase = 'roll';
+            restoredDice = null;
+          }
+
+          setDiceValue(restoredDice);
+          setPhase(restoredPhase);
           setLogEntries(saved.logEntries || []);
           setWinner(saved.winner || null);
           setStatusMsg(saved.statusMsg || 'Match resumed.');
           if (typeof saved.soundEnabled === 'boolean') {
             setSoundEnabled(saved.soundEnabled);
           }
+
+          // If human player was in 'move' phase with a roll, compute valid moves immediately
+          const activePlayer = saved.players[saved.currentIdx || 0];
+          if (activePlayer && !activePlayer.isBot && restoredPhase === 'move' && restoredDice) {
+            const movable = getMovableTokens(activePlayer, restoredDice, saved.config?.playerCount || 4);
+            setMovableTokens(movable);
+          }
+
           setHasHydrated(true);
           return;
         }
@@ -1546,30 +1586,32 @@ export default function NeonLudoGame() {
 
     if (curPlayer.isBot) {
       if (phase === 'roll') {
-        delay(1000, () => doBotRoll(players, currentIdx, curPlayer.difficulty, config?.playerCount || 4));
+        delay(800, () => doBotRoll(players, currentIdx, curPlayer.difficulty, config?.playerCount || 4));
       } else if (phase === 'move' && diceValue) {
         const movable = getMovableTokens(curPlayer, diceValue, config?.playerCount || 4);
         if (movable.length) {
           const choice = chooseBotMove(curPlayer, currentIdx, diceValue, movable, players, curPlayer.difficulty || 'normal', config?.playerCount || 4);
-          delay(1000, () => doMoveToken(players, currentIdx, choice, diceValue, config?.playerCount || 4));
+          delay(800, () => doMoveToken(players, currentIdx, choice, diceValue, config?.playerCount || 4));
         } else {
-          delay(1000, () => advanceTurn(players, currentIdx, false, config?.playerCount || 4));
+          delay(800, () => advanceTurn(players, currentIdx, false, config?.playerCount || 4));
         }
       }
     } else if (!curPlayer.isBot && phase === 'move' && diceValue) {
       const movable = getMovableTokens(curPlayer, diceValue, config?.playerCount || 4);
       setMovableTokens(movable);
     }
-  }, [hasHydrated]);
+  }, [hasHydrated, screen]);
 
   // 3. PERSIST CURRENT MATCH TO LOCALSTORAGE UNTIL EXPLICITLY RESET
   useEffect(() => {
     if (!hasHydrated) return;
     try {
+      const storage = getSafeStorage();
+      if (!storage) return;
       if (screen === 'lobby') {
-        localStorage.removeItem(STORAGE_KEY);
+        storage.removeItem(STORAGE_KEY);
       } else if (screen === 'game' || screen === 'victory') {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        storage.setItem(STORAGE_KEY, JSON.stringify({
           screen,
           config,
           players,
@@ -1597,6 +1639,8 @@ export default function NeonLudoGame() {
 
   function clearTimer() {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+    if (diceRollTimerRef.current) { clearTimeout(diceRollTimerRef.current); diceRollTimerRef.current = null; }
+    if (capturedTimerRef.current) { clearTimeout(capturedTimerRef.current); capturedTimerRef.current = null; }
   }
 
   function delay(ms, fn) {
@@ -1608,7 +1652,8 @@ export default function NeonLudoGame() {
   function handleResetGame() {
     clearTimer();
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      const storage = getSafeStorage();
+      if (storage) storage.removeItem(STORAGE_KEY);
     } catch (e) {}
     setScreen('lobby');
     setConfig(null);
@@ -1658,7 +1703,8 @@ export default function NeonLudoGame() {
       const roll = rollDie();
       setDiceRolling(true);
       triggerSound('roll');
-      setTimeout(() => setDiceRolling(false), 350);
+      if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+      diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 350);
       setDiceValue(roll);
       addLog(`${player.label} rolled ${roll}`);
 
@@ -1686,7 +1732,8 @@ export default function NeonLudoGame() {
     const roll = rollDie();
     setDiceRolling(true);
     triggerSound('roll');
-    setTimeout(() => setDiceRolling(false), 350);
+    if (diceRollTimerRef.current) clearTimeout(diceRollTimerRef.current);
+    diceRollTimerRef.current = setTimeout(() => setDiceRolling(false), 350);
     setDiceValue(roll);
     addLog(`${player.label} rolled ${roll}`);
 
@@ -1765,7 +1812,8 @@ export default function NeonLudoGame() {
         capturedName: victim.label,
       });
 
-      setTimeout(() => setCapturedEffect(null), 1500);
+      if (capturedTimerRef.current) clearTimeout(capturedTimerRef.current);
+      capturedTimerRef.current = setTimeout(() => setCapturedEffect(null), 1500);
       addLog(`💥 ${mover.label} captured ${victim.label}'s token! Bonus roll awarded!`);
     }
 
@@ -1853,20 +1901,31 @@ export default function NeonLudoGame() {
     }
   }
 
-  // Fullscreen toggle handler with browser API synchronization
+  // Fullscreen toggle handler with mobile and browser API synchronization
   function toggleFullscreen() {
     if (!isFullscreen) {
       setIsFullscreen(true);
       try {
-        if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
+        const docEl = document.documentElement;
+        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        if (reqFs && !isFsActive) {
+          const res = reqFs.call(docEl);
+          if (res && typeof res.catch === 'function') {
+            res.catch(() => {});
+          }
         }
       } catch (e) {}
     } else {
       setIsFullscreen(false);
       try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (isFsActive && exitFs) {
+          const res = exitFs.call(document);
+          if (res && typeof res.catch === 'function') {
+            res.catch(() => {});
+          }
         }
       } catch (e) {}
     }
@@ -1875,12 +1934,22 @@ export default function NeonLudoGame() {
   // Handle native ESC / exit fullscreen events
   useEffect(() => {
     function onFsChange() {
-      if (!document.fullscreenElement && isFullscreen) {
-        setIsFullscreen(false);
+      const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (!isFsActive && isFullscreen) {
+        const isNativeSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled);
+        if (isNativeSupported) {
+          setIsFullscreen(false);
+        }
       }
     }
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    document.addEventListener('mozfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      document.removeEventListener('mozfullscreenchange', onFsChange);
+    };
   }, [isFullscreen]);
 
   // Keyboard accessibility
@@ -1912,7 +1981,19 @@ export default function NeonLudoGame() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreen]);
 
-  useEffect(() => () => clearTimer(), []);
+  useEffect(() => {
+    return () => {
+      clearTimer();
+      if (audioCtxRef.current) {
+        try {
+          if (typeof audioCtxRef.current.close === 'function') {
+            audioCtxRef.current.close().catch?.(() => {});
+          }
+        } catch (e) {}
+        audioCtxRef.current = null;
+      }
+    };
+  }, []);
 
   const currentPlayer = players[currentIdx];
   const curDef = currentPlayer ? PLAYER_DEFS[currentPlayer.id] : null;

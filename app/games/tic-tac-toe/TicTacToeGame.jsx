@@ -31,7 +31,13 @@ export default function TicTacToeGame() {
   // Load saved scores on client mount
   useEffect(() => {
     const saved = loadGameData('tic_tac_toe', 'scores', { X: 0, O: 0, draw: 0 });
-    if (saved) setScores(saved);
+    if (saved && typeof saved === 'object') {
+      setScores({
+        X: Number.isFinite(saved.X) ? saved.X : 0,
+        O: Number.isFinite(saved.O) ? saved.O : 0,
+        draw: Number.isFinite(saved.draw) ? saved.draw : 0,
+      });
+    }
   }, []);
 
   // Save scores whenever they change and match has started
@@ -214,7 +220,7 @@ export default function TicTacToeGame() {
     placeMove(index, currentPlayer, board);
   };
 
-  const totalRounds = scores.X + scores.O + scores.draw;
+  const totalRounds = (scores.X || 0) + (scores.O || 0) + (scores.draw || 0);
 
   // Win line coordinate helper for SVG
   const getCellCenter = (index) => {

@@ -741,6 +741,7 @@ img {
   .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   .lg\:text-7xl { font-size: 4.5rem; line-height: 1.05; }
+  .lg\:max-w-6xl { max-width: 72rem !important; }
 }
 
 /* Sidebar Custom Classes */

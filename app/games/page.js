@@ -87,14 +87,15 @@ const gamesSchema = {
   ],
 };
 
-export default function GamesLibraryPage({ searchParams }) {
+export default async function GamesLibraryPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(gamesSchema) }}
       />
-      <GamesLibraryContent initialSearch={searchParams?.search || ''} />
+      <GamesLibraryContent initialSearch={resolvedSearchParams?.search || ''} />
     </>
   );
 }
