@@ -1,14 +1,8 @@
+
 User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-
-User-agent: Googlebot-Image
-Allow: /images/
 
 User-agent: AhrefsBot
 Disallow: /
@@ -17,5 +11,5 @@ User-agent: SemrushBot
 Disallow: /
 
 Sitemap: https://gamiarc.com/sitemap.xml
-Host: https://gamiarc.com
+
 
