@@ -791,15 +791,16 @@ section { padding: 80px 0; }
 
 /* Mode overlay */
 .mode-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 100002;
   display: none;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(8,8,8,0.72);
-  backdrop-filter: blur(12px);
+  background: rgba(8,8,8,0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .mode-overlay.visible {
@@ -1176,3 +1177,507 @@ section { padding: 80px 0; }
   .difficulty-selector { grid-template-columns: 1fr; }
   .ttt-board-container { max-width: 300px; }
 }
+
+/* ====================================================
+   NEON TIC-TAC-TOE — FULLSCREEN FOCUS MODE & REMATCH
+   ==================================================== */
+
+/* ---- Unified Action Buttons (Normal & Fullscreen) ---- */
+.ttt-unified-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ttt-unified-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ttt-unified-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(6, 182, 212, 0.4);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.ttt-unified-action-btn.active,
+.ttt-unified-action-btn.ttt-fs-active {
+  background: rgba(6, 182, 212, 0.15);
+  border-color: rgba(6, 182, 212, 0.5);
+  color: #06b6d4;
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.25);
+}
+
+/* ---- Arena Top Control Bar (Directly Above/With Board) ---- */
+.ttt-arena-controls {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 12px;
+}
+
+.ttt-turn-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ttt-turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ttt-turn-dot.x-dot {
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.ttt-turn-dot.o-dot {
+  background: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+}
+
+/* Sidebar primary rematch highlight button */
+.btn-rematch-highlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(37, 99, 235, 0.4));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+  animation: pulseRematch 1.8s ease-in-out infinite;
+}
+
+.btn-rematch-highlight:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.45), rgba(37, 99, 235, 0.55));
+}
+
+.btn-new-game {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-new-game:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ---- Body lock when fullscreen is active ---- */
+body.ttt-fullscreen-active {
+  overflow: hidden !important;
+}
+
+/* ---- Fullscreen Overlay Mode (Centers score-display, ttt-arena-controls, and ttt-board-container) ---- */
+.ttt-fullscreen-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 999999 !important;
+  background:
+    radial-gradient(ellipse at top left, rgba(6, 182, 212, 0.12), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.1), transparent 55%),
+    #080c14 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  user-select: none;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
+.ttt-fs-game-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 16px 12px;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+/* Fullscreen score display sizing */
+.ttt-fs-score-display {
+  margin-bottom: 0 !important;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Fullscreen arena controls adaptation (Top Bar spanning 100% width, matching Neon Ludo topbar) */
+.ttt-fs-arena-controls {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 8px 20px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  margin-bottom: 0 !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  z-index: 60 !important;
+}
+
+.ttt-fs-diff-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  letter-spacing: 0.05em;
+  margin-left: 4px;
+}
+
+.ttt-fs-exit-action {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #f87171 !important;
+}
+
+.ttt-fs-exit-action:hover {
+  background: rgba(239, 68, 68, 0.3) !important;
+  border-color: rgba(239, 68, 68, 0.8) !important;
+  color: #fff !important;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4) !important;
+}
+
+/* Fullscreen Board Sizing */
+.ttt-fs-board-container {
+  width: min(88vw, min(56vh, 420px)) !important;
+  height: min(88vw, min(56vh, 420px)) !important;
+  max-width: 420px !important;
+  max-height: 420px !important;
+  aspect-ratio: 1 !important;
+}
+
+.ttt-fs-board {
+  border-radius: 26px !important;
+  padding: 14px !important;
+  gap: 8px !important;
+}
+
+.ttt-fs-cell {
+  font-size: clamp(2.2rem, 7.5vh, 4rem) !important;
+  border-radius: 16px !important;
+}
+
+/* ====================================================
+   PREMIUM CENTER-OF-BOARD REMATCH OVERLAY
+   ==================================================== */
+.ttt-board-dim-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  border-radius: 28px;
+  background: rgba(8, 12, 22, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  animation: overlayFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ttt-premium-rematch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(20, 27, 45, 0.95), rgba(12, 16, 28, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 35px rgba(6, 182, 212, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  max-width: 90%;
+  box-sizing: border-box;
+  animation: cardSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cardSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ttt-rematch-status-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ttt-rematch-result-text {
+  font-size: clamp(1.4rem, 4.5vw, 1.85rem);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.ttt-rematch-result-text.x-win {
+  color: #38bdf8;
+  text-shadow: 0 0 20px rgba(56, 189, 248, 0.6), 0 0 40px rgba(56, 189, 248, 0.25);
+}
+
+.ttt-rematch-result-text.o-win {
+  color: #f472b6;
+  text-shadow: 0 0 20px rgba(244, 114, 182, 0.6), 0 0 40px rgba(244, 114, 182, 0.25);
+}
+
+.ttt-rematch-subtitle {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Premium Rematch Button */
+.ttt-premium-rematch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px 34px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, #06b6d4 0%, #2563eb 50%, #7c3aed 100%);
+  background-size: 200% 200%;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow:
+    0 10px 25px rgba(6, 182, 212, 0.45),
+    0 0 35px rgba(37, 99, 235, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: btnGlowPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes btnGlowPulse {
+  0%, 100% {
+    box-shadow:
+      0 10px 25px rgba(6, 182, 212, 0.45),
+      0 0 30px rgba(37, 99, 235, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 14px 34px rgba(6, 182, 212, 0.7),
+      0 0 50px rgba(124, 58, 237, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+}
+
+.ttt-premium-rematch-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background-position: 100% 100%;
+  box-shadow:
+    0 16px 40px rgba(6, 182, 212, 0.65),
+    0 0 55px rgba(37, 99, 235, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.ttt-premium-rematch-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.ttt-btn-icon {
+  font-size: 1.05rem;
+  filter: drop-shadow(0 0 6px #fff);
+}
+
+.ttt-btn-label {
+  font-weight: 800;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 640px) {
+  .ttt-fs-arena-controls {
+    padding: 6px 12px !important;
+    gap: 8px !important;
+  }
+  .ttt-fs-arena-controls .ttt-turn-badge {
+    font-size: 0.76rem;
+    gap: 6px;
+  }
+  .ttt-fs-arena-controls .ttt-turn-dot {
+    width: 8px;
+    height: 8px;
+  }
+  .ttt-fs-arena-controls .ttt-fs-diff-tag {
+    font-size: 0.58rem;
+    padding: 1px 5px;
+    margin-left: 2px;
+  }
+  .ttt-fs-arena-controls .ttt-unified-actions {
+    gap: 4px;
+  }
+  .ttt-fs-arena-controls .ttt-unified-action-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    gap: 4px;
+    border-radius: 8px;
+  }
+  .ttt-fs-arena-controls .ttt-action-text {
+    font-size: 0.68rem;
+  }
+  .ttt-fs-game-wrapper {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .ttt-fs-board-container {
+    width: min(92vw, min(52vh, 350px)) !important;
+    height: min(92vw, min(52vh, 350px)) !important;
+  }
+  .ttt-premium-rematch-card {
+    padding: 18px 20px;
+    gap: 8px;
+  }
+  .ttt-rematch-result-text {
+    font-size: 1.35rem;
+  }
+  .ttt-premium-rematch-btn {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .ttt-fs-arena-controls {
+    padding: 5px 8px !important;
+  }
+  .ttt-fs-arena-controls .ttt-action-text {
+    display: none;
+  }
+  .ttt-fs-arena-controls .ttt-unified-action-btn {
+    padding: 5px 7px;
+  }
+  .ttt-fs-arena-controls .ttt-turn-text {
+    font-size: 0.72rem;
+  }
+}
+
+/* Landscape mode on mobile devices */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ttt-fs-arena-controls {
+    padding: 4px 12px !important;
+  }
+  .ttt-fs-game-wrapper {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 4px;
+  }
+  .ttt-fs-score-display {
+    flex-direction: column;
+    width: auto !important;
+    gap: 6px;
+  }
+  .ttt-fs-board-container {
+    width: min(80vh, 280px) !important;
+    height: min(80vh, 280px) !important;
+  }
+}
+
