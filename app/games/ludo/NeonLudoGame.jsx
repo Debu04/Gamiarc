@@ -405,10 +405,10 @@ function Lobby({ onStart }) {
         <div className="nludo-lobby-header">
           <div className="nludo-lobby-badge">
             <span className="nludo-badge-dot" />
-            NEON LUDO
+            GAMIARC NEON LUDO
           </div>
           <h2 className="nludo-lobby-title">Match Setup</h2>
-          <p className="nludo-lobby-subtitle">2–4 players (Classic Board) or 5–8 players (8-Player Star Board).</p>
+          <p className="nludo-lobby-subtitle">More Players. More Possibilities. One Great Game.</p>
         </div>
 
         {/* Presets */}
