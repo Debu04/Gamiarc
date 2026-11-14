@@ -1015,7 +1015,7 @@ img {
 
 @media (max-width: 768px) {
   .site-footer {
-    padding-bottom: clamp(5rem, 8vw, 6rem);
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 28px)) !important;
   }
 
   .footer-top {
@@ -1080,6 +1080,7 @@ img {
 
   .footer-social {
     justify-content: center;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 16px));
   }
 }
 

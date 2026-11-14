@@ -1157,6 +1157,12 @@ section { padding: 80px 0; }
   section { padding: 60px 0; }
   .hero { padding-top: 90px; }
   .footer-grid { grid-template-columns: 1fr; }
+  .site-footer {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 28px)) !important;
+  }
+  .footer-social {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 16px));
+  }
   .game-shell { min-height: 0; }
   .game-layout { padding: 16px; }
   .board-panel { min-height: 360px; }

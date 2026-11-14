@@ -41,6 +41,23 @@ export const metadata = {
   },
 };
 
+const pageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${siteUrl}/#webpage`,
+  url: siteUrl,
+  name: 'Play Free Online Games – No Download Required | GamiArc',
+  headline: 'Play Free Online Games – No Download Required | GamiArc',
+  description:
+    'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
+  isPartOf: {
+    '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
+    name: 'GamiArc',
+    url: siteUrl,
+  },
+};
+
 export default function HomePage() {
   // Get the 4 featured games shown on index.html: Zen Sudoku, Tic-Tac-Toe, Neon Ludo, Crystal Solitaire
   const featuredGames = [
@@ -52,6 +69,12 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Page JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }}
+      />
+
       {/* ========== HERO SECTION ========== */}
       <section className="relative pt-36 pb-12 px-6 text-center overflow-hidden">
         {/* Subtle glow orbs */}
