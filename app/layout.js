@@ -134,6 +134,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        {/* NorTon Tag */}
+        <meta name="norton-safeweb-site-verification" content="S8KS7GPOS5UWXNPFJ2EIFVMBDUVCXYW88R7MNBC47QHH6R2RDLJHFJKK8IV8T9R81IAW79PVCLK7E0PO0ZT6KBZPBVHNYB8GJ6GYV05NNHXCMUFCHEEB32733T0RK3TL" />
+
+
         {/* Google Tag (GTM-TB9CFNH3) */}
         <script
           async
