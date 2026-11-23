@@ -1084,10 +1084,44 @@ export default function ZenSudokuGame() {
   );
 
   // =====================================================
+  // RENDER: PAUSE OVERLAY
+  // =====================================================
+  const renderPauseOverlay = () => {
+    if (!paused) return null;
+    return (
+      <div className="sdk-pause-overlay" role="dialog" aria-label="Game paused">
+        <div className="sdk-pause-card">
+          <div className="sdk-pause-icon">⏸</div>
+          <div className="sdk-pause-title">Game Paused</div>
+          <div className="sdk-pause-sub">Take your time. Ready to continue?</div>
+          <button
+            type="button"
+            className="sdk-pause-resume-btn"
+            onClick={() => setPaused(false)}
+          >
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Resume Game
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  // =====================================================
   // RENDER: CONTROLS
   // =====================================================
-  const renderControls = () => (
-    <div className="sdk-controls" role="toolbar" aria-label="Game controls">
+  const renderControls = (isFs = false) => (
+    <div
+      className={`sdk-controls${isFs ? ' sdk-fs-controls' : ''}`}
+      role="toolbar"
+      aria-label="Game controls"
+    >
       <button
         className="sdk-ctrl-btn"
         onClick={undo}
@@ -1124,28 +1158,45 @@ export default function ZenSudokuGame() {
         Erase
       </button>
 
-      <button
-        className={`sdk-ctrl-btn${noteMode ? ' active' : ''}`}
-        onClick={() => setNoteMode(m => !m)}
-        disabled={gameComplete}
-        title="Toggle Note Mode (N)"
-      >
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-        </svg>
-        Notes
-      </button>
+      {/* In Fullscreen mode, Notes & Hint are already on the topbar, so omit below for extra spacing */}
+      {!isFs && (
+        <>
+          <button
+            className={`sdk-ctrl-btn${noteMode ? ' active' : ''}`}
+            onClick={() => setNoteMode(m => !m)}
+            disabled={gameComplete}
+            title="Toggle Note Mode (N)"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            Notes
+          </button>
+
+          <button
+            className="sdk-ctrl-btn hint-btn"
+            onClick={requestHint}
+            disabled={gameComplete || paused}
+            title="Hint (H)"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            Hint
+          </button>
+        </>
+      )}
 
       <button
-        className="sdk-ctrl-btn hint-btn"
-        onClick={requestHint}
+        className="sdk-ctrl-btn"
+        onClick={autoNotes}
         disabled={gameComplete || paused}
-        title="Hint (H)"
+        title="Auto-fill candidate notes"
       >
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
         </svg>
-        Hint
+        Auto♟
       </button>
 
       <button
@@ -1167,28 +1218,19 @@ export default function ZenSudokuGame() {
         {paused ? 'Resume' : 'Pause'}
       </button>
 
-      <button
-        className="sdk-ctrl-btn"
-        onClick={autoNotes}
-        disabled={gameComplete || paused}
-        title="Auto-fill candidate notes"
-      >
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-        </svg>
-        Auto♟
-      </button>
-
-      <button
-        className="sdk-ctrl-btn fs-btn"
-        onClick={toggleFullscreen}
-        title="Fullscreen Focus (F)"
-      >
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-        </svg>
-        {isFullscreen ? 'Exit' : 'Full'}
-      </button>
+      {/* In Fullscreen mode, Exit is already on top bar, so omit here */}
+      {!isFs && (
+        <button
+          className="sdk-ctrl-btn fs-btn"
+          onClick={toggleFullscreen}
+          title="Fullscreen Focus (F)"
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          Full
+        </button>
+      )}
     </div>
   );
 
@@ -1572,22 +1614,10 @@ export default function ZenSudokuGame() {
         <div className="sdk-fs-game-wrapper">
           <div style={{ position: 'relative' }}>
             {renderBoard()}
-            {paused && (
-              <div className="sdk-pause-overlay">
-                <div className="sdk-pause-text">⏸ Paused</div>
-                <div className="sdk-pause-sub">Tap Resume to continue</div>
-                <button
-                  className="sdk-btn-new"
-                  style={{ marginTop: '12px', padding: '10px 24px', width: 'auto' }}
-                  onClick={() => setPaused(false)}
-                >
-                  Resume
-                </button>
-              </div>
-            )}
+            {renderPauseOverlay()}
           </div>
           {renderNumPad()}
-          {renderControls()}
+          {renderControls(true)}
         </div>
 
         {/* Modals & Popups while in Fullscreen */}
@@ -1683,23 +1713,10 @@ export default function ZenSudokuGame() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
               <div style={{ position: 'relative' }}>
                 {renderBoard()}
-                {/* Pause overlay over board */}
-                {paused && (
-                  <div className="sdk-pause-overlay">
-                    <div className="sdk-pause-text">⏸ Paused</div>
-                    <div className="sdk-pause-sub">Tap Resume to continue</div>
-                    <button
-                      className="sdk-btn-new"
-                      style={{ marginTop: '12px', padding: '10px 24px', width: 'auto' }}
-                      onClick={() => setPaused(false)}
-                    >
-                      Resume
-                    </button>
-                  </div>
-                )}
+                {renderPauseOverlay()}
               </div>
               {renderNumPad()}
-              {renderControls()}
+              {renderControls(false)}
             </div>
 
             {/* Right: sidebar */}
