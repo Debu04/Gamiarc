@@ -7,7 +7,7 @@ const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subh
 
 export const metadata = {
   title: {
-    absolute: 'Play Free Online Games – No Download Required | GamiArc',
+    absolute: 'GamiArc - Play Free Online Games Instantly',
   },
   description:
     'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
@@ -15,7 +15,7 @@ export const metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'Play Free Online Games – No Download Required | GamiArc',
+    title: 'GamiArc - Play Free Online Games Instantly',
     description:
       'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     url: siteUrl,
@@ -32,7 +32,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Play Free Online Games – No Download Required | GamiArc',
+    title: 'GamiArc - Play Free Online Games Instantly',
     description:
       'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     creator: '@ai_artz70',
@@ -46,8 +46,8 @@ const pageSchema = {
   '@type': 'WebPage',
   '@id': `${siteUrl}/#webpage`,
   url: siteUrl,
-  name: 'Play Free Online Games – No Download Required | GamiArc',
-  headline: 'Play Free Online Games – No Download Required | GamiArc',
+  name: 'GamiArc - Play Free Online Games Instantly',
+  headline: 'GamiArc - Play Free Online Games Instantly',
   description:
     'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
   isPartOf: {

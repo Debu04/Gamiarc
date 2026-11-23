@@ -37,10 +37,14 @@ e:\Gamiarc\
 │   │   │   ├── page.js        # Ludo page metadata & layout
 │   │   │   ├── NeonLudoGame.jsx # Complete Ludo engine (Classic 4P & Octagon 8P, AI, Fullscreen)
 │   │   │   └── ludo.css       # Neon Ludo design system & board styles
-│   │   └── tic-tac-toe/       # GamiArc Neon Tic-Tac-Toe
-│   │       ├── page.js        # Tic-Tac-Toe metadata & layout
-│   │       ├── TicTacToeGame.jsx # Game engine (AI, Web Audio API, Haptics, Fullscreen)
-│   │       └── tictactoe.css  # Tic-Tac-Toe styling, dimmed overlay, rematch button
+│   │   ├── tic-tac-toe/       # GamiArc Neon Tic-Tac-Toe
+│   │   │   ├── page.js        # Tic-Tac-Toe metadata & layout
+│   │   │   ├── TicTacToeGame.jsx # Game engine (AI, Web Audio API, Haptics, Fullscreen)
+│   │   │   └── tictactoe.css  # Tic-Tac-Toe styling, dimmed overlay, rematch button
+│   │   └── sudoku/            # GamiArc Zen Sudoku
+│   │       ├── page.js        # Zen Sudoku metadata, schema & layout
+│   │       ├── ZenSudokuGame.jsx # Complete Sudoku engine (5 difficulties, Daily Challenge, hints, notes, undo/redo)
+│   │       └── sudoku.css     # Zen Sudoku design tokens, 9x9 grid, mobile responsive layout
 │   ├── about/page.js          # About Us page
 │   ├── contact/page.js        # Contact Us page (contact@gamiarc.com)
 │   ├── admin/page.js          # Admin center
@@ -112,6 +116,33 @@ e:\Gamiarc\
 - **Google Tag (`GTM-TB9CFNH3`)**:
   - Injected immediately inside `<head>` in `app/layout.js`.
   - Loaded with `async` attribute for zero page lag and non-blocking performance.
+
+### D. GamiArc Zen Sudoku (`app/games/sudoku/`)
+- **Five Difficulties**: Easy (46 clues), Medium (36 clues), Hard (28 clues), Expert (23 clues), Master (18 clues).
+- **Game Modes**:
+  - `Classic`: Unlimited algorithmic puzzle generation with unique solution validation.
+  - `Daily Challenge`: Deterministic date-based seed (`YYYY-MM-DD`) generating one shared puzzle daily for all players worldwide.
+  - `Time Challenge`: Timed mode with local personal record tracking.
+- **Smart Assistance & Techniques**:
+  - Real solving techniques implemented: Naked Singles, Hidden Singles, row/column/box elimination.
+  - Explanatory hints detailing the exact logical reason rather than just revealing digits.
+  - Candidate Notes (both manual and instant 1-click Auto-Notes).
+  - Conflict/duplicate detection toggle, Undo/Redo stack, Eraser, and Pause/Resume.
+- **Client-Side Privacy & Storage**:
+  - 100% client-side: zero backend dependencies, no signup/login, completely offline-capable.
+  - Uses `lib/storage.js` with prefix `gamiarc_game_sudoku_*`:
+    - `current_puzzle`: autosaves board, notes, timer, difficulty, mistakes.
+    - `statistics`: win rates, best times, total times, daily streak, longest streak.
+    - `achievements`: 12 unlocks (First Steps, Pure Logic, Flawless, Speed Solver, Week Streak, Master, etc.).
+    - `daily`: date-stamped completion records.
+    - `preferences`: sound toggle, mistake checking, preferred difficulty.
+  - Full JSON backup export and import functionality.
+- **Audio & Haptics**:
+  - Zero-asset Web Audio API synthesis for placement, notes, conflict warnings, hint chimes, and victory arpeggios.
+  - Mobile vibration patterns on cell input and completion.
+- **Responsive Design**:
+  - Dark navy/purple theme matching GamiArc brand.
+  - Accessible on desktop and mobile, with bottom padding clearing the fixed mobile navigation bar.
 
 ---
 
