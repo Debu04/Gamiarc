@@ -118,6 +118,16 @@ e:\Gamiarc\
   - Loaded with `async` attribute for zero page lag and non-blocking performance.
 
 ### D. GamiArc Zen Sudoku (`app/games/sudoku/`)
+- **Player Stats & Badge**:
+  - `views: '1.2K'`, `playersNumber: 1245` in `lib/games.js`.
+  - Game cards display eye icon with `1.2K` user count badge.
+  - Page info strip displays `Active Players: 1,200+` with pulsing green status icon.
+  - Rich SEO metadata (`authors`, `creator`, `publisher`) and Schema.org `VideoGame` with `AggregateRating` (4.9 rating, 1245 rating count) and `interactionStatistic` (1245 plays).
+- **Match Setup Arena Flow**:
+  - Clicking "Play Free" navigates cleanly to `/games/sudoku` without any full-screen fixed popups blocking the hero or page header.
+  - When no game is active, the game arena (`#arena` / `.sdk-shell`) displays the Match Setup directly inside the arena.
+  - When a game is active and the user clicks "New", the setup dialog appears as a focused overlay with a `✕` close button, allowing players to dismiss it and continue their active puzzle.
+  - Works seamlessly both inline and in dedicated Fullscreen Focus mode.
 - **Five Difficulties**: Easy (46 clues), Medium (36 clues), Hard (28 clues), Expert (23 clues), Master (18 clues).
 - **Game Modes**:
   - `Classic`: Unlimited algorithmic puzzle generation with unique solution validation.
@@ -142,6 +152,7 @@ e:\Gamiarc\
   - Mobile vibration patterns on cell input and completion.
 - **Responsive Design**:
   - Dark navy/purple theme matching GamiArc brand.
+  - Dedicated Fullscreen Focus mode with full-width topbar controls.
   - Accessible on desktop and mobile, with bottom padding clearing the fixed mobile navigation bar.
 
 ---

@@ -400,7 +400,7 @@ export default function ZenSudokuGame() {
   const [newAchievements, setNewAchievements] = useState([]);
 
   // --- UI overlays ---
-  const [showModeSelector, setShowModeSelector] = useState(true);
+  const [showModeSelector, setShowModeSelector] = useState(false);
   const [showStats, setShowStats]               = useState(false);
   const [showHintExplain, setShowHintExplain]   = useState(null);
   const [statsDiffTab, setStatsDiffTab]         = useState('medium');
@@ -950,19 +950,39 @@ export default function ZenSudokuGame() {
   // =====================================================
   // RENDER: MODE SELECTOR
   // =====================================================
-  const renderModeSelector = () => (
-    <div className="sdk-mode-overlay">
-      <div className="sdk-mode-modal">
-        <div className="sdk-mode-title">🧩 Zen Sudoku</div>
-        <div className="sdk-mode-sub">Choose a mode to begin your puzzle session</div>
+  const renderModeSelector = (isInline = false) => (
+    <div
+      className={isInline ? 'sdk-mode-inline-wrap' : 'sdk-mode-overlay'}
+      onClick={isInline ? undefined : (e) => { if (e.target === e.currentTarget && board) setShowModeSelector(false); }}
+    >
+      <div className={isInline ? 'sdk-mode-card-inline' : 'sdk-mode-modal'}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div className="sdk-mode-kicker">
+            <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: '#38bdf8', marginRight: 6, verticalAlign: 'middle' }} />
+            GAMIARC ZEN SUDOKU
+          </div>
+          {board && (
+            <button
+              type="button"
+              className="sdk-mode-close-btn"
+              onClick={() => setShowModeSelector(false)}
+              aria-label="Close setup and return to board"
+              title="Close"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <div className="sdk-mode-title">Match Setup</div>
+        <div className="sdk-mode-sub">Harmonize the numerical grid. Choose how you want to play.</div>
 
         <div className="sdk-mode-grid">
-          <button className="sdk-mode-btn" onClick={() => startGame('classic', difficulty)}>
+          <button type="button" className="sdk-mode-btn" onClick={() => startGame('classic', difficulty)}>
             <span className="sdk-mode-icon">♾️</span>
             <span className="sdk-mode-name">Classic</span>
             <span className="sdk-mode-desc">Unlimited puzzles across all difficulties</span>
           </button>
-          <button className="sdk-mode-btn daily" onClick={() => startGame('daily', 'medium')}>
+          <button type="button" className="sdk-mode-btn daily" onClick={() => startGame('daily', 'medium')}>
             <span className="sdk-mode-icon">📅</span>
             <div>
               <span className="sdk-mode-name">Daily Challenge</span>
@@ -972,12 +992,12 @@ export default function ZenSudokuGame() {
             </div>
             <span className="sdk-mode-desc">One shared puzzle for everyone, every day</span>
           </button>
-          <button className="sdk-mode-btn" onClick={() => startGame('timed', difficulty)}>
+          <button type="button" className="sdk-mode-btn" onClick={() => startGame('timed', difficulty)}>
             <span className="sdk-mode-icon">⏱️</span>
             <span className="sdk-mode-name">Time Challenge</span>
             <span className="sdk-mode-desc">Race the clock & beat your best times</span>
           </button>
-          <button className="sdk-mode-btn" onClick={() => { setShowStats(true); }}>
+          <button type="button" className="sdk-mode-btn" onClick={() => { setShowStats(true); }}>
             <span className="sdk-mode-icon">📊</span>
             <span className="sdk-mode-name">My Stats</span>
             <span className="sdk-mode-desc">View achievements, records & history</span>
@@ -988,6 +1008,7 @@ export default function ZenSudokuGame() {
         <div className="sdk-diff-row">
           {Object.entries(DIFFICULTY_CONFIG).map(([key, cfg]) => (
             <button
+              type="button"
               key={key}
               className={`sdk-diff-chip diff-${key}${difficulty === key ? ' active' : ''}`}
               onClick={() => setDifficulty(key)}
@@ -997,7 +1018,7 @@ export default function ZenSudokuGame() {
           ))}
         </div>
 
-        <button className="sdk-start-btn" onClick={() => startGame('classic', difficulty)}>
+        <button type="button" className="sdk-start-btn" onClick={() => startGame('classic', difficulty)}>
           Start Puzzle →
         </button>
       </div>
@@ -1621,6 +1642,7 @@ export default function ZenSudokuGame() {
         </div>
 
         {/* Modals & Popups while in Fullscreen */}
+        {showModeSelector && renderModeSelector(false)}
         {showStats && renderStatsModal()}
         {renderCompletionModal()}
         {renderHintExplain()}
@@ -1644,7 +1666,7 @@ export default function ZenSudokuGame() {
       {renderFullscreenOverlay()}
 
       {/* Modals / Overlays */}
-      {showModeSelector && renderModeSelector()}
+      {board && showModeSelector && !isFullscreen && renderModeSelector(false)}
       {showStats && !isFullscreen && renderStatsModal()}
       {!isFullscreen && renderCompletionModal()}
       {!isFullscreen && renderHintExplain()}
@@ -1656,8 +1678,8 @@ export default function ZenSudokuGame() {
         </div>
       )}
 
-      {/* Game UI (only shown when board exists) */}
-      {board && (
+      {/* Game UI or In-Arena Match Setup */}
+      {board ? (
         <>
           {/* Header bar */}
           <div className="sdk-header-bar">
@@ -1723,21 +1745,9 @@ export default function ZenSudokuGame() {
             {renderSidebar()}
           </div>
         </>
-      )}
-
-      {/* Empty state when no board */}
-      {!board && !showModeSelector && (
-        <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748b' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>🧩</div>
-          <div style={{ fontSize: '1rem', fontWeight: 600 }}>Select a mode to begin</div>
-          <button
-            className="sdk-btn-new"
-            style={{ marginTop: '16px', display: 'inline-block', padding: '10px 24px', width: 'auto' }}
-            onClick={() => setShowModeSelector(true)}
-          >
-            Choose Mode
-          </button>
-        </div>
+      ) : (
+        /* When no active board, render the Match Setup directly inside the Arena */
+        renderModeSelector(true)
       )}
     </div>
   );
