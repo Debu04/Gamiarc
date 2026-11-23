@@ -9,12 +9,12 @@ const logoUrl = '/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiart
 
 export const metadata = {
   title: {
-    default: 'Play Free Online Games – No Download Required | GamiArc',
+    default: 'GamiArc - Play Free Online Games Instantly',
     template: '%s | GamiArc',
   },
   description:
     'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
-  keywords: 'mini games, free online games, neon ludo, tic tac toe, browser games, play games online, instant games, gamiarc, subhra প্রকাশ mohanty, ai artz',
+  keywords: 'mini games, free online games, neon ludo, tic tac toe, browser games, play games online, instant games, gamiarc, ai artz',
   authors: [{ name: 'Subhra Prakash Mohanty (AI Artz)', url: 'https://www.linkedin.com/in/subhra-prakash/' }],
   creator: 'Subhra Prakash Mohanty (AI Artz)',
   publisher: 'GamiArc',
@@ -44,7 +44,7 @@ export const metadata = {
     ],
   },
   openGraph: {
-    title: 'Play Free Online Games – No Download Required | GamiArc',
+    title: 'GamiArc - Play Free Online Games Instantly',
     description:
       'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     type: 'website',
@@ -62,7 +62,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Play Free Online Games – No Download Required | GamiArc',
+    title: 'GamiArc - Play Free Online Games Instantly',
     description:
       'Discover free online games at GamiArc. Play engaging browser games, puzzles and classic favourites instantly on desktop or mobile, with no downloads required.',
     creator: '@ai_artz70',
