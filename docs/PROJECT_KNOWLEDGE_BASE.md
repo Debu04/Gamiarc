@@ -118,6 +118,10 @@ e:\Gamiarc\
   - Loaded with `async` attribute for zero page lag and non-blocking performance.
 
 ### D. GamiArc Zen Sudoku (`app/games/sudoku/`)
+- **Main Image & Cover Art**:
+  - `thumbnail: '/images/zen-sudoku-gamiarc-game-cover-by-aiartz.webp'` across the whole website (homepage, games catalog, and game page).
+  - OpenGraph, Twitter cards, and Schema.org `image` configured with absolute URL `https://gamiarc.com/images/zen-sudoku-gamiarc-game-cover-by-aiartz.webp` for link sharing and rich social cards.
+  - SEO-optimised Alt text: `Gamiarc Zen Sudoku game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Logic Puzzle Game`.
 - **Player Stats & Badge**:
   - `views: '1.2K'`, `playersNumber: 1245` in `lib/games.js`.
   - Game cards display eye icon with `1.2K` user count badge.
