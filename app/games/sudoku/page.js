@@ -4,8 +4,7 @@ import ZenSudokuGame from './ZenSudokuGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
-const sudokuCoverUrl = `${siteUrl}/images/gamiarc-zen-sudoku-cover.webp`;
-const sudokuCoverFallback = 'https://images.unsplash.com/photo-1510074377623-8cf13fb86c08?auto=format&fit=crop&w=1200&q=80';
+const sudokuCoverUrl = `${siteUrl}/images/zen-sudoku-gamiarc-game-cover-by-aiartz.webp`;
 const ogImage = sudokuCoverUrl;
 
 export const metadata = {
