@@ -59,12 +59,12 @@ const pageSchema = {
 };
 
 export default function HomePage() {
-  // Get the 4 featured games shown on index.html: Zen Sudoku, Tic-Tac-Toe, Neon Ludo, Crystal Solitaire
+  // Get the featured games shown on homepage
   const featuredGames = [
+    GAMES.find((g) => g.id === 'nexus'),
     GAMES.find((g) => g.id === 'sudoku'),
     GAMES.find((g) => g.id === 'tic-tac-toe'),
     GAMES.find((g) => g.id === 'ludo'),
-    GAMES.find((g) => g.id === 'solitaire'),
   ].filter(Boolean);
 
   return (
