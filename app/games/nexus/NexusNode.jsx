@@ -126,40 +126,47 @@ function renderClassicConduits(node, isPowered, accentHex, reducedMotion) {
   const isCorner = (type === 'corner') || (basePorts === (PORT_N | PORT_E));
 
   if (isCorner && basePorts === (PORT_N | PORT_E)) {
-    // Smooth classic 90° pipe elbow from North (50, 2) to East (98, 50)
+    // Classic right-angle L-corner: North arm (50,3→50,50) + East arm (50,50→97,50)
+    // Uses two straight segments meeting at the center (50,50) — clear 90° corner
+    const cornerPath = "M 50 3 L 50 50 L 97 50";
     elements.push(
       <g key="corner-elbow">
         {/* Outer Dark Pipe Sleeve */}
         <path
-          d="M 50 3 A 47 47 0 0 1 97 50"
+          d={cornerPath}
           fill="none"
           stroke="#0f172a"
           strokeWidth="18"
           strokeLinecap="round"
+          strokeLinejoin="miter"
         />
+        {/* Mid Pipe Body */}
         <path
-          d="M 50 3 A 47 47 0 0 1 97 50"
+          d={cornerPath}
           fill="none"
           stroke={isPowered ? '#1e293b' : '#334155'}
           strokeWidth="14"
           strokeLinecap="round"
+          strokeLinejoin="miter"
         />
         {/* Inner Conductive Core */}
         <path
-          d="M 50 3 A 47 47 0 0 1 97 50"
+          d={cornerPath}
           fill="none"
           stroke={isPowered ? accentHex : '#475569'}
           strokeWidth="6"
           strokeLinecap="round"
+          strokeLinejoin="miter"
         />
         {/* Energized Electric Pulse Wave */}
         {isPowered && (
           <path
-            d="M 50 3 A 47 47 0 0 1 97 50"
+            d={cornerPath}
             fill="none"
             stroke="#ffffff"
             strokeWidth="2.5"
             strokeLinecap="round"
+            strokeLinejoin="miter"
             className={reducedMotion ? '' : 'electric-flow-pulse'}
           />
         )}
