@@ -25,6 +25,8 @@ export default function GameCard({ game, variant = 'standard' }) {
         ? 'Gamiarc Neon Tic-Tac-Toe game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Strategy Game'
         : game.id === 'sudoku'
         ? 'Gamiarc Zen Sudoku game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Logic Puzzle Game'
+        : game.id === 'gravity-shift'
+        ? 'Gamiarc Gravity Shift puzzle game cover – Free Online Physics Puzzle Game'
         : `${game.name} – Free browser game on Gamiarc`;
 
     return (
@@ -139,6 +141,8 @@ export default function GameCard({ game, variant = 'standard' }) {
       ? 'Gamiarc Neon Tic-Tac-Toe game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Strategy Game'
       : game.id === 'sudoku'
       ? 'Gamiarc Zen Sudoku game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Logic Puzzle Game'
+      : game.id === 'gravity-shift'
+      ? 'Gamiarc Gravity Shift puzzle game cover – Free Online Physics Puzzle Game'
       : `Play ${game.name} online free on Gamiarc`;
 
   const standardPlayersCount = isAvailable && game.playersNumber
