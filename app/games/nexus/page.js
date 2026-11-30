@@ -4,7 +4,7 @@ import NexusGame from './NexusGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
-const nexusCoverUrl = `${siteUrl}/images/gamiarc-nexus-game-cover-by-ai-artz.webp`;
+const nexusCoverUrl = `${siteUrl}/images/nexus-energy-network-game-by-aiartz.webp`;
 const ogImage = nexusCoverUrl;
 
 export const metadata = {
