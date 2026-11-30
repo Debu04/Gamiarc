@@ -335,15 +335,20 @@ export default function NexusGame() {
   }, [undoStack, isCompleted, isPaused, settings]);
 
   const handleRestart = useCallback(() => {
-    if (!puzzleData || isCompleted) return;
+    if (!puzzleData) return;
     const resetGrid = puzzleData.initialGrid.map((r) => r.map((c) => ({ ...c })));
     setGrid(resetGrid);
     setSimResult(simulateEnergyFlow(resetGrid));
     setMoves(0);
+    setHintsUsed(0);
+    setTimerSeconds(0);
+    setIsPaused(false);
+    setIsCompleted(false);
+    setVictoryData(null);
     setUndoStack([]);
     setHighlightCell(null);
     nexusAudio.playRotate(settings.soundEnabled);
-  }, [puzzleData, isCompleted, settings]);
+  }, [puzzleData, settings]);
 
   const handleHint = useCallback(() => {
     if (isCompleted || isPaused || !puzzleData) return;

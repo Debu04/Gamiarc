@@ -1674,24 +1674,103 @@
 }
 
 /* Responsive adjustments */
+@media (max-width: 1024px) {
+  .hero-board-wrap {
+    display: none;
+  }
+  .hero-text {
+    max-width: 100%;
+  }
+  .arena-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding-top: 90px;
+    min-height: unset;
+  }
+  .hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 12px;
+    padding-bottom: 36px;
+    gap: 24px;
+  }
+  .hero-subtitle {
+    max-width: 100%;
+    margin-bottom: 24px;
+  }
+  .info-strip {
+    padding-bottom: 40px;
+  }
+  .info-strip-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+  .divider-vertical {
+    width: 100%;
+    height: 1px;
+  }
+  .pb-20-mobile {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 20px));
+  }
+}
+
 @media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+  .hero-cta {
+    flex-direction: column;
+    width: 100%;
+  }
+  .hero-cta .btn-primary,
+  .hero-cta .btn-outline {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  .nexus-game-wrapper {
+    border-radius: 16px;
+  }
   .nexus-top-bar {
     padding: 12px;
+    gap: 10px;
   }
   .nexus-brand {
     width: 100%;
-    margin-bottom: 6px;
+    justify-content: flex-start;
   }
   .nexus-mode-tabs {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
   .nexus-tab-btn {
+    flex: 1 1 auto;
+    justify-content: center;
     padding: 6px 8px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+  .nexus-quick-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .nexus-sub-header {
+    padding: 10px 12px;
   }
   .nexus-arena {
-    padding: 12px 8px;
+    padding: 12px 10px;
+  }
+  .nexus-hud-bar {
+    padding: 8px 10px;
+    margin-bottom: 14px;
   }
   .nexus-board-container {
     padding: 8px;
@@ -1703,10 +1782,47 @@
   .metric-value {
     font-size: 1.1rem;
   }
+  .nexus-controls-bar {
+    width: 100%;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .nexus-control-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+  .nexus-fullscreen-overlay {
+    padding: 10px 12px;
+  }
+  .fs-top-bar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
   .fs-hud-row {
-    gap: 10px;
+    gap: 12px;
   }
   .fs-val {
     font-size: 1rem;
+  }
+  .fs-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .fs-btn,
+  .fs-exit-btn {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+  .fs-board-stage .nexus-board-wrap {
+    max-width: min(94vw, 60vh);
+  }
+  .nexus-modal-card {
+    padding: 18px;
+  }
+  .modal-actions {
+    flex-wrap: wrap;
   }
 }
