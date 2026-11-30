@@ -9,22 +9,33 @@ const ogImage = nexusCoverUrl;
 
 export const metadata = {
   title: {
-    absolute: 'Nexus: Energy Network – Free Online Logic Puzzle | GamiArc',
+    absolute: 'Nexus Energy Network – Free Logic Puzzle Game | GamiArc',
   },
   description:
-    'Play Nexus: Energy Network, a free online circuit puzzle game. Connect energy nodes, solve challenging networks, and master daily puzzles on GamiArc.',
+    'Play Nexus Energy Network free online on GamiArc. Rotate circuit conduits to power destination cores across Campaign, Daily, and Endless puzzle modes.',
   keywords:
-    'Nexus Energy Network, Circuit Puzzle, Logic Puzzle, Connect Pipes Game, Energy Puzzle, Rotational Puzzle, Free Online Puzzle, GamiArc Games, Logic Grid, Subhra Prakash Mohanty, AI Artz, Daily Circuit Puzzle, Pipe Connection Game, Puzzle Journey',
+    'Nexus Energy Network, Circuit Puzzle Game, Logic Puzzle, Connect Pipes Game, Energy Puzzle, Free Online Puzzle, GamiArc Games, Daily Circuit Puzzle',
   authors: [{ name: 'Subhra Prakash Mohanty', url: 'https://aiartz.com' }],
   creator: 'Subhra Prakash Mohanty (AI Artz)',
   publisher: 'GamiArc',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   alternates: {
     canonical: '/games/nexus',
   },
   openGraph: {
-    title: 'Nexus: Energy Network – Free Online Logic Puzzle | GamiArc',
+    title: 'Nexus Energy Network – Free Logic Puzzle Game | GamiArc',
     description:
-      'Play Nexus: Energy Network, a free online circuit puzzle game. Connect energy nodes, solve challenging networks, and master daily puzzles on GamiArc.',
+      'Play Nexus Energy Network free online Game on GamiArc. Rotate circuit conduits to power destination cores across Campaign, Daily, and Endless puzzle modes.',
     url: `${siteUrl}/games/nexus`,
     siteName: 'GamiArc',
     type: 'website',
@@ -39,9 +50,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nexus: Energy Network – Free Online Logic Puzzle | GamiArc',
+    title: 'Nexus Energy Network – Free Logic Puzzle Game | GamiArc',
     description:
-      'Play Nexus: Energy Network, a free online circuit puzzle game. Connect energy nodes, solve challenging networks, and master daily puzzles on GamiArc.',
+      'Play Nexus Energy Network free online on GamiArc. Rotate circuit conduits to power destination cores across Campaign, Daily, and Endless puzzle modes.',
     creator: '@ai_artz70',
     site: '@ai_artz70',
     images: [ogImage],
@@ -69,6 +80,9 @@ const nexusSchema = {
       applicationCategory: 'GameApplication',
       operatingSystem: 'Any Web Browser',
       browserRequirements: 'Requires HTML5 support',
+      isAccessibleForFree: true,
+      inLanguage: 'en',
+      dateModified: '2026-12-01',
       offers: {
         '@type': 'Offer',
         price: '0',
