@@ -4,7 +4,7 @@ import GravityShiftGame from './GravityShiftGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
-const ogImage = `${siteUrl}/images/gravity-shift-cover.svg`;
+const ogImage = `${siteUrl}/images/gravity-shift-game-cover-by-aiartz.webp`;
 
 export const metadata = {
   title: {

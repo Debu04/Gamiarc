@@ -73,7 +73,7 @@ export default function GameCard({ game, variant = 'standard' }) {
             src={game.thumbnail || DEFAULT_COVER}
             alt={gameAlt}
             onError={(e) => {
-              if (e.currentTarget.src !== DEFAULT_COVER) {
+              if (!e.currentTarget.src.endsWith(DEFAULT_COVER)) {
                 e.currentTarget.src = DEFAULT_COVER;
                 e.currentTarget.alt = DEFAULT_ALT;
               }
@@ -179,7 +179,7 @@ export default function GameCard({ game, variant = 'standard' }) {
           src={game.thumbnail || DEFAULT_COVER}
           alt={standardAlt}
           onError={(e) => {
-            if (e.currentTarget.src !== DEFAULT_COVER) {
+            if (!e.currentTarget.src.endsWith(DEFAULT_COVER)) {
               e.currentTarget.src = DEFAULT_COVER;
               e.currentTarget.alt = DEFAULT_ALT;
             }
