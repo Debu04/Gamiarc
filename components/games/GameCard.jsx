@@ -27,6 +27,8 @@ export default function GameCard({ game, variant = 'standard' }) {
         ? 'Gamiarc Zen Sudoku game cover by Subhra Prakash Mohanty (AI Artz) - Free Online Logic Puzzle Game'
         : game.id === 'gravity-shift'
         ? 'Gamiarc Gravity Shift puzzle game cover – Free Online Physics Puzzle Game'
+        : game.id === 'prism'
+        ? 'Gamiarc Prism Color Fusion game cover – Free Online Strategic Color Puzzle Game'
         : `${game.name} – Free browser game on Gamiarc`;
 
     return (
