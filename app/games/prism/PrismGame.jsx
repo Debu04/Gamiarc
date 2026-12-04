@@ -694,49 +694,74 @@ export default function PrismGame() {
         isLockedInput={isAnimating || gameStatus !== 'playing'}
         onCellClick={handleCellClick}
       />
-
-      {gameStatus !== 'playing' && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#060b16]/95 rounded-2xl p-4">
-          <div className="bg-[#0d1528] border border-[#24355a] max-w-sm w-full p-6 rounded-2xl text-center shadow-2xl">
-            <div className="text-4xl mb-2">{gameStatus === 'won' ? '🌟' : '💫'}</div>
-            <h3 className="text-2xl font-black text-white mb-1">
-              {gameStatus === 'won'
-                ? 'Spectrum Harmonized!'
-                : mode === 'rush'
-                ? 'Time Expired!'
-                : 'Out of Moves'}
-            </h3>
-            <p className="text-xs text-slate-300 mb-4">
-              {gameStatus === 'won'
-                ? `Completed with score ${score} in ${movesUsed} moves.`
-                : mode === 'rush'
-                ? `You reached Wave ${rushWave} with ${score} points!`
-                : 'No valid moves or turns left. Every attempt sharpens your strategy!'}
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#172544] text-white border border-[#2a4070] hover:bg-[#1f3159] transition-colors"
-              >
-                ↻ Play Again
-              </button>
-              {gameStatus === 'won' && mode === 'classic' && classicLevelId < 20 && (
-                <button
-                  type="button"
-                  onClick={() => startClassicLevel(classicLevelId + 1)}
-                  className="px-4 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
-                >
-                  Next Level →
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
+
+  const renderResultPopupPortal = () => {
+    if (!mounted || gameStatus === 'playing' || typeof document === 'undefined') return null;
+
+    const efficiency = totalMoves > 0 && Number.isFinite(totalMoves) ? (totalMoves - movesUsed) / totalMoves : 0;
+    const stars = gameStatus === 'won' ? (efficiency >= 0.35 ? 3 : efficiency >= 0.15 ? 2 : 1) : 0;
+
+    return createPortal(
+      <div className="prism-modal-backdrop" role="dialog" aria-modal="true" aria-label="Level Result">
+        <div className="prism-result-card">
+          <div className="text-4xl mb-2">{gameStatus === 'won' ? '🌟' : '💫'}</div>
+          {gameStatus === 'won' && mode === 'classic' && (
+            <div className="text-xl tracking-widest text-amber-400 mb-2">
+              {'★'.repeat(stars)}
+              <span className="text-slate-600">{'★'.repeat(3 - stars)}</span>
+            </div>
+          )}
+          <h3 className="text-2xl font-black text-white mb-1.5">
+            {gameStatus === 'won'
+              ? 'Level Complete!'
+              : mode === 'rush'
+              ? 'Time Expired!'
+              : 'Out of Moves'}
+          </h3>
+          <p className="text-xs text-slate-300 mb-5 leading-relaxed">
+            {gameStatus === 'won'
+              ? `Spectrum harmonized with ${score} points in ${movesUsed} moves.`
+              : mode === 'rush'
+              ? `You reached Wave ${rushWave} with ${score} points!`
+              : 'No valid moves or turns left. Every attempt sharpens your strategy!'}
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#172544] text-white border border-[#2a4070] hover:bg-[#1f3159] transition-colors"
+            >
+              ↻ Replay
+            </button>
+            {gameStatus === 'won' && mode === 'classic' && classicLevelId < 20 && (
+              <button
+                type="button"
+                onClick={() => startClassicLevel(classicLevelId + 1)}
+                className="px-5 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg hover:brightness-110 transition-all"
+              >
+                Next Level →
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                clearScheduledTimers();
+                setGameStatus('playing');
+                setScreen('intro');
+              }}
+              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#111c36] text-slate-300 border border-[#24355a] hover:text-white transition-colors"
+            >
+              Menu
+            </button>
+          </div>
+        </div>
+      </div>,
+      document.body
+    );
+  };
 
   const renderFullscreenOverlay = () => {
     if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
@@ -941,6 +966,19 @@ export default function PrismGame() {
             </div>
 
             {renderBoardWithOverlay()}
+
+            {/* Compact Recipe Legend Bar below board in Fullscreen (Mobile & Desktop) */}
+            <div className="flex flex-wrap items-center justify-center gap-2 text-[0.7rem] sm:text-xs text-slate-200">
+              <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
+                🔴 + 🟡 = 🟠 Orange
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
+                🟡 + 🔵 = 🟢 Green
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
+                🔵 + 🔴 = 🟣 Violet
+              </span>
+            </div>
           </div>
         )}
       </div>,
@@ -953,11 +991,11 @@ export default function PrismGame() {
 
     return createPortal(
       <div
-        className="fixed inset-0 z-[10060] flex items-center justify-center bg-black/80 p-4"
+        className="prism-modal-backdrop"
         onClick={() => setActiveModal(null)}
       >
         <div
-          className="bg-[#0d1528] border border-[#24355a] max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 rounded-2xl shadow-2xl"
+          className="prism-modal-card"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[#1e2d4d]">
@@ -1185,6 +1223,7 @@ export default function PrismGame() {
   return (
     <div ref={shellRef} className={shellClasses}>
       {renderFullscreenOverlay()}
+      {renderResultPopupPortal()}
       {renderModalsPortal()}
 
       {/* Nexus-Style Top Navigation Bar */}
