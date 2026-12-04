@@ -1,19 +1,21 @@
 /* ====================================================
    GamiArc: Prism – Color Fusion
-   Shared GamiArc Page Layout + Premium Mobile/Desktop Game UI
+   Solid High-Contrast Surfaces, Nexus-Aligned Topbar,
+   Clean Fullscreen Portal & Reserved Ad Banner Slots
    ==================================================== */
 
 :root {
   --prism-bg: #0a0a0a;
-  --prism-surface: #0b1224;
-  --prism-glass: rgba(255, 255, 255, 0.04);
-  --prism-glass-border: rgba(255, 255, 255, 0.08);
+  --prism-surface: #0d1528;
+  --prism-surface-alt: #111c36;
+  --prism-border: #1e2d4d;
+  --prism-border-hover: #2f4573;
   --prism-cyan: #38bdf8;
   --prism-blue: #3b82f6;
   --prism-purple: #a855f7;
   --prism-text: #ffffff;
-  --prism-muted: #94a3b8;
-  --prism-subtle: #64748b;
+  --prism-muted: #cbd5e1;
+  --prism-subtle: #94a3b8;
 }
 
 /* =====================================================
@@ -25,30 +27,29 @@
   padding: 0 24px;
 }
 
+/* Solid high-contrast info cards (no blurry washout) */
 .glass-card {
-  background: var(--prism-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--prism-glass-border);
+  background: var(--prism-surface);
+  border: 1px solid var(--prism-border);
   border-radius: 16px;
-  transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
 .glass-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--prism-surface-alt);
+  border-color: var(--prism-border-hover);
 }
 
 .game-card {
-  background: var(--prism-glass);
-  border: 1px solid var(--prism-glass-border);
+  background: var(--prism-surface);
+  border: 1px solid var(--prism-border);
   border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
 .game-card:hover {
   transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: var(--prism-surface-alt);
+  border-color: var(--prism-border-hover);
 }
 
 .orb {
@@ -181,20 +182,19 @@
   align-items: center;
   gap: 8px;
   padding: 13px 26px;
-  background: var(--prism-glass);
-  backdrop-filter: blur(12px);
+  background: var(--prism-surface);
   color: #fff;
   font-weight: 600;
   font-size: 0.9rem;
   border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   text-decoration: none;
   cursor: pointer;
   transition: border-color 0.3s, background 0.3s, transform 0.2s;
 }
 .btn-outline:hover {
-  border-color: rgba(56, 189, 248, 0.7);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.75);
+  background: var(--prism-surface-alt);
   transform: translateY(-2px);
 }
 
@@ -211,8 +211,8 @@
   gap: 10px;
   padding: 18px;
   border-radius: 22px;
-  background: rgba(9, 14, 30, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: #0b1224;
+  border: 1px solid #1e2d4d;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(168, 85, 247, 0.2);
   width: 272px;
   max-width: 100%;
@@ -229,7 +229,7 @@
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
-/* ---- Info Strip ---- */
+/* ---- Info Strip (Solid) ---- */
 .info-strip {
   padding: 0 0 50px;
   position: relative;
@@ -242,15 +242,14 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 20px 24px;
-  background: var(--prism-glass);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--prism-glass-border);
+  background: var(--prism-surface);
+  border: 1px solid var(--prism-border);
   border-radius: 16px;
 }
 .divider-vertical {
   width: 1px;
   height: 36px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #1e2d4d;
 }
 .stat-pill {
   display: flex;
@@ -319,23 +318,13 @@
 }
 
 @media (max-width: 1024px) {
-  .hero-board-wrap {
-    display: none;
-  }
-  .hero-text {
-    max-width: 100%;
-  }
-  .arena-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  .hero-board-wrap { display: none; }
+  .hero-text { max-width: 100%; }
+  .arena-header { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 768px) {
-  .hero {
-    padding-top: 90px;
-    min-height: unset;
-  }
+  .hero { padding-top: 90px; min-height: unset; }
   .hero-content {
     flex-direction: column;
     align-items: flex-start;
@@ -343,57 +332,31 @@
     padding-bottom: 36px;
     gap: 24px;
   }
-  .hero-subtitle {
-    max-width: 100%;
-    margin-bottom: 24px;
-  }
-  .info-strip {
-    padding-bottom: 36px;
-  }
-  .info-strip-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px 18px;
-  }
-  .divider-vertical {
-    width: 100%;
-    height: 1px;
-  }
-  .pb-20-mobile {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 20px));
-  }
+  .hero-subtitle { max-width: 100%; margin-bottom: 24px; }
+  .info-strip { padding-bottom: 36px; }
+  .info-strip-inner { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 18px; }
+  .divider-vertical { width: 100%; height: 1px; }
+  .pb-20-mobile { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 20px)); }
 }
 
 @media (max-width: 640px) {
-  .container {
-    padding: 0 16px;
-  }
-  .hero-cta {
-    flex-direction: column;
-    width: 100%;
-  }
+  .container { padding: 0 16px; }
+  .hero-cta { flex-direction: column; width: 100%; }
   .hero-cta .btn-primary,
-  .hero-cta .btn-outline {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-  }
+  .hero-cta .btn-outline { width: 100%; justify-content: center; text-align: center; }
 }
 
 /* =====================================================
-   PRISM GAME SHELL — PHONE-APP & DESKTOP ARCHITECTURE
+   PRISM GAME SHELL — NEXUS-ALIGNED TOPBAR & SOLID UI
    ===================================================== */
 .prism-shell {
   position: relative;
   width: 100%;
-  border-radius: 24px;
-  background: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 45%),
-    radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.16), transparent 50%),
-    linear-gradient(165deg, #060b18 0%, #0b142a 55%, #060a16 100%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  padding: 18px;
+  border-radius: 22px;
+  background: #070d1b;
+  border: 1px solid #1e2d4d;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -402,28 +365,43 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.prism-shell.is-fullscreen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-  border: none;
-  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
-  justify-content: space-between;
-  overflow-y: auto;
-}
-
-/* Top App Header */
-.prism-topbar {
+/* Nexus-style Top Navigation Bar */
+.prism-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  flex-shrink: 0;
+  padding: 10px 14px;
+  background: #0d1528;
+  border: 1px solid #1e2d4d;
+  border-radius: 14px;
+}
+
+.prism-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prism-brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  box-shadow: 0 0 10px #38bdf8;
+}
+.prism-brand-title {
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+.prism-brand-sub {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+  text-transform: uppercase;
 }
 
 .prism-mode-tabs {
@@ -438,44 +416,24 @@
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  color: #cbd5e1;
+  background: #131e38;
+  border: 1px solid #24355a;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
 }
-
 .prism-mode-btn:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  background: #1b294a;
+  border-color: #3b5387;
 }
-
 .prism-mode-btn.active {
   color: #ffffff;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.32), rgba(168, 85, 247, 0.32));
-  border-color: rgba(147, 197, 253, 0.5);
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.28);
-}
-
-.prism-exit-fs-btn {
-  padding: 7px 14px;
-  border-radius: 10px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.prism-exit-fs-btn:hover {
-  filter: brightness(1.1);
+  background: linear-gradient(135deg, #2563eb, #9333ea);
+  border-color: #60a5fa;
 }
 
 /* Main Workspace Layout */
@@ -483,9 +441,7 @@
   display: grid;
   grid-template-columns: 320px 1fr;
   gap: 18px;
-  align-items: center;
-  flex: 1;
-  min-height: 0;
+  align-items: start;
 }
 
 .prism-sidebar {
@@ -495,10 +451,10 @@
   min-width: 0;
 }
 
+/* Solid HUD Cards (No Glassmorphism Blur) */
 .prism-hud-card {
-  background: rgba(12, 20, 40, 0.78);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0d1528;
+  border: 1px solid #1e2d4d;
   border-radius: 14px;
   padding: 12px 14px;
 }
@@ -513,22 +469,297 @@
   min-width: 0;
 }
 
-/* 7x7 Board Stage — Never Overlaps */
+/* Reserved Ad Banner Slot (Empty, invisible spacer for future ads) */
+.prism-ad-slot {
+  width: 100%;
+  max-width: 728px;
+  height: 90px;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   START / INTRO SCREEN (GRAVITY-SHIFT STYLE)
+   ===================================================== */
+.prism-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 16px;
+  gap: 22px;
+}
+
+.prism-intro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #131e38;
+  border: 1px solid #2a3f6b;
+  color: #38bdf8;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.prism-intro-title {
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.prism-intro-sub {
+  max-width: 480px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+
+.prism-intro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.prism-intro-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #0d1528;
+  border: 1px solid #1e2d4d;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  cursor: pointer;
+}
+.prism-intro-card:hover {
+  transform: translateY(-2px);
+  background: #121d36;
+  border-color: #38bdf8;
+}
+.prism-intro-card.primary {
+  background: linear-gradient(135deg, #162447, #1e1b4b);
+  border-color: #3b82f6;
+}
+.prism-intro-card.primary:hover {
+  border-color: #60a5fa;
+}
+
+.prism-intro-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .prism-intro {
+    padding: 16px 8px;
+    gap: 16px;
+  }
+  .prism-intro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================
+   CLEAN FULLSCREEN PORTAL (ESSENTIAL CONTROLS ONLY)
+   ===================================================== */
+.prism-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100dvh;
+  background: #060b16;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom));
+  gap: 10px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.fs-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #0d1528;
+  border: 1px solid #1e2d4d;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.fs-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fs-mode-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #172544;
+  color: #38bdf8;
+  border: 1px solid #263d6e;
+}
+
+.fs-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fs-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.fs-lbl {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.fs-val {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fs-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #131e38;
+  color: #e2e8f0;
+  border: 1px solid #24355a;
+}
+.fs-btn:hover {
+  background: #1d2c4f;
+  color: #ffffff;
+}
+.fs-exit-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #f87171;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fs-exit-btn:hover {
+  background: #b91c1c;
+}
+
+.fs-board-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Side-by-side Level Title & Objectives in Fullscreen */
+.fs-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.fs-level-badge {
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #131e38;
+  border: 1px solid #2a3f6b;
+  flex-shrink: 0;
+}
+
+.fs-level-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.fs-obj-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.fs-obj-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0d1528;
+  border: 1px solid #1e2d4d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fs-obj-pill.done {
+  background: #0f291e;
+  border-color: #16a34a;
+  color: #86efac;
+}
+
+/* =====================================================
+   7x7 BOARD & TILES
+   ===================================================== */
 .prism-board-stage {
   position: relative;
-  width: min(100%, 450px);
+  width: min(100%, 440px);
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   padding: 10px;
   border-radius: 20px;
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(6, 10, 22, 0.98));
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(59, 130, 246, 0.08);
+  background: #091020;
+  border: 1px solid #24355a;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
   overflow: hidden;
 }
 
-.prism-shell.is-fullscreen .prism-board-stage {
-  width: min(88vw, 56dvh, 460px);
+.prism-fullscreen-overlay .prism-board-stage {
+  width: min(90vw, 52dvh, 430px);
 }
 
 .prism-grid {
@@ -550,8 +781,8 @@
   min-height: 0;
   padding: 2px;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #101930;
+  border: 1px solid #1b2847;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -559,7 +790,7 @@
 }
 
 .prism-cell.is-cursor {
-  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline: 2px solid #ffffff;
   outline-offset: -2px;
 }
 
@@ -568,15 +799,10 @@
 }
 
 @keyframes prismHintPulse {
-  0%, 100% {
-    box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.65), 0 0 12px rgba(250, 204, 21, 0.35);
-  }
-  50% {
-    box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 1), 0 0 20px rgba(250, 204, 21, 0.7);
-  }
+  0%, 100% { box-shadow: inset 0 0 0 2px #facc15; }
+  50% { box-shadow: inset 0 0 0 3px #fef08a; }
 }
 
-/* Tile Base — Strictly Contained Inside Cell */
 .prism-tile {
   position: relative;
   width: 100%;
@@ -586,32 +812,18 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+  transition: transform 0.16s ease, filter 0.16s ease;
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
 }
 
-.prism-tile:hover {
-  filter: brightness(1.1);
-}
-
-.prism-tile:active {
-  transform: scale(0.93);
-}
-
-.prism-tile::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border-radius: 7px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, transparent 48%);
-  pointer-events: none;
-}
+.prism-tile:hover { filter: brightness(1.1); }
+.prism-tile:active { transform: scale(0.93); }
 
 .prism-tile-label {
   font-size: clamp(0.62rem, 1.5vw, 0.8rem);
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
   pointer-events: none;
   z-index: 2;
   line-height: 1;
@@ -619,23 +831,19 @@
 
 .prism-tile.is-selected {
   transform: scale(0.92);
-  box-shadow: 0 0 0 2.5px #ffffff, 0 0 18px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 16px rgba(255, 255, 255, 0.85);
 }
 
 .prism-tile.is-partner {
   animation: prismPartnerPulse 0.95s ease-in-out infinite;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 16px rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(56, 189, 248, 0.85);
 }
-
 @keyframes prismPartnerPulse {
   0%, 100% { transform: scale(0.94); }
   50% { transform: scale(1); }
 }
 
-.prism-tile.is-invalid {
-  animation: prismInvalidShake 0.3s ease;
-}
-
+.prism-tile.is-invalid { animation: prismInvalidShake 0.3s ease; }
 @keyframes prismInvalidShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
@@ -643,17 +851,13 @@
   75% { transform: translateX(-2px); }
 }
 
-.prism-tile.is-emerged {
-  animation: prismEmerge 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
+.prism-tile.is-emerged { animation: prismEmerge 0.38s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes prismEmerge {
   0% { transform: scale(0.4); filter: brightness(1.8); }
   70% { transform: scale(1.04); filter: brightness(1.2); }
   100% { transform: scale(1); filter: brightness(1); }
 }
 
-/* Special Tiles */
 .prism-tile.kind-wildcard {
   background: conic-gradient(from 0deg, #f43f5e, #f97316, #facc15, #22c55e, #3b82f6, #a855f7, #f43f5e);
   animation: prismRainbowSpin 4s linear infinite;
@@ -665,25 +869,18 @@
 
 .prism-tile.kind-bomb {
   background: radial-gradient(circle at 35% 35%, #f8fafc, #38bdf8 40%, #1e1b4b 90%);
-  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.65);
 }
 
 .prism-tile.kind-locked {
   cursor: not-allowed;
   filter: saturate(0.7) brightness(0.85);
-  border: 1.5px solid rgba(226, 232, 240, 0.7);
+  border: 1.5px solid #cbd5e1;
 }
 .prism-lock-overlay {
   position: absolute;
   inset: 0;
   border-radius: 8px;
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.14),
-    rgba(255, 255, 255, 0.14) 3px,
-    transparent 3px,
-    transparent 7px
-  );
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.14), rgba(255,255,255,0.14) 3px, transparent 3px, transparent 7px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -693,15 +890,15 @@
 .prism-tile.kind-core {
   cursor: default;
   background: radial-gradient(circle at center, #e0f2fe 0%, #0284c7 50%, #0f172a 95%);
-  border: 1.5px solid rgba(56, 189, 248, 0.85);
+  border: 1.5px solid #38bdf8;
 }
 
 .prism-tile.kind-split {
   background: linear-gradient(135deg, #f43f5e 0%, #f43f5e 48%, #3b82f6 52%, #3b82f6 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
 }
 
-/* FX Overlay Layer — Clipped cleanly to board */
+/* FX Overlay Layer */
 .prism-fx-layer {
   position: absolute;
   inset: 10px;
@@ -771,51 +968,30 @@
   100% { transform: translate(-50%, -150%) scale(0.95); opacity: 0; }
 }
 
-/* Mobile Phone-App Responsive Layout */
 @media (max-width: 1024px) {
-  .prism-workspace {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .prism-board-stage {
-    width: min(100%, 420px);
-  }
+  .prism-workspace { grid-template-columns: 1fr; gap: 12px; }
+  .prism-board-stage { width: min(100%, 420px); }
 }
 
 @media (max-width: 640px) {
-  .prism-shell {
-    padding: 12px;
-    border-radius: 18px;
-    gap: 10px;
-  }
-  .prism-mode-btn {
-    padding: 6px 10px;
-    font-size: 0.72rem;
-  }
-  .prism-board-stage {
-    width: min(100%, 380px);
-    padding: 7px;
-    border-radius: 16px;
-  }
-  .prism-grid {
-    gap: 4px;
-  }
-  .prism-cell {
-    border-radius: 8px;
-    padding: 1.5px;
-  }
-  .prism-tile {
-    border-radius: 6px;
-  }
+  .prism-shell { padding: 12px; border-radius: 18px; gap: 10px; }
+  .prism-top-bar { padding: 8px 10px; }
+  .prism-brand-sub { display: none; }
+  .prism-mode-btn { padding: 6px 9px; font-size: 0.71rem; }
+  .prism-board-stage { width: min(100%, 380px); padding: 7px; border-radius: 16px; }
+  .prism-grid { gap: 4px; }
+  .prism-cell { border-radius: 8px; padding: 1.5px; }
+  .prism-tile { border-radius: 6px; }
+  .prism-ad-slot { max-width: 320px; height: 50px; }
+  .fs-top-bar { padding: 6px 8px; gap: 6px; }
+  .fs-hud-row { gap: 10px; }
+  .fs-btn { padding: 5px 8px; font-size: 0.7rem; }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .prism-tile.is-partner,
   .prism-tile.kind-wildcard,
-  .prism-cell.is-hint {
-    animation: none !important;
-  }
+  .prism-cell.is-hint { animation: none !important; }
 }
 .prism-reduced-motion .prism-tile.is-partner,
 .prism-reduced-motion .prism-tile.kind-wildcard,

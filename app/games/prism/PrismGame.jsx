@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import PrismBoard from './PrismBoard';
 import { BOARD_SIZE, COLORS, FUSION_RECIPES } from './prismRecipes';
 import {
@@ -59,6 +60,7 @@ export default function PrismGame() {
   const [settings, setSettings] = useState(() => loadPrismSettings());
 
   // Active game state
+  const [screen, setScreen] = useState('intro'); // 'intro' | 'game'
   const [mode, setMode] = useState('classic'); // 'classic' | 'daily' | 'zen' | 'rush'
   const [classicLevelId, setClassicLevelId] = useState(1);
   const [board, setBoard] = useState(() => buildBoardFromLayout(CLASSIC_LEVELS[0].layout));
@@ -89,9 +91,26 @@ export default function PrismGame() {
   const [isAnimating, setIsAnimating] = useState(false);
 
   // Overlays & modals
+  const [mounted, setMounted] = useState(false);
   const [gameStatus, setGameStatus] = useState('playing'); // 'playing' | 'won' | 'lost'
   const [activeModal, setActiveModal] = useState(null); // null | 'levels' | 'guide' | 'stats' | 'settings'
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (isFullscreen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isFullscreen]);
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id));
@@ -151,6 +170,7 @@ export default function PrismGame() {
       setEmergedKeys(new Set());
       setGameStatus('playing');
       setIsAnimating(false);
+      setScreen('game');
     },
     [clearScheduledTimers]
   );
@@ -178,6 +198,7 @@ export default function PrismGame() {
     setEmergedKeys(new Set());
     setGameStatus('playing');
     setIsAnimating(false);
+    setScreen('game');
   }, [clearScheduledTimers]);
 
   const startZenMode = useCallback(() => {
@@ -201,6 +222,7 @@ export default function PrismGame() {
     setEmergedKeys(new Set());
     setGameStatus('playing');
     setIsAnimating(false);
+    setScreen('game');
   }, [clearScheduledTimers]);
 
   const startTimeRushMode = useCallback(() => {
@@ -228,6 +250,7 @@ export default function PrismGame() {
     setEmergedKeys(new Set());
     setGameStatus('playing');
     setIsAnimating(false);
+    setScreen('game');
   }, [clearScheduledTimers]);
 
   // Time Rush countdown
@@ -559,10 +582,21 @@ export default function PrismGame() {
     setIsFullscreen((prev) => {
       const next = !prev;
       if (typeof document !== 'undefined') {
-        if (next && shellRef.current?.requestFullscreen) {
-          shellRef.current.requestFullscreen().catch(() => {});
-        } else if (!next && document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        const docEl = document.documentElement;
+        const reqFs =
+          docEl.requestFullscreen ||
+          docEl.webkitRequestFullscreen ||
+          docEl.mozRequestFullScreen ||
+          docEl.msRequestFullscreen;
+        const exitFs =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (next && reqFs) {
+          Promise.resolve(reqFs.call(docEl)).catch(() => {});
+        } else if (!next && (document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
+          Promise.resolve(exitFs.call(document)).catch(() => {});
         }
       }
       return next;
@@ -571,12 +605,22 @@ export default function PrismGame() {
 
   useEffect(() => {
     const onFsChange = () => {
-      if (!document.fullscreenElement) {
+      const isFsActive = Boolean(
+        document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement
+      );
+      if (!isFsActive) {
         setIsFullscreen(false);
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+    };
   }, []);
 
   const toggleSound = useCallback(() => {
@@ -626,70 +670,555 @@ export default function PrismGame() {
   }, [activeModal, cursor, isFullscreen, toggleFullscreen, handleRestart, handleHint, toggleSound, handleCellClick]);
 
   // ==========================================================
-  // Render
+  // Render Helpers
   // ==========================================================
   const shellClasses = [
     'prism-shell',
-    isFullscreen ? 'is-fullscreen' : '',
     settings.reducedMotion ? 'prism-reduced-motion' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
+  const renderBoardWithOverlay = () => (
+    <div className="relative w-full flex flex-col items-center">
+      <PrismBoard
+        board={board}
+        selected={selected}
+        validPartners={validPartners}
+        hintMove={hintMove}
+        cursor={cursor}
+        invalidCell={invalidCell}
+        emergedKeys={emergedKeys}
+        fxItems={fxItems}
+        beams={beams}
+        isLockedInput={isAnimating || gameStatus !== 'playing'}
+        onCellClick={handleCellClick}
+      />
+
+      {gameStatus !== 'playing' && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#060b16]/95 rounded-2xl p-4">
+          <div className="bg-[#0d1528] border border-[#24355a] max-w-sm w-full p-6 rounded-2xl text-center shadow-2xl">
+            <div className="text-4xl mb-2">{gameStatus === 'won' ? '🌟' : '💫'}</div>
+            <h3 className="text-2xl font-black text-white mb-1">
+              {gameStatus === 'won'
+                ? 'Spectrum Harmonized!'
+                : mode === 'rush'
+                ? 'Time Expired!'
+                : 'Out of Moves'}
+            </h3>
+            <p className="text-xs text-slate-300 mb-4">
+              {gameStatus === 'won'
+                ? `Completed with score ${score} in ${movesUsed} moves.`
+                : mode === 'rush'
+                ? `You reached Wave ${rushWave} with ${score} points!`
+                : 'No valid moves or turns left. Every attempt sharpens your strategy!'}
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-2 justify-center">
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#172544] text-white border border-[#2a4070] hover:bg-[#1f3159] transition-colors"
+              >
+                ↻ Play Again
+              </button>
+              {gameStatus === 'won' && mode === 'classic' && classicLevelId < 20 && (
+                <button
+                  type="button"
+                  onClick={() => startClassicLevel(classicLevelId + 1)}
+                  className="px-4 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
+                >
+                  Next Level →
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderFullscreenOverlay = () => {
+    if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
+
+    return createPortal(
+      <div
+        className={`prism-fullscreen-overlay ${settings.reducedMotion ? 'prism-reduced-motion' : ''}`}
+        role="dialog"
+        aria-label="Fullscreen Prism mode"
+      >
+        {/* Essential-Only Fullscreen Top Bar */}
+        <div className="fs-top-bar">
+          <div className="fs-brand">
+            {screen === 'game' && (
+              <button
+                type="button"
+                className="fs-btn"
+                onClick={() => {
+                  clearScheduledTimers();
+                  setScreen('intro');
+                }}
+                title="Back to Menu"
+              >
+                ← Menu
+              </button>
+            )}
+            <span className="prism-brand-dot" />
+            <span className="prism-brand-title">PRISM</span>
+            {screen === 'game' && (
+              <span className="fs-mode-tag">
+                {mode === 'classic' ? `LVL ${classicLevelId}` : mode.toUpperCase()}
+              </span>
+            )}
+          </div>
+
+          {screen === 'game' && (
+            <div className="fs-hud-row">
+              <div className="fs-metric">
+                <span className="fs-lbl">SCORE</span>
+                <span className="fs-val text-sky-400">{displayScore}</span>
+              </div>
+              <div className="fs-metric">
+                <span className="fs-lbl">{mode === 'rush' ? 'TIME' : 'MOVES'}</span>
+                <span className="fs-val">
+                  {mode === 'rush'
+                    ? `${rushTimeLeft}s`
+                    : Number.isFinite(movesLeft)
+                    ? movesLeft
+                    : '∞'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="fs-actions">
+            {screen === 'game' && (
+              <>
+                <button type="button" className="fs-btn" onClick={handleHint} title="Hint (H)">
+                  💡 Hint
+                </button>
+                <button type="button" className="fs-btn" onClick={handleRestart} title="Restart (R)">
+                  ↻
+                </button>
+              </>
+            )}
+            {screen === 'intro' && (
+              <>
+                <button type="button" className="fs-btn" onClick={() => setActiveModal('guide')}>
+                  Recipes
+                </button>
+                <button type="button" className="fs-btn" onClick={() => setActiveModal('stats')}>
+                  Stats
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="fs-btn"
+              onClick={toggleSound}
+              title="Toggle Sound (M)"
+              aria-label={settings.soundEnabled ? 'Mute sound' : 'Unmute sound'}
+            >
+              {settings.soundEnabled ? '🔊' : '🔇'}
+            </button>
+            <button
+              type="button"
+              className="fs-exit-btn"
+              onClick={toggleFullscreen}
+              title="Exit Fullscreen (Esc / F)"
+            >
+              ✕ Exit
+            </button>
+          </div>
+        </div>
+
+        {/* Empty Reserved Ad Space Between Top Bar & Board (Mobile & Desktop Fullscreen) */}
+        <div className="prism-ad-slot" aria-hidden="true" />
+
+        {screen === 'intro' ? (
+          <div className="fs-board-stage overflow-y-auto">
+            <div className="prism-intro">
+              <div className="prism-intro-badge">
+                <span>7×7 Chromatic Strategy</span>
+              </div>
+              <h2 className="prism-intro-title">
+                PRISM{' '}
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #f43f5e, #facc15, #38bdf8, #a855f7)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                  }}
+                >
+                  COLOR FUSION
+                </span>
+              </h2>
+              <div className="prism-intro-grid">
+                <button
+                  type="button"
+                  className="prism-intro-card primary"
+                  onClick={() => startClassicLevel(progress.unlockedLevel || 1)}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-base font-black text-white">🎯 Classic Campaign</span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-sky-300 border border-blue-400/30">
+                      Lvl {progress.unlockedLevel || 1}/20
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-300">
+                    4 Chapters · 20 handcrafted levels with special tiles & move limits.
+                  </span>
+                </button>
+
+                <button type="button" className="prism-intro-card" onClick={startDailyMode}>
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-base font-black text-white">📅 Daily Prism</span>
+                    {dailyState.currentStreak > 0 && (
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                        🔥 {dailyState.currentStreak}d
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs text-slate-300">
+                    One deterministic, solver-validated puzzle every UTC day.
+                  </span>
+                </button>
+
+                <button type="button" className="prism-intro-card" onClick={startZenMode}>
+                  <span className="text-base font-black text-white">🌊 Zen Mode</span>
+                  <span className="text-xs text-slate-300">
+                    Unlimited moves, zero timers, and gentle tile replenishment.
+                  </span>
+                </button>
+
+                <button type="button" className="prism-intro-card" onClick={startTimeRushMode}>
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-base font-black text-white">⏱️ Time Rush</span>
+                    {stats.timeRushBestScore > 0 && (
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                        Best {stats.timeRushBestScore}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-xs text-slate-300">
+                    90-second timed waves with escalating score multipliers.
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Centered Board + Side-by-Side Level Title & Objectives */
+          <div className="fs-board-stage">
+            <div className="fs-info-row">
+              <div className="fs-level-badge">
+                <span className="fs-level-name">{levelTitle}</span>
+              </div>
+              {objectives.length > 0 && (
+                <div className="fs-obj-strip">
+                  {objectives.map((obj) => {
+                    const curr = Math.min(obj.target, objProgress[obj.id] || 0);
+                    const done = curr >= obj.target;
+                    const colorHex = obj.color ? COLORS[obj.color]?.hex : '#38bdf8';
+                    return (
+                      <div key={obj.id} className={`fs-obj-pill ${done ? 'done' : ''}`}>
+                        {obj.color && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0"
+                            style={{ background: colorHex }}
+                          />
+                        )}
+                        <span>{obj.label}:</span>
+                        <span>
+                          {curr}/{obj.target}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {renderBoardWithOverlay()}
+          </div>
+        )}
+      </div>,
+      document.body
+    );
+  };
+
+  const renderModalsPortal = () => {
+    if (!mounted || !activeModal || typeof document === 'undefined') return null;
+
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[10060] flex items-center justify-center bg-black/80 p-4"
+        onClick={() => setActiveModal(null)}
+      >
+        <div
+          className="bg-[#0d1528] border border-[#24355a] max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 rounded-2xl shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[#1e2d4d]">
+            <div className="flex flex-wrap gap-1.5" role="tablist">
+              {[
+                { id: 'levels', label: 'Levels' },
+                { id: 'guide', label: 'Recipes' },
+                { id: 'stats', label: 'Stats' },
+                { id: 'settings', label: 'Settings' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeModal === tab.id}
+                  onClick={() => setActiveModal(tab.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    activeModal === tab.id
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-[#131e38] text-slate-300 hover:bg-[#1b294a]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveModal(null)}
+              className="w-8 h-8 rounded-lg bg-[#172544] text-white font-bold hover:bg-[#1f3159] flex-shrink-0"
+              aria-label="Close modal"
+            >
+              ✕
+            </button>
+          </div>
+
+          {activeModal === 'levels' && (
+            <div className="flex flex-col gap-4">
+              {CHAPTERS.map((ch) => (
+                <div key={ch.id}>
+                  <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: ch.accent }}>
+                    Chapter {ch.id}: {ch.name}
+                  </div>
+                  <div className="grid grid-cols-5 gap-2">
+                    {ch.levels.map((lvlId) => {
+                      const done = progress.completedLevels[lvlId];
+                      const unlocked = lvlId <= progress.unlockedLevel;
+                      return (
+                        <button
+                          key={lvlId}
+                          type="button"
+                          disabled={!unlocked}
+                          onClick={() => {
+                            startClassicLevel(lvlId);
+                            setActiveModal(null);
+                          }}
+                          className={`p-2.5 rounded-xl border text-center transition-all ${
+                            lvlId === classicLevelId && screen === 'game'
+                              ? 'border-sky-400 bg-sky-500/20 text-white'
+                              : done
+                              ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
+                              : unlocked
+                              ? 'border-[#24355a] bg-[#131e38] text-white hover:bg-[#1b294a]'
+                              : 'border-[#18233d] bg-[#0a1122] text-slate-600 cursor-not-allowed'
+                          }`}
+                        >
+                          <div className="text-sm font-black">{lvlId}</div>
+                          <div className="text-[0.6rem] mt-0.5">
+                            {done ? '★'.repeat(done.stars || 1) : unlocked ? 'Play' : '🔒'}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeModal === 'guide' && (
+            <div className="flex flex-col gap-4 text-xs text-slate-200">
+              <div>
+                <h4 className="font-bold text-white mb-2">Fusion Recipes</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {FUSION_RECIPES.map((r) => (
+                    <div
+                      key={`${r.a}+${r.b}`}
+                      className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a] flex items-center justify-between"
+                    >
+                      <span>
+                        {COLORS[r.a].name} + {COLORS[r.b].name}
+                      </span>
+                      <span className="font-bold" style={{ color: COLORS[r.result].hex }}>
+                        → {COLORS[r.result].name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h4 className="font-bold text-white mb-2">Special Tiles</h4>
+                <ul className="flex flex-col gap-2">
+                  <li className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a]">
+                    <strong className="text-white">✦ Prism Wildcard:</strong> Fuses with any adjacent coloured tile, elevating it to its next spectrum hue.
+                  </li>
+                  <li className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a]">
+                    <strong className="text-white">💣 Colour Bomb:</strong> Select it, then tap any coloured tile on the board to clear all tiles of that colour.
+                  </li>
+                  <li className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a]">
+                    <strong className="text-white">🔒 Locked Crystal:</strong> Unlocks when a fusion or energy wave occurs orthogonally adjacent to it.
+                  </li>
+                  <li className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a]">
+                    <strong className="text-white">⚡ Energy Core:</strong> Discharges a radial wave when activated by a nearby fusion, triggering chain reactions.
+                  </li>
+                  <li className="p-2.5 rounded-xl bg-[#131e38] border border-[#24355a]">
+                    <strong className="text-white">◈ Split Prism:</strong> Produces different colours depending on its fusion partner (Red→Violet, Yellow→Orange, Blue→Green).
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {activeModal === 'stats' && (
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Total Fusions</div>
+                  <div className="text-lg font-black text-white">{stats.totalFusions}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Max Chain Depth</div>
+                  <div className="text-lg font-black text-sky-300">×{stats.maxChainDepth}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Daily Streak</div>
+                  <div className="text-lg font-black text-amber-300">
+                    {dailyState.currentStreak} (Best {dailyState.bestStreak})
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Crystals Unlocked</div>
+                  <div className="text-lg font-black text-white">{stats.crystalsUnlocked}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Time Rush Best</div>
+                  <div className="text-lg font-black text-purple-300">{stats.timeRushBestScore}</div>
+                </div>
+                <div className="p-3 rounded-xl bg-[#131e38] border border-[#24355a]">
+                  <div className="text-slate-400">Levels Cleared</div>
+                  <div className="text-lg font-black text-emerald-300">
+                    {Object.keys(progress.completedLevels).length} / 20
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Achievements ({stats.achievements.length}/{ACHIEVEMENT_DEFS.length})
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {ACHIEVEMENT_DEFS.map((a) => {
+                    const unlocked = stats.achievements.includes(a.id);
+                    return (
+                      <div
+                        key={a.id}
+                        className={`p-2.5 rounded-xl border text-xs flex items-center gap-2.5 ${
+                          unlocked
+                            ? 'bg-emerald-950/60 border-emerald-500/40 text-white'
+                            : 'bg-[#0a1122] border-[#18233d] text-slate-500'
+                        }`}
+                      >
+                        <span className="text-lg">{unlocked ? a.icon : '🔒'}</span>
+                        <div>
+                          <div className="font-bold">{a.name}</div>
+                          <div className="text-[0.68rem] opacity-80">{a.desc}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeModal === 'settings' && (
+            <div className="flex flex-col gap-3 text-sm text-slate-200">
+              <label className="flex items-center justify-between p-3 rounded-xl bg-[#131e38] border border-[#24355a] cursor-pointer">
+                <span>Sound Effects</span>
+                <input
+                  type="checkbox"
+                  checked={settings.soundEnabled}
+                  onChange={(e) =>
+                    setSettings(savePrismSettings({ ...settings, soundEnabled: e.target.checked }))
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between p-3 rounded-xl bg-[#131e38] border border-[#24355a] cursor-pointer">
+                <span>Reduced Motion</span>
+                <input
+                  type="checkbox"
+                  checked={settings.reducedMotion}
+                  onChange={(e) =>
+                    setSettings(savePrismSettings({ ...settings, reducedMotion: e.target.checked }))
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between p-3 rounded-xl bg-[#131e38] border border-[#24355a] cursor-pointer">
+                <span>Show Inline Tutorials</span>
+                <input
+                  type="checkbox"
+                  checked={settings.showTutorials}
+                  onChange={(e) =>
+                    setSettings(savePrismSettings({ ...settings, showTutorials: e.target.checked }))
+                  }
+                />
+              </label>
+            </div>
+          )}
+        </div>
+      </div>,
+      document.body
+    );
+  };
+
   return (
     <div ref={shellRef} className={shellClasses}>
-      {/* Top Toolbar: Mode Switcher + Utility Controls */}
-      <div className="prism-topbar">
-        <div className="prism-mode-tabs" role="tablist" aria-label="Game Modes">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'classic'}
-            className={`prism-mode-btn ${mode === 'classic' ? 'active' : ''}`}
-            onClick={() => startClassicLevel(classicLevelId)}
-          >
-            <span>🎯</span> Classic
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'daily'}
-            className={`prism-mode-btn ${mode === 'daily' ? 'active' : ''}`}
-            onClick={startDailyMode}
-          >
-            <span>📅</span> Daily
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'zen'}
-            className={`prism-mode-btn ${mode === 'zen' ? 'active' : ''}`}
-            onClick={startZenMode}
-          >
-            <span>🌊</span> Zen
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'rush'}
-            className={`prism-mode-btn ${mode === 'rush' ? 'active' : ''}`}
-            onClick={startTimeRushMode}
-          >
-            <span>⏱️</span> Rush
-          </button>
+      {renderFullscreenOverlay()}
+      {renderModalsPortal()}
+
+      {/* Nexus-Style Top Navigation Bar */}
+      <div className="prism-top-bar">
+        <div className="flex items-center gap-2.5">
+          {screen === 'game' && (
+            <button
+              type="button"
+              onClick={() => {
+                clearScheduledTimers();
+                setScreen('intro');
+              }}
+              className="prism-mode-btn"
+              title="Back to Main Menu"
+            >
+              ← Menu
+            </button>
+          )}
+          <div className="prism-brand">
+            <span className="prism-brand-dot" />
+            <span className="prism-brand-title">PRISM</span>
+            <span className="prism-brand-sub">COLOR FUSION</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {mode === 'classic' && (
-            <button
-              type="button"
-              onClick={() => setActiveModal('levels')}
-              className="prism-mode-btn"
-              title="Select Level"
-            >
-              Levels ({Object.keys(progress.completedLevels).length}/20)
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setActiveModal('levels')}
+            className="prism-mode-btn"
+            title="Select Level"
+          >
+            Levels ({Object.keys(progress.completedLevels).length}/20)
+          </button>
           <button
             type="button"
             onClick={() => setActiveModal('guide')}
@@ -724,27 +1253,112 @@ export default function PrismGame() {
           >
             ⚙️
           </button>
-          {isFullscreen ? (
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="prism-exit-fs-btn"
-              title="Exit Fullscreen (Esc / F)"
-            >
-              ✕ Exit Fullscreen
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="prism-mode-btn"
-              title="Enter Fullscreen (F)"
-            >
-              ⛶ Fullscreen
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className={isFullscreen ? 'fs-exit-btn' : 'prism-mode-btn'}
+            title={isFullscreen ? 'Exit Fullscreen (Esc / F)' : 'Enter Fullscreen (F)'}
+          >
+            {isFullscreen ? '✕ Exit' : '⛶ Fullscreen'}
+          </button>
         </div>
       </div>
+
+      {/* GRAVITY-SHIFT STYLE START / INTRO SCREEN */}
+      {screen === 'intro' ? (
+        <div className="prism-intro">
+          <div className="prism-intro-badge">
+            <span>7×7 Chromatic Strategy</span>
+          </div>
+          <h2 className="prism-intro-title">
+            PRISM{' '}
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #f43f5e, #facc15, #38bdf8, #a855f7)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              COLOR FUSION
+            </span>
+          </h2>
+          <p className="prism-intro-sub">
+            Select a game mode below to begin. Combine primary colours into luminous prismatic hues and trigger
+            deterministic Energy Core chain reactions.
+          </p>
+
+          <div className="prism-intro-grid">
+            <button
+              type="button"
+              className="prism-intro-card primary"
+              onClick={() => startClassicLevel(progress.unlockedLevel || 1)}
+            >
+              <div className="flex items-center justify-between w-full">
+                <span className="text-base font-black text-white">🎯 Classic Campaign</span>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-sky-300 border border-blue-400/30">
+                  Lvl {progress.unlockedLevel || 1}/20
+                </span>
+              </div>
+              <span className="text-xs text-slate-300">
+                4 Chapters · 20 handcrafted levels with progressive special tiles & move limits.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="prism-intro-card"
+              onClick={startDailyMode}
+            >
+              <div className="flex items-center justify-between w-full">
+                <span className="text-base font-black text-white">📅 Daily Prism</span>
+                {dailyState.currentStreak > 0 && (
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    🔥 {dailyState.currentStreak}d
+                  </span>
+                )}
+              </div>
+              <span className="text-xs text-slate-300">
+                One deterministic, solver-validated puzzle every UTC day. Works 100% offline.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="prism-intro-card"
+              onClick={startZenMode}
+            >
+              <span className="text-base font-black text-white">🌊 Zen Mode</span>
+              <span className="text-xs text-slate-300">
+                Unlimited moves, zero timers, and gentle tile replenishment for pure experimentation.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="prism-intro-card"
+              onClick={startTimeRushMode}
+            >
+              <div className="flex items-center justify-between w-full">
+                <span className="text-base font-black text-white">⏱️ Time Rush</span>
+                {stats.timeRushBestScore > 0 && (
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                    Best {stats.timeRushBestScore}
+                  </span>
+                )}
+              </div>
+              <span className="text-xs text-slate-300">
+                90-second timed fusion waves with escalating score multipliers and +15s wave bonuses.
+              </span>
+            </button>
+          </div>
+
+          <div className="prism-ad-slot" aria-hidden="true" />
+        </div>
+      ) : (
+        <>
+      {/* Empty Reserved Ad Space Between Top Bar & Board (Mobile & Desktop) */}
+      <div className="prism-ad-slot" aria-hidden="true" />
 
       {/* Main Arena Grid: Sidebar HUD + 7x7 Board */}
       <div className="prism-workspace">
@@ -874,301 +1488,27 @@ export default function PrismGame() {
               ↻ Restart (R)
             </button>
           </div>
-
-          {/* Tutorial / Tip Banner */}
-          {settings.showTutorials && tutorialText && (
-            <div className="prism-hud-card text-xs text-slate-300 leading-relaxed border-l-2 border-l-sky-400">
-              <span className="font-bold text-sky-300">Guide: </span>
-              {tutorialText}
-            </div>
-          )}
         </div>
 
         {/* Center 7x7 Board */}
         <div className="prism-board-column">
-          <PrismBoard
-            board={board}
-            selected={selected}
-            validPartners={validPartners}
-            hintMove={hintMove}
-            cursor={cursor}
-            invalidCell={invalidCell}
-            emergedKeys={emergedKeys}
-            fxItems={fxItems}
-            beams={beams}
-            isLockedInput={isAnimating || gameStatus !== 'playing'}
-            onCellClick={handleCellClick}
-          />
+          {renderBoardWithOverlay()}
 
           {/* Compact Recipe Legend Bar below board */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-4 text-xs text-slate-300">
-            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-2 text-xs text-slate-200">
+            <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
               🔴 + 🟡 = 🟠 Orange
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+            <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
               🟡 + 🔵 = 🟢 Green
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+            <span className="px-2.5 py-1 rounded-full bg-[#111c36] border border-[#24355a]">
               🔵 + 🔴 = 🟣 Violet
             </span>
           </div>
-
-          {/* Victory / Failure Overlay */}
-          {gameStatus !== 'playing' && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#060b16]/80 backdrop-blur-md rounded-2xl p-4">
-              <div className="glass-card max-w-sm w-full p-6 rounded-2xl text-center border border-white/15 shadow-2xl">
-                <div className="text-4xl mb-2">{gameStatus === 'won' ? '🌟' : '💫'}</div>
-                <h3 className="text-2xl font-black text-white mb-1">
-                  {gameStatus === 'won'
-                    ? 'Spectrum Harmonized!'
-                    : mode === 'rush'
-                    ? 'Time Expired!'
-                    : 'Out of Moves'}
-                </h3>
-                <p className="text-xs text-slate-300 mb-4">
-                  {gameStatus === 'won'
-                    ? `Completed with score ${score} in ${movesUsed} moves.`
-                    : mode === 'rush'
-                    ? `You reached Wave ${rushWave} with ${score} points!`
-                    : 'No valid moves or turns left. Every attempt sharpens your strategy!'}
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="px-4 py-2.5 rounded-xl font-bold text-xs bg-white/10 text-white hover:bg-white/20 transition-colors"
-                  >
-                    ↻ Play Again
-                  </button>
-                  {gameStatus === 'won' && mode === 'classic' && classicLevelId < 20 && (
-                    <button
-                      type="button"
-                      onClick={() => startClassicLevel(classicLevelId + 1)}
-                      className="px-4 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-500 to-purple-500 text-white shadow-lg"
-                    >
-                      Next Level →
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
-
-      {/* ==========================================================
-          Modals: Levels / Recipes / Stats / Settings
-         ========================================================== */}
-      {activeModal && (
-        <div
-          className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-          onClick={() => setActiveModal(null)}
-        >
-          <div
-            className="glass-card max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 rounded-2xl border border-white/15"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-black text-white">
-                {activeModal === 'levels' && 'Classic Campaign Levels'}
-                {activeModal === 'guide' && 'Fusion Recipes & Special Tiles'}
-                {activeModal === 'stats' && 'Statistics & Achievements'}
-                {activeModal === 'settings' && 'Prism Settings'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="w-8 h-8 rounded-lg bg-white/10 text-white font-bold hover:bg-white/20"
-              >
-                ✕
-              </button>
-            </div>
-
-            {activeModal === 'levels' && (
-              <div className="flex flex-col gap-4">
-                {CHAPTERS.map((ch) => (
-                  <div key={ch.id}>
-                    <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: ch.accent }}>
-                      Chapter {ch.id}: {ch.name}
-                    </div>
-                    <div className="grid grid-cols-5 gap-2">
-                      {ch.levels.map((lvlId) => {
-                        const done = progress.completedLevels[lvlId];
-                        const unlocked = lvlId <= progress.unlockedLevel;
-                        return (
-                          <button
-                            key={lvlId}
-                            type="button"
-                            disabled={!unlocked}
-                            onClick={() => {
-                              startClassicLevel(lvlId);
-                              setActiveModal(null);
-                            }}
-                            className={`p-2.5 rounded-xl border text-center transition-all ${
-                              lvlId === classicLevelId
-                                ? 'border-sky-400 bg-sky-500/20 text-white'
-                                : done
-                                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
-                                : unlocked
-                                ? 'border-white/15 bg-white/5 text-white hover:bg-white/10'
-                                : 'border-white/5 bg-white/[0.02] text-slate-600 cursor-not-allowed'
-                            }`}
-                          >
-                            <div className="text-sm font-black">{lvlId}</div>
-                            <div className="text-[0.6rem] mt-0.5">
-                              {done ? '★'.repeat(done.stars || 1) : unlocked ? 'Play' : '🔒'}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeModal === 'guide' && (
-              <div className="flex flex-col gap-4 text-xs text-slate-300">
-                <div>
-                  <h4 className="font-bold text-white mb-2">Fusion Recipes</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {FUSION_RECIPES.map((r) => (
-                      <div
-                        key={`${r.a}+${r.b}`}
-                        className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between"
-                      >
-                        <span>
-                          {COLORS[r.a].name} + {COLORS[r.b].name}
-                        </span>
-                        <span className="font-bold" style={{ color: COLORS[r.result].hex }}>
-                          → {COLORS[r.result].name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-bold text-white mb-2">Special Tiles</h4>
-                  <ul className="flex flex-col gap-2">
-                    <li className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                      <strong className="text-white">✦ Prism Wildcard:</strong> Fuses with any adjacent coloured tile, elevating it to its next spectrum hue.
-                    </li>
-                    <li className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                      <strong className="text-white">💣 Colour Bomb:</strong> Select it, then tap any coloured tile on the board to clear all tiles of that colour.
-                    </li>
-                    <li className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                      <strong className="text-white">🔒 Locked Crystal:</strong> Unlocks when a fusion or energy wave occurs orthogonally adjacent to it.
-                    </li>
-                    <li className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                      <strong className="text-white">⚡ Energy Core:</strong> Discharges a radial wave when activated by a nearby fusion, triggering chain reactions.
-                    </li>
-                    <li className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                      <strong className="text-white">◈ Split Prism:</strong> Produces different colours depending on its fusion partner (Red→Violet, Yellow→Orange, Blue→Green).
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            )}
-
-            {activeModal === 'stats' && (
-              <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Total Fusions</div>
-                    <div className="text-lg font-black text-white">{stats.totalFusions}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Max Chain Depth</div>
-                    <div className="text-lg font-black text-sky-300">×{stats.maxChainDepth}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Daily Streak</div>
-                    <div className="text-lg font-black text-amber-300">
-                      {dailyState.currentStreak} (Best {dailyState.bestStreak})
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Crystals Unlocked</div>
-                    <div className="text-lg font-black text-white">{stats.crystalsUnlocked}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Time Rush Best</div>
-                    <div className="text-lg font-black text-purple-300">{stats.timeRushBestScore}</div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                    <div className="text-slate-400">Levels Cleared</div>
-                    <div className="text-lg font-black text-emerald-300">
-                      {Object.keys(progress.completedLevels).length} / 20
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                    Achievements ({stats.achievements.length}/{ACHIEVEMENT_DEFS.length})
-                  </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {ACHIEVEMENT_DEFS.map((a) => {
-                      const unlocked = stats.achievements.includes(a.id);
-                      return (
-                        <div
-                          key={a.id}
-                          className={`p-2.5 rounded-xl border text-xs flex items-center gap-2.5 ${
-                            unlocked
-                              ? 'bg-emerald-500/10 border-emerald-500/30 text-white'
-                              : 'bg-white/[0.02] border-white/5 text-slate-500'
-                          }`}
-                        >
-                          <span className="text-lg">{unlocked ? a.icon : '🔒'}</span>
-                          <div>
-                            <div className="font-bold">{a.name}</div>
-                            <div className="text-[0.68rem] opacity-80">{a.desc}</div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeModal === 'settings' && (
-              <div className="flex flex-col gap-3 text-sm text-slate-200">
-                <label className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-                  <span>Sound Effects</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.soundEnabled}
-                    onChange={(e) =>
-                      setSettings(savePrismSettings({ ...settings, soundEnabled: e.target.checked }))
-                    }
-                  />
-                </label>
-                <label className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-                  <span>Reduced Motion</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.reducedMotion}
-                    onChange={(e) =>
-                      setSettings(savePrismSettings({ ...settings, reducedMotion: e.target.checked }))
-                    }
-                  />
-                </label>
-                <label className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-                  <span>Show Inline Tutorials</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.showTutorials}
-                    onChange={(e) =>
-                      setSettings(savePrismSettings({ ...settings, showTutorials: e.target.checked }))
-                    }
-                  />
-                </label>
-              </div>
-            )}
-          </div>
-        </div>
+        </>
       )}
     </div>
   );
