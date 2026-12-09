@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 import {
   GRAVITY, CHAPTERS, ALL_CAMPAIGN_LEVELS,
   createLevelState, applyGravity, restartLevel,
@@ -925,19 +927,39 @@ function GameScreen({
         )}
       </div>
 
-      {/* Canvas with Swipe Support */}
-      <div
-        className="gs-canvas-wrap"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        <GravityShiftRenderer
-          levelState={levelState}
-          gravityDir={gravityDir}
-          isFlashing={isFlashing}
-          reducedMotion={reducedMotion}
-        />
-      </div>
+      {/* Mobile reserved top ad space between HUD and board */}
+      <MobileTopAdSlot gameId="gravity-shift" />
+
+      {/* Canvas with Swipe Support (wrapped in FullscreenAdStage when fullscreen) */}
+      {isFullscreen ? (
+        <FullscreenAdStage gameId="gravity-shift">
+          <div
+            className="gs-canvas-wrap"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <GravityShiftRenderer
+              levelState={levelState}
+              gravityDir={gravityDir}
+              isFlashing={isFlashing}
+              reducedMotion={reducedMotion}
+            />
+          </div>
+        </FullscreenAdStage>
+      ) : (
+        <div
+          className="gs-canvas-wrap"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <GravityShiftRenderer
+            levelState={levelState}
+            gravityDir={gravityDir}
+            isFlashing={isFlashing}
+            reducedMotion={reducedMotion}
+          />
+        </div>
+      )}
 
       {/* Mobile gravity controls */}
       <div className="gs-mobile-controls">

@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import NexusBoard from './NexusBoard';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 import {
   simulateEnergyFlow,
   generatePuzzle,
@@ -692,10 +694,15 @@ export default function NexusGame() {
           </div>
         </div>
 
-        {/* Fullscreen Board Centerpiece */}
+        {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+        <MobileTopAdSlot gameId="nexus" />
+
+        {/* Fullscreen Board Centerpiece with Desktop Dual Side Rails */}
+        <FullscreenAdStage gameId="nexus">
         <div className="fs-board-stage">
           {renderBoardContent()}
         </div>
+        </FullscreenAdStage>
       </div>,
       document.body
     );
@@ -916,6 +923,9 @@ export default function NexusGame() {
             <span className="metric-value text-purple">{formatTimer(timerSeconds)}</span>
           </div>
         </div>
+
+        {/* Mobile reserved top ad space between HUD bar and board */}
+        <MobileTopAdSlot gameId="nexus" />
 
         {/* The Circuit Grid Board */}
         {renderBoardContent()}

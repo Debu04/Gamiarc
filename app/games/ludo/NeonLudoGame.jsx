@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { getSafeStorage } from '../../../lib/storage';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 
 // ============================================================
 // LUDO CONSTANTS & 2–8 PLAYER ENGINE
@@ -2227,7 +2229,11 @@ export default function NeonLudoGame() {
             </div>
           </div>
 
-          {/* Fullscreen Stage (Board + Tappable Dice) */}
+          {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+          <MobileTopAdSlot gameId="ludo" />
+
+          {/* Fullscreen Stage (Board + Tappable Dice) with Desktop Left Rail */}
+          <FullscreenAdStage gameId="ludo">
           <div className="nludo-fs-stage">
             {/* Maximized Board */}
             <div className="nludo-fs-board-wrap">
@@ -2287,8 +2293,12 @@ export default function NeonLudoGame() {
               </div>
             </div>
           </div>
+          </FullscreenAdStage>
         </div>
       )}
+
+      {/* ── MOBILE RESERVED TOP AD SLOT (Between Top Bar & Board) ── */}
+      <MobileTopAdSlot gameId="ludo" />
 
       {/* ── NORMAL GAME LAYOUT ── */}
       <div className="nludo-game-layout">

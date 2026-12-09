@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 
 // =====================================================
 // CONSTANTS
@@ -1631,7 +1633,11 @@ export default function ZenSudokuGame() {
           </div>
         </div>
 
-        {/* Centered Game Arena */}
+        {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+        <MobileTopAdSlot gameId="sudoku" />
+
+        {/* Centered Game Arena with Desktop Dual Side Rails */}
+        <FullscreenAdStage gameId="sudoku">
         <div className="sdk-fs-game-wrapper">
           <div style={{ position: 'relative' }}>
             {renderBoard()}
@@ -1640,6 +1646,7 @@ export default function ZenSudokuGame() {
           {renderNumPad()}
           {renderControls(true)}
         </div>
+        </FullscreenAdStage>
 
         {/* Modals & Popups while in Fullscreen */}
         {showModeSelector && renderModeSelector(false)}
@@ -1728,6 +1735,9 @@ export default function ZenSudokuGame() {
               </button>
             </div>
           </div>
+
+          {/* Mobile reserved top ad space between header bar and board */}
+          <MobileTopAdSlot gameId="sudoku" />
 
           {/* Main layout */}
           <div className="sdk-game-layout">

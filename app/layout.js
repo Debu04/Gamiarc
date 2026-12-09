@@ -2,6 +2,7 @@ import './globals.css';
 import Navbar from '../components/layout/Navbar';
 import MobileNav from '../components/layout/MobileNav';
 import Footer from '../components/layout/Footer';
+import { AdManagerProvider } from '../components/ads/AdManager';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
@@ -175,10 +176,12 @@ gtag('js', new Date());`,
         />
       </head>
       <body className="text-white font-sans antialiased min-h-screen bg-[#0a0a0a]">
-        <Navbar />
-        <main className="pb-20 md:pb-0">{children}</main>
-        <MobileNav />
-        <Footer />
+        <AdManagerProvider>
+          <Navbar />
+          <main className="pb-20 md:pb-0">{children}</main>
+          <MobileNav />
+          <Footer />
+        </AdManagerProvider>
       </body>
     </html>
   );

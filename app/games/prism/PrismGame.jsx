@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import PrismBoard from './PrismBoard';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 import { BOARD_SIZE, COLORS, FUSION_RECIPES } from './prismRecipes';
 import {
   canSelectTile,
@@ -857,8 +859,8 @@ export default function PrismGame() {
           </div>
         </div>
 
-        {/* Empty Reserved Ad Space Between Top Bar & Board (Mobile & Desktop Fullscreen) */}
-        <div className="prism-ad-slot" aria-hidden="true" />
+        {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+        <MobileTopAdSlot gameId="prism" />
 
         {screen === 'intro' ? (
           <div className="fs-board-stage overflow-y-auto">
@@ -934,7 +936,8 @@ export default function PrismGame() {
             </div>
           </div>
         ) : (
-          /* Centered Board + Side-by-Side Level Title & Objectives */
+          /* Centered Board + Side-by-Side Level Title & Objectives with Desktop Dual Side Rails */
+          <FullscreenAdStage gameId="prism">
           <div className="fs-board-stage">
             <div className="fs-info-row">
               <div className="fs-level-badge">
@@ -980,6 +983,7 @@ export default function PrismGame() {
               </span>
             </div>
           </div>
+          </FullscreenAdStage>
         )}
       </div>,
       document.body
@@ -1396,8 +1400,8 @@ export default function PrismGame() {
         </div>
       ) : (
         <>
-      {/* Empty Reserved Ad Space Between Top Bar & Board (Mobile & Desktop) */}
-      <div className="prism-ad-slot" aria-hidden="true" />
+      {/* Mobile Reserved Ad Space Between Top Bar & Board */}
+      <MobileTopAdSlot gameId="prism" />
 
       {/* Main Arena Grid: Sidebar HUD + 7x7 Board */}
       <div className="prism-workspace">

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
 
 const HUMAN = 'X';
 const BOT = 'O';
@@ -667,11 +669,16 @@ export default function TicTacToeGame() {
         {/* 1. Arena Controls at the very top (full width topbar like Neon Ludo) */}
         {renderArenaControls(true)}
 
-        {/* 2. Centered game content wrapper */}
+        {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+        <MobileTopAdSlot gameId="tic-tac-toe" />
+
+        {/* 2. Centered game content wrapper with Desktop Dual Side Rails */}
+        <FullscreenAdStage gameId="tic-tac-toe">
         <div className="ttt-fs-game-wrapper">
           {renderScoreDisplay(true)}
           {renderBoardContainer(true)}
         </div>
+        </FullscreenAdStage>
       </div>
     );
 
@@ -743,6 +750,9 @@ export default function TicTacToeGame() {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
               {/* 1. Quick Action & Turn Bar (On Top) */}
               {renderArenaControls(false)}
+
+              {/* Mobile reserved top ad space between top bar and board */}
+              <MobileTopAdSlot gameId="tic-tac-toe" />
 
               {/* 2. Score Display */}
               {renderScoreDisplay(false)}

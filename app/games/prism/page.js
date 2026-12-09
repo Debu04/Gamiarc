@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './prism.css';
 import PrismGame from './PrismGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const ogImage = `${siteUrl}/images/prism-color-fusion-cover.webp`;
@@ -383,11 +384,13 @@ export default function PrismPage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="prism">
           <GameErrorBoundary>
             <PrismGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT SECTION ===== */}

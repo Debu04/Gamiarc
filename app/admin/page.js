@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminAdManagerPanel from '../../components/ads/AdminAdManagerPanel';
 
 export const metadata = {
   title: 'Admin Gateway',
@@ -81,6 +82,9 @@ export default function AdminPage() {
           </div>
         </div>
       </section>
+
+      {/* ===== CENTRAL ADMANAGER PANEL ===== */}
+      <AdminAdManagerPanel />
     </div>
   );
 }

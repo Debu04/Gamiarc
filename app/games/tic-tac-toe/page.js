@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './tictactoe.css';
 import TicTacToeGame from './TicTacToeGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const tictactoeCoverUrl = `${siteUrl}/images/gamiarc-tic-tac-toe-cover-by-ai-artz.webp`;
@@ -304,11 +305,13 @@ export default function TicTacToePage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="tic-tac-toe">
           <GameErrorBoundary>
             <TicTacToeGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT & STANDOUT FEATURES ===== */}
