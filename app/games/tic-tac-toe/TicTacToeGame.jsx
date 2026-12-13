@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
 import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
 import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 
 const HUMAN = 'X';
 const BOT = 'O';
@@ -128,7 +129,8 @@ export default function TicTacToeGame() {
   const [logEntries, setLogEntries] = useState([]);
   const [statusMessage, setStatusMessage] = useState('Pick a mode to start playing.');
   const [showModeSelector, setShowModeSelector] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fsOverlayRef = useRef(null);
+  const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
   const [mounted, setMounted] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -160,80 +162,7 @@ export default function TicTacToeGame() {
     };
   }, [isFullscreen]);
 
-  // Fullscreen toggle handler with mobile and browser API synchronization
-  function toggleFullscreen() {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      try {
-        const docEl = document.documentElement;
-        const reqFs =
-          docEl.requestFullscreen ||
-          docEl.webkitRequestFullscreen ||
-          docEl.mozRequestFullScreen ||
-          docEl.msRequestFullscreen;
-        const isFsActive =
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement;
-        if (reqFs && !isFsActive) {
-          const res = reqFs.call(docEl);
-          if (res && typeof res.catch === 'function') {
-            res.catch(() => {});
-          }
-        }
-      } catch (e) {}
-    } else {
-      setIsFullscreen(false);
-      try {
-        const isFsActive =
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement;
-        const exitFs =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen ||
-          document.msExitFullscreen;
-        if (isFsActive && exitFs) {
-          const res = exitFs.call(document);
-          if (res && typeof res.catch === 'function') {
-            res.catch(() => {});
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  // Handle native ESC / exit fullscreen events
-  useEffect(() => {
-    function onFsChange() {
-      const isFsActive =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
-      if (!isFsActive && isFullscreen) {
-        const isNativeSupported = !!(
-          document.fullscreenEnabled ||
-          document.webkitFullscreenEnabled ||
-          document.mozFullScreenEnabled
-        );
-        if (isNativeSupported) {
-          setIsFullscreen(false);
-        }
-      }
-    }
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    document.addEventListener('mozfullscreenchange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-      document.removeEventListener('mozfullscreenchange', onFsChange);
-    };
-  }, [isFullscreen]);
+  // Fullscreen handled via useGameFullscreen(fsOverlayRef)
 
   // Keyboard shortcut: F to toggle fullscreen, ESC to exit, M to toggle sound
   useEffect(() => {
@@ -665,7 +594,7 @@ export default function TicTacToeGame() {
     if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
 
     const overlayContent = (
-      <div className="ttt-fullscreen-overlay" role="dialog" aria-label="Fullscreen Tic-Tac-Toe mode">
+      <div ref={fsOverlayRef} className="ttt-fullscreen-overlay" role="dialog" aria-label="Fullscreen Tic-Tac-Toe mode">
         {/* 1. Arena Controls at the very top (full width topbar like Neon Ludo) */}
         {renderArenaControls(true)}
 

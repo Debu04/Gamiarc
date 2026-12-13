@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import NexusBoard from './NexusBoard';
 import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
 import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 import {
   simulateEnergyFlow,
   generatePuzzle,
@@ -69,7 +70,8 @@ export default function NexusGame() {
   const [highlightCell, setHighlightCell] = useState(null);
 
   // Fullscreen state
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fsOverlayRef = useRef(null);
+  const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
   const [mounted, setMounted] = useState(false);
 
   // Timer & Game State
@@ -137,54 +139,7 @@ export default function NexusGame() {
     return () => clearInterval(countdownRef.current);
   }, []);
 
-  // =====================================================
-  // FULLSCREEN HANDLER & KEYBOARD SHORTCUTS
-  // =====================================================
-  const toggleFullscreen = useCallback(() => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      const docEl = document.documentElement;
-      const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-      if (reqFs) {
-        try { reqFs.call(docEl).catch(() => {}); } catch (e) {}
-      }
-    } else {
-      setIsFullscreen(false);
-      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-      if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement)) {
-        try { exitFs.call(document).catch(() => {}); } catch (e) {}
-      }
-    }
-  }, [isFullscreen]);
-
-  // Sync native fullscreen exit
-  useEffect(() => {
-    const handleFsChange = () => {
-      const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
-      if (!isFsActive && isFullscreen) {
-        setIsFullscreen(false);
-      }
-    };
-
-    document.addEventListener('fullscreenchange', handleFsChange);
-    document.addEventListener('webkitfullscreenchange', handleFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFsChange);
-      document.removeEventListener('webkitfullscreenchange', handleFsChange);
-    };
-  }, [isFullscreen]);
-
-  // Body scroll lock on fullscreen
-  useEffect(() => {
-    if (isFullscreen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isFullscreen]);
+  // Fullscreen handled via useGameFullscreen(fsOverlayRef)
 
   // Global F keyboard shortcut for fullscreen
   useEffect(() => {
@@ -624,7 +579,7 @@ export default function NexusGame() {
     if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
 
     return createPortal(
-      <div className="nexus-fullscreen-overlay" role="dialog" aria-label="Fullscreen Nexus mode">
+      <div ref={fsOverlayRef} className="nexus-fullscreen-overlay" role="dialog" aria-label="Fullscreen Nexus mode">
         {/* Fullscreen Top Navigation Bar */}
         <div className="fs-top-bar">
           <div className="fs-brand">

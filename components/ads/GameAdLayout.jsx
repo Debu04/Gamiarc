@@ -64,8 +64,8 @@ export default function GameAdLayout({
     ]
   );
 
-  // When no placements are approved (e.g. fullscreen or game disabled), preserve original DOM
-  if (!evaluation.active) {
+  // When disabled or no placements are approved, preserve exact original DOM
+  if (mode === AD_MODES.DISABLED || !evaluation.active) {
     return (
       <div ref={gameContainerRef} className={containerClassName}>
         {children}

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import PrismBoard from './PrismBoard';
 import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
 import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 import { BOARD_SIZE, COLORS, FUSION_RECIPES } from './prismRecipes';
 import {
   canSelectTile,
@@ -96,23 +97,14 @@ export default function PrismGame() {
   const [mounted, setMounted] = useState(false);
   const [gameStatus, setGameStatus] = useState('playing'); // 'playing' | 'won' | 'lost'
   const [activeModal, setActiveModal] = useState(null); // null | 'levels' | 'guide' | 'stats' | 'settings'
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fsOverlayRef = useRef(null);
+  const { isFullscreen, setIsFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (isFullscreen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isFullscreen]);
+  // Fullscreen scroll lock & native sync handled via useGameFullscreen(fsOverlayRef)
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id));
@@ -580,50 +572,7 @@ export default function PrismGame() {
     else if (mode === 'rush') startTimeRushMode();
   }, [mode, classicLevelId, startClassicLevel, startDailyMode, startZenMode, startTimeRushMode]);
 
-  const toggleFullscreen = useCallback(() => {
-    setIsFullscreen((prev) => {
-      const next = !prev;
-      if (typeof document !== 'undefined') {
-        const docEl = document.documentElement;
-        const reqFs =
-          docEl.requestFullscreen ||
-          docEl.webkitRequestFullscreen ||
-          docEl.mozRequestFullScreen ||
-          docEl.msRequestFullscreen;
-        const exitFs =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen ||
-          document.msExitFullscreen;
-        if (next && reqFs) {
-          Promise.resolve(reqFs.call(docEl)).catch(() => {});
-        } else if (!next && (document.fullscreenElement || document.webkitFullscreenElement) && exitFs) {
-          Promise.resolve(exitFs.call(document)).catch(() => {});
-        }
-      }
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    const onFsChange = () => {
-      const isFsActive = Boolean(
-        document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement
-      );
-      if (!isFsActive) {
-        setIsFullscreen(false);
-      }
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-    };
-  }, []);
+  // Fullscreen toggle & native sync handled via useGameFullscreen(fsOverlayRef)
 
   const toggleSound = useCallback(() => {
     const next = savePrismSettings({ ...settings, soundEnabled: !settings.soundEnabled });
@@ -770,6 +719,7 @@ export default function PrismGame() {
 
     return createPortal(
       <div
+        ref={fsOverlayRef}
         className={`prism-fullscreen-overlay ${settings.reducedMotion ? 'prism-reduced-motion' : ''}`}
         role="dialog"
         aria-label="Fullscreen Prism mode"

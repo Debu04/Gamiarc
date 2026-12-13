@@ -16,6 +16,7 @@ import AdSlot from './AdSlot';
  */
 export default function FullscreenAdStage({
   gameId,
+  active = true,
   children,
   className = '',
   style = {},
@@ -24,35 +25,47 @@ export default function FullscreenAdStage({
 
   const evaluation = useMemo(
     () =>
-      evaluateAdPlacements({
-        gameId,
-        mode,
-        viewportWidth: viewport.width,
-        viewportHeight: viewport.height,
-        gameWidth: 1040,
-        isFullscreen: false,
-        config,
-      }),
-    [gameId, mode, viewport.width, viewport.height, config]
+      active
+        ? evaluateAdPlacements({
+            gameId,
+            mode,
+            viewportWidth: viewport.width,
+            viewportHeight: viewport.height,
+            gameWidth: 1040,
+            isFullscreen: false,
+            config,
+          })
+        : { leftRail: null, rightRail: null },
+    [active, gameId, mode, viewport.width, viewport.height, config]
   );
 
   const { leftRail, rightRail } = evaluation;
-  const hasRails = Boolean(leftRail || rightRail);
+  const hasRails = Boolean(active && (leftRail || rightRail));
 
   if (!hasRails) {
     return (
       <div
         className={className}
-        style={{
-          width: '100%',
-          flex: 1,
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          ...style,
-        }}
+        style={
+          active
+            ? {
+                width: '100%',
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                ...style,
+              }
+            : {
+                width: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                ...style,
+              }
+        }
       >
         {children}
       </div>

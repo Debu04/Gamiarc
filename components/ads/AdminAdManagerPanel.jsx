@@ -1,717 +1,436 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { AD_MODES, AD_PROVIDERS } from '../../lib/ads/adConfig';
-import { evaluateAdPlacements, evaluateMobileTopSlot } from '../../lib/ads/adResponsiveRules';
-import { useAdManager } from './AdManager';
+import React, { useCallback, useEffect, useState } from 'react';
+import OverviewTab from './admin/OverviewTab';
+import PlacementsTab from './admin/PlacementsTab';
+import CampaignsTab from './admin/CampaignsTab';
+import AdvertisersTab from './admin/AdvertisersTab';
+import ProvidersTab from './admin/ProvidersTab';
+import CreativesTab from './admin/CreativesTab';
+import AnalyticsTab from './admin/AnalyticsTab';
+import SettingsTab from './admin/SettingsTab';
 
-const GAME_ROUTE_MAP = {
-  ludo: '/games/ludo',
-  sudoku: '/games/sudoku',
-  'tic-tac-toe': '/games/tic-tac-toe',
-  nexus: '/games/nexus',
-  'gravity-shift': '/games/gravity-shift',
-  prism: '/games/prism',
-  solitaire: null,
-};
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+  { id: 'placements', label: 'Game Placements', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z' },
+  { id: 'campaigns', label: 'Direct Campaigns', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z' },
+  { id: 'advertisers', label: 'Advertisers', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
+  { id: 'providers', label: 'Ad Providers', icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9' },
+  { id: 'creatives', label: 'Creative Library', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' },
+  { id: 'reports', label: 'Reports', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+  { id: 'settings', label: 'Settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
+];
 
-const MODE_META = {
-  [AD_MODES.TEMPORARY]: {
-    title: 'Temporary House Ads',
-    badge: 'Live Visuals',
-    color: '#06b6d4',
-    desc: 'Displays GamiArc house-ad creatives in all reserved desktop & mobile slots with zero external requests.',
-  },
-  [AD_MODES.DISABLED]: {
-    title: 'Standby (Reserved Hidden)',
-    badge: 'Invisible',
-    color: '#64748b',
-    desc: 'Reserves exact DOM containers invisibly for DevTools inspection; zero ad scripts or visible creatives.',
-  },
-  [AD_MODES.PREVIEW]: {
-    title: 'Developer Wireframe',
-    badge: 'Dev Only',
-    color: '#a855f7',
-    desc: 'Renders dashed wireframe boxes with placement IDs, dimensions, and separation metrics.',
-  },
-  [AD_MODES.ENABLED]: {
-    title: 'Production Monetization',
-    badge: 'Provider Active',
-    color: '#22c55e',
-    desc: 'Loads the configured ad provider (AdSense / Custom) into approved, policy-safe slots.',
-  },
-};
+export default function AdminAdManagerPanel({ embedded = false }) {
+  const [activeNav, setActiveNav] = useState('overview');
+  const [feedback, setFeedback] = useState(null);
+  const [dataLoading, setDataLoading] = useState(true);
 
-export default function AdminAdManagerPanel() {
-  const {
-    mode,
-    config,
-    viewport,
-    updateAdOverrides,
-    resetAdOverrides,
-  } = useAdManager();
+  const [overview, setOverview] = useState(null);
+  const [isDemoData, setIsDemoData] = useState(false);
+  const [stats, setStats] = useState(null);
+  const [warnings, setWarnings] = useState([]);
+  const [upcomingOrExpiring, setUpcomingOrExpiring] = useState([]);
+  const [providers, setProviders] = useState([]);
+  const [auditLog, setAuditLog] = useState([]);
+  const [settings, setSettings] = useState(null);
+  const [games, setGames] = useState([]);
+  const [placements, setPlacements] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
+  const [advertisers, setAdvertisers] = useState([]);
+  const [creatives, setCreatives] = useState([]);
 
-  const [activeTab, setActiveTab] = useState('overview');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [copiedCmd, setCopiedCmd] = useState(false);
-
-  const isProd = process.env.NODE_ENV === 'production';
-
-  const setGlobalMode = (nextMode) => {
-    updateAdOverrides((prev) => ({ ...prev, globalMode: nextMode }));
+  const notify = (type, text) => {
+    setFeedback({ type, text });
+    setTimeout(() => setFeedback(null), 4000);
   };
 
-  const setProviderField = (field, value) => {
-    updateAdOverrides((prev) => ({
-      ...prev,
-      provider: { ...(prev.provider || {}), [field]: value },
-    }));
-  };
+  const loadAllAdminData = useCallback(async (from = '', to = '') => {
+    setDataLoading(true);
+    try {
+      const qs =
+        from || to
+          ? `?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+          : '';
+      const [ovRes, plRes, cmpRes, advRes, crRes] = await Promise.all([
+        fetch(`/api/admin/ads/overview${qs}`),
+        fetch('/api/admin/ads/placements'),
+        fetch('/api/admin/ads/campaigns'),
+        fetch('/api/admin/ads/advertisers'),
+        fetch('/api/admin/ads/creatives'),
+      ]);
 
-  const setAdsensePublisherId = (publisherId) => {
-    updateAdOverrides((prev) => ({
-      ...prev,
-      provider: {
-        ...(prev.provider || {}),
-        adsense: { ...(prev.provider?.adsense || {}), publisherId },
-      },
-    }));
-  };
+      const [ov, pl, cmp, adv, cr] = await Promise.all([
+        ovRes.json(),
+        plRes.json(),
+        cmpRes.json(),
+        advRes.json(),
+        crRes.json(),
+      ]);
 
-  const setCustomScriptUrl = (scriptUrl) => {
-    updateAdOverrides((prev) => ({
-      ...prev,
-      provider: {
-        ...(prev.provider || {}),
-        custom: { ...(prev.provider?.custom || {}), scriptUrl },
-      },
-    }));
-  };
+      if (!ovRes.ok || !plRes.ok) {
+        notify('error', ov.error || pl.error || `Admin API error (${ovRes.status})`);
+      }
 
-  const setSafetyField = (field, value) => {
-    const num = Math.max(0, Math.min(400, Number(value) || 0));
-    updateAdOverrides((prev) => ({
-      ...prev,
-      safety: { ...(prev.safety || {}), [field]: num },
-    }));
-  };
-
-  const setDesktopRailMin = (px) => {
-    const num = Math.max(1024, Math.min(2560, Number(px) || 1440));
-    updateAdOverrides((prev) => ({
-      ...prev,
-      breakpoints: { ...(prev.breakpoints || {}), desktopRailMin: num },
-    }));
-  };
-
-  const toggleGameEnabled = (gameId, currentEnabled) => {
-    updateAdOverrides((prev) => ({
-      ...prev,
-      games: {
-        ...(prev.games || {}),
-        [gameId]: { ...(prev.games?.[gameId] || {}), enabled: !currentEnabled },
-      },
-    }));
-  };
-
-  const toggleGamePlacement = (gameId, slotKey, currentEnabled) => {
-    updateAdOverrides((prev) => ({
-      ...prev,
-      games: {
-        ...(prev.games || {}),
-        [gameId]: {
-          ...(prev.games?.[gameId] || {}),
-          placements: {
-            ...(prev.games?.[gameId]?.placements || {}),
-            [slotKey]: {
-              ...(prev.games?.[gameId]?.placements?.[slotKey] || {}),
-              enabled: !currentEnabled,
-            },
-          },
-        },
-      },
-    }));
-  };
-
-  const gamesList = useMemo(() => Object.values(config.games || {}), [config.games]);
-
-  const diagnostics = useMemo(() => {
-    const vw = viewport.width || 1440;
-    const vh = viewport.height || 900;
-    return gamesList.map((game) => {
-      const desk = evaluateAdPlacements({
-        gameId: game.gameId,
-        mode,
-        viewportWidth: vw,
-        viewportHeight: vh,
-        gameWidth: Math.min(1200, vw),
-        isFullscreen: false,
-        config,
-      });
-      const mob = evaluateMobileTopSlot({
-        gameId: game.gameId,
-        mode,
-        viewportWidth: vw,
-        viewportHeight: vh,
-        isFullscreen: false,
-        config,
-      });
-      return { game, desk, mob };
-    });
-  }, [gamesList, mode, viewport.width, viewport.height, config]);
-
-  const enabledGamesCount = gamesList.filter((g) => g.enabled).length;
-  const activeSlotsCount = diagnostics.reduce((acc, d) => {
-    let n = 0;
-    if (d.desk.leftRail) n += 1;
-    if (d.desk.rightRail) n += 1;
-    if (d.desk.bottom) n += 1;
-    if (d.desk.top) n += 1;
-    if (d.mob) n += 1;
-    return acc + n;
-  }, 0);
-
-  const filteredDiagnostics = diagnostics.filter(({ game }) =>
-    game.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    game.gameId.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const currentModeInfo = MODE_META[mode] || MODE_META[AD_MODES.TEMPORARY];
-
-  const handleCopyConsoleCmd = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText('window.__GAMIARC_ADS__.getReservedSlots()');
-      setCopiedCmd(true);
-      setTimeout(() => setCopiedCmd(false), 1800);
+      setOverview(ov.overview || null);
+      setIsDemoData(Boolean(ov.isDemoModeData));
+      setStats(ov.stats || null);
+      setWarnings(ov.warnings || []);
+      setUpcomingOrExpiring(ov.upcomingOrExpiringCampaigns || []);
+      setProviders(ov.providers || []);
+      setAuditLog(ov.auditLog || []);
+      setSettings(pl.settings || ov.settings || null);
+      setGames(pl.games || []);
+      setPlacements(pl.placements || []);
+      setCampaigns(cmp.campaigns || []);
+      setAdvertisers(adv.advertisers || []);
+      setCreatives(cr.creatives || []);
+    } catch {
+      notify('error', 'Failed to load Ad Manager data.');
+    } finally {
+      setDataLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    loadAllAdminData();
+  }, [loadAllAdminData]);
+
+  const handleUpdatePlacement = async (payload) => {
+    const res = await fetch('/api/admin/ads/placements', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to update placement.');
+      return false;
+    }
+    notify('success', 'Placement configuration saved.');
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+    return true;
   };
+
+  const handleSaveSettings = async (nextSettings) => {
+    const res = await fetch('/api/admin/ads/placements', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings: nextSettings }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to save settings.');
+      return false;
+    }
+    notify('success', 'Settings updated.');
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+    return true;
+  };
+
+  const handleCreateCampaign = async (payload) => {
+    const res = await fetch('/api/admin/ads/campaigns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to create campaign.');
+      return false;
+    }
+    notify('success', 'Campaign saved.');
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+    return true;
+  };
+
+  const handleUpdateCampaign = async (payload) => {
+    const res = await fetch('/api/admin/ads/campaigns', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to update campaign.');
+      return false;
+    }
+    notify('success', 'Campaign updated.');
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+    return true;
+  };
+
+  const handleCreateAdvertiser = async (payload) => {
+    const res = await fetch('/api/admin/ads/advertisers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to create advertiser.');
+      return false;
+    }
+    notify('success', 'Advertiser added.');
+    await loadAllAdminData();
+    return true;
+  };
+
+  const handleUpdateAdvertiser = async (payload) => {
+    const res = await fetch('/api/admin/ads/advertisers', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to update advertiser.');
+      return false;
+    }
+    notify('success', 'Advertiser updated.');
+    await loadAllAdminData();
+    return true;
+  };
+
+  const handleConfigureProvider = async (payload) => {
+    const res = await fetch('/api/admin/ads/providers', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to update provider.');
+      return false;
+    }
+    notify('success', 'Provider configuration updated.');
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+    return true;
+  };
+
+  const handleCreateCreative = async (payload) => {
+    const res = await fetch('/api/admin/ads/creatives', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      notify('error', json.error || 'Failed to save creative.');
+      return null;
+    }
+    notify('success', 'Creative saved to library.');
+    await loadAllAdminData();
+    return json.creative;
+  };
+
+  const handleArchiveCreative = async (id) => {
+    const res = await fetch('/api/admin/ads/creatives', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'archived' }),
+    });
+    if (!res.ok) {
+      notify('error', 'Failed to archive creative.');
+      return;
+    }
+    notify('success', 'Creative archived.');
+    await loadAllAdminData();
+  };
+
+  const handleDemoAction = async (demoAction) => {
+    const res = await fetch('/api/admin/ads/placements', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ demoAction }),
+    });
+    if (!res.ok) {
+      notify('error', 'Failed to update demo data.');
+      return;
+    }
+    notify(
+      'success',
+      demoAction === 'clear'
+        ? 'Demo data cleared. Ready for clean production setup.'
+        : 'Demo advertisers, campaigns, and placement data restored.'
+    );
+    await loadAllAdminData();
+    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+  };
+
+  const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeNav)?.label || 'Overview';
 
   return (
-    <section className="max-w-6xl mx-auto mb-14" aria-label="GamiArc AdManager Console">
-      <div className="rounded-3xl bg-[#0b1120]/90 border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.6)] overflow-hidden">
-        {/* Enterprise Top Header */}
-        <div className="px-6 sm:px-8 py-6 border-b border-white/10 bg-gradient-to-r from-[#0f172a] via-[#0b1120] to-[#111827] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-black text-lg flex-shrink-0">
-              ⚡
+    <section
+      className={embedded ? 'w-full' : 'max-w-7xl mx-auto mb-16'}
+      aria-label="GamiArc Ad Manager"
+    >
+      <div className="rounded-2xl bg-[#0b0f1a] border border-white/10 overflow-hidden">
+        {/* Console Header */}
+        <div className="px-6 py-4 border-b border-white/10 bg-[#0e1526] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-[11px] text-[#64748b]">
+              Admin Center / Ad Manager / <span className="text-[#c4b5fd]">{currentNavLabel}</span>
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  GamiArc AdManager
-                </h2>
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
-                  style={{
-                    backgroundColor: `${currentModeInfo.color}18`,
-                    borderColor: `${currentModeInfo.color}45`,
-                    color: currentModeInfo.color,
-                  }}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full animate-pulse"
-                    style={{ backgroundColor: currentModeInfo.color }}
-                  />
-                  {currentModeInfo.title}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-[#94a3b8] mt-1">
-                Centralized monetization, placement governance, and responsive inventory console.
-              </p>
-            </div>
+            <h2 className="text-lg font-bold text-white mt-0.5">{currentNavLabel}</h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setGlobalMode(AD_MODES.TEMPORARY)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                mode === AD_MODES.TEMPORARY
-                  ? 'bg-cyan-500 text-[#06101c] border-cyan-400'
-                  : 'bg-white/5 text-[#cbd5e1] border-white/10 hover:bg-white/10'
-              }`}
-            >
-              Show Temporary Ads
-            </button>
-            <button
-              type="button"
-              onClick={() => setGlobalMode(AD_MODES.DISABLED)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                mode === AD_MODES.DISABLED
-                  ? 'bg-slate-600 text-white border-slate-400'
-                  : 'bg-white/5 text-[#cbd5e1] border-white/10 hover:bg-white/10'
-              }`}
-            >
-              Hide (Reserved)
-            </button>
-            <button
-              type="button"
-              onClick={resetAdOverrides}
-              className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#94a3b8] transition-colors"
-            >
-              Reset Defaults
-            </button>
-          </div>
-        </div>
-
-        {/* KPI Summary Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border-b border-white/10">
-          <div className="bg-[#0b1120] p-4 sm:p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-              Operating Mode
-            </div>
-            <div className="text-base sm:text-lg font-extrabold text-white mt-1">
-              {currentModeInfo.badge}
-            </div>
-            <div className="text-[11px] text-[#94a3b8] mt-0.5">
-              Provider: <span className="font-mono text-cyan-400">{config.provider?.type}</span>
-            </div>
-          </div>
-
-          <div className="bg-[#0b1120] p-4 sm:p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-              Active Game Profiles
-            </div>
-            <div className="text-base sm:text-lg font-extrabold text-white mt-1">
-              {enabledGamesCount} / {gamesList.length} Games
-            </div>
-            <div className="text-[11px] text-emerald-400 mt-0.5">
-              6 Live · 1 Upcoming
-            </div>
-          </div>
-
-          <div className="bg-[#0b1120] p-4 sm:p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-              Viewport Slots Active
-            </div>
-            <div className="text-base sm:text-lg font-extrabold text-white mt-1">
-              {activeSlotsCount} Slots
-            </div>
-            <div className="text-[11px] text-[#94a3b8] mt-0.5">
-              At {viewport.width || '—'} × {viewport.height || '—'} px
-            </div>
-          </div>
-
-          <div className="bg-[#0b1120] p-4 sm:p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">
-              Policy Guardrails
-            </div>
-            <div className="text-base sm:text-lg font-extrabold text-white mt-1">
-              {config.safety?.minGameSeparationPx ?? 150}px / {config.safety?.compactRailSeparationPx ?? 24}px
-            </div>
-            <div className="text-[11px] text-[#94a3b8] mt-0.5">
-              Fullscreen Auto-Suppress: ON
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="px-6 sm:px-8 pt-4 border-b border-white/10 flex flex-wrap gap-2 bg-[#0b1120]">
-          {[
-            { id: 'overview', label: 'Overview & Modes' },
-            { id: 'placements', label: 'Placements Matrix' },
-            { id: 'policy', label: 'Provider & Policy' },
-            { id: 'inspector', label: 'Live Slot Inspector' },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
+            {isDemoData ? (
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 transition-colors ${
-                  active
-                    ? 'border-cyan-400 text-white bg-white/[0.04]'
-                    : 'border-transparent text-[#94a3b8] hover:text-white'
-                }`}
+                onClick={() => handleDemoAction('clear')}
+                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-200"
               >
-                {tab.label}
+                Clear Demo Data
               </button>
-            );
-          })}
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleDemoAction('restore')}
+                className="px-3 py-1.5 rounded-lg bg-[#8b5cf6]/15 hover:bg-[#8b5cf6]/25 border border-[#8b5cf6]/35 text-xs font-semibold text-[#c4b5fd]"
+              >
+                Load Demo Data
+              </button>
+            )}
+            <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#cbd5e1]">
+              Mode: <strong className="text-white uppercase">{settings?.globalMode || 'temporary'}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => loadAllAdminData()}
+              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-[#cbd5e1]"
+            >
+              Refresh
+            </button>
+          </div>
         </div>
 
-        {/* Tab Content */}
-        <div className="p-6 sm:p-8 bg-[#0b1120]">
-          {activeTab === 'overview' && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-3">
-                  Select Global Operating Mode
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {[AD_MODES.TEMPORARY, AD_MODES.DISABLED, AD_MODES.PREVIEW, AD_MODES.ENABLED].map(
-                    (id) => {
-                      const meta = MODE_META[id];
-                      const active = mode === id;
-                      const locked = id === AD_MODES.PREVIEW && isProd;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          disabled={locked}
-                          onClick={() => setGlobalMode(id)}
-                          className={`p-4 rounded-2xl border text-left transition-all flex flex-col justify-between ${
-                            active
-                              ? 'bg-white/[0.06] border-cyan-400/60 shadow-[0_0_24px_rgba(6,182,212,0.12)]'
-                              : 'bg-white/[0.02] border-white/10 hover:border-white/25'
-                          } ${locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <span
-                                className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full"
-                                style={{
-                                  backgroundColor: `${meta.color}20`,
-                                  color: meta.color,
-                                }}
-                              >
-                                {meta.badge}
-                              </span>
-                              {active && (
-                                <span className="text-xs text-cyan-400 font-bold">● Active</span>
-                              )}
-                            </div>
-                            <div className="text-sm font-bold text-white mb-1">{meta.title}</div>
-                            <p className="text-xs text-[#94a3b8] leading-relaxed">{meta.desc}</p>
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
-                </div>
-              </div>
+        {feedback && (
+          <div
+            className={`px-6 py-2.5 text-xs border-b ${
+              feedback.type === 'error'
+                ? 'bg-red-950/40 border-red-500/30 text-red-200'
+                : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
+            }`}
+          >
+            {feedback.text}
+          </div>
+        )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-2">
-                    Desktop Layout Architecture (1440px+)
-                  </div>
-                  <ul className="text-xs text-[#cbd5e1] space-y-2 leading-relaxed">
-                    <li>• <strong>Neon Ludo:</strong> Left side rail only (<code className="text-cyan-400">160×600</code>) — right side stays clear for dice &amp; match log.</li>
-                    <li>• <strong>All 5 Other Games:</strong> Dual left &amp; right side rails (<code className="text-cyan-400">160×600</code>) in outer empty margins.</li>
-                    <li>• <strong>Narrower Desktop (&lt;1440px):</strong> Falls back to a centered <code className="text-cyan-400">728×90</code> slot below the game.</li>
-                  </ul>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#94a3b8] mb-2">
-                    Mobile Layout Architecture (&le;767px)
-                  </div>
-                  <ul className="text-xs text-[#cbd5e1] space-y-2 leading-relaxed">
-                    <li>• <strong>No Sidebars:</strong> Side rails are strictly suppressed on mobile &amp; tablet.</li>
-                    <li>• <strong>Top Banner Slot:</strong> Reserved <code className="text-cyan-400">320×50</code> / <code className="text-cyan-400">320×100</code> slot placed cleanly between each game&apos;s top bar and playable board.</li>
-                    <li>• <strong>Zero Overflow:</strong> Protected against horizontal scrolling, board shrinking, or fullscreen overlap.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'placements' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#94a3b8]">
-                  Game Inventory &amp; Slot Controls ({filteredDiagnostics.length})
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter games (e.g. ludo, sudoku)..."
-                  className="px-3.5 py-2 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white placeholder-[#475569] w-full sm:w-64"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredDiagnostics.map(({ game, desk, mob }) => {
-                  const railEnabled = Boolean(game.placements?.sideRail?.enabled);
-                  const bottomEnabled = Boolean(game.placements?.bottom?.enabled);
-                  const topEnabled = Boolean(game.placements?.top?.enabled);
-                  const route = GAME_ROUTE_MAP[game.gameId];
-                  const isLeftOnly = game.placements?.sideRail?.side === 'left';
-
-                  return (
-                    <div
-                      key={game.gameId}
-                      className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 flex flex-col justify-between gap-3"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-white">{game.name}</span>
-                            {route ? (
-                              <Link
-                                href={route}
-                                className="text-[11px] font-semibold text-cyan-400 hover:underline"
-                              >
-                                Inspect Live →
-                              </Link>
-                            ) : (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-[#64748b]">
-                                Upcoming
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-[#64748b] mt-1">
-                            Desktop: <span className="text-[#cbd5e1]">{isLeftOnly ? 'Left Rail Only' : 'Left + Right Rails'}</span> · Mobile: <span className="text-[#cbd5e1]">Top Banner</span>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleGameEnabled(game.gameId, game.enabled)}
-                          className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors ${
-                            game.enabled
-                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                              : 'bg-white/5 border-white/15 text-[#94a3b8]'
-                          }`}
-                        >
-                          {game.enabled ? 'Active' : 'Paused'}
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => toggleGamePlacement(game.gameId, 'sideRail', railEnabled)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
-                            railEnabled
-                              ? 'bg-blue-500/15 border-blue-500/35 text-blue-300'
-                              : 'bg-white/[0.02] border-white/10 text-[#64748b]'
-                          }`}
-                        >
-                          {isLeftOnly ? 'Left Rail (160×600)' : 'Dual Rails (160×600)'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleGamePlacement(game.gameId, 'top', topEnabled)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
-                            topEnabled
-                              ? 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300'
-                              : 'bg-white/[0.02] border-white/10 text-[#64748b]'
-                          }`}
-                        >
-                          Mobile Top (320×50)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleGamePlacement(game.gameId, 'bottom', bottomEnabled)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
-                            bottomEnabled
-                              ? 'bg-purple-500/15 border-purple-500/35 text-purple-300'
-                              : 'bg-white/[0.02] border-white/10 text-[#64748b]'
-                          }`}
-                        >
-                          Desktop Fallback (728×90)
-                        </button>
-                      </div>
-
-                      <div className="pt-2 border-t border-white/5 text-[11px] text-[#94a3b8]">
-                        Current Viewport:{' '}
-                        {desk.active || mob
-                          ? [
-                              desk.leftRail && 'Left Rail',
-                              desk.rightRail && 'Right Rail',
-                              desk.bottom && 'Bottom Fallback',
-                              mob && 'Mobile Top',
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')
-                          : `Suppressed (${desk.suppressedReasons.join(', ')})`}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'policy' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#94a3b8]">
-                  Ad Network Provider
-                </h3>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    Provider Adapter
-                  </label>
-                  <select
-                    value={config.provider?.type || AD_PROVIDERS.NONE}
-                    onChange={(e) => setProviderField('type', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white"
-                  >
-                    <option value={AD_PROVIDERS.NONE}>None (House / Standby)</option>
-                    <option value={AD_PROVIDERS.ADSENSE}>Google AdSense</option>
-                    <option value={AD_PROVIDERS.CUSTOM}>Custom Network</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    AdSense Publisher ID
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="ca-pub-xxxxxxxxxxxxxxxx"
-                    value={config.provider?.adsense?.publisherId || ''}
-                    onChange={(e) => setAdsensePublisherId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white placeholder-[#475569]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    Custom Network Script URL
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="https://cdn.example-ad-network.com/tag.js"
-                    value={config.provider?.custom?.scriptUrl || ''}
-                    onChange={(e) => setCustomScriptUrl(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white placeholder-[#475569]"
-                  />
-                </div>
-
-                <label className="flex items-center gap-2.5 text-xs text-[#cbd5e1] cursor-pointer pt-1">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(config.provider?.supportsResponsiveFormat)}
-                    onChange={(e) =>
-                      setProviderField('supportsResponsiveFormat', e.target.checked)
-                    }
-                    className="rounded"
-                  />
-                  Allow fluid/responsive formats when provider supports them
-                </label>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#94a3b8]">
-                  Spacing &amp; Policy Thresholds
-                </h3>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    AdSense Minimum Game Separation (px)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={400}
-                    value={config.safety?.minGameSeparationPx ?? 150}
-                    onChange={(e) => setSafetyField('minGameSeparationPx', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white"
-                  />
-                  <p className="text-[11px] text-[#64748b] mt-1">
-                    Recommended 150px minimum gap for Google AdSense content ads on gameplay pages.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    Compact Rail Separation (1440px–1850px) (px)
-                  </label>
-                  <input
-                    type="number"
-                    min={8}
-                    max={150}
-                    value={config.safety?.compactRailSeparationPx ?? 24}
-                    onChange={(e) => setSafetyField('compactRailSeparationPx', e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#cbd5e1] mb-1.5">
-                    Desktop Side Rail Breakpoint (px)
-                  </label>
-                  <input
-                    type="number"
-                    min={1024}
-                    max={2560}
-                    value={config.breakpoints?.desktopRailMin ?? 1440}
-                    onChange={(e) => setDesktopRailMin(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'inspector' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white/[0.02] border border-white/10">
-                <div className="text-xs text-[#94a3b8]">
-                  Run in browser DevTools Console to inspect live DOM slot rects:
-                  <code className="ml-2 px-2 py-1 rounded bg-[#070b14] text-cyan-400">
-                    window.__GAMIARC_ADS__.getReservedSlots()
-                  </code>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr]">
+          {/* Persistent Sidebar */}
+          <nav className="border-b lg:border-b-0 lg:border-r border-white/10 p-3 flex lg:flex-col gap-1 overflow-x-auto bg-[#090d16]">
+            {NAV_ITEMS.map((item) => {
+              const active = activeNav === item.id;
+              return (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={handleCopyConsoleCmd}
-                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white flex-shrink-0"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`px-3.5 py-2.5 rounded-lg text-xs font-medium text-left transition-colors flex items-center gap-2.5 flex-shrink-0 ${
+                    active
+                      ? 'bg-[#8b5cf6]/20 text-white border border-[#8b5cf6]/40'
+                      : 'text-[#94a3b8] hover:text-white hover:bg-white/[0.04] border border-transparent'
+                  }`}
                 >
-                  {copiedCmd ? 'Copied ✓' : 'Copy Command'}
+                  <svg className="w-4 h-4 flex-shrink-0 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d={item.icon} />
+                  </svg>
+                  <span>{item.label}</span>
                 </button>
-              </div>
+              );
+            })}
+          </nav>
 
-              <div className="overflow-x-auto rounded-2xl border border-white/10">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-white/[0.04] text-[#94a3b8] uppercase text-[10px] tracking-wider">
-                    <tr>
-                      <th className="px-4 py-3">Game</th>
-                      <th className="px-4 py-3">Left Rail</th>
-                      <th className="px-4 py-3">Right Rail</th>
-                      <th className="px-4 py-3">Mobile Top</th>
-                      <th className="px-4 py-3">Desktop Fallback</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {diagnostics.map(({ game, desk, mob }) => (
-                      <tr key={game.gameId} className="hover:bg-white/[0.02]">
-                        <td className="px-4 py-3 font-bold text-white">{game.name}</td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
-                          {desk.leftRail ? (
-                            <span className="text-emerald-400">{desk.leftRail.placementId}</span>
-                          ) : (
-                            <span className="text-[#475569]">—</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
-                          {desk.rightRail ? (
-                            <span className="text-emerald-400">{desk.rightRail.placementId}</span>
-                          ) : (
-                            <span className="text-[#475569]">
-                              {game.gameId === 'ludo' ? 'Disabled (Dice)' : '—'}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
-                          {mob ? (
-                            <span className="text-cyan-400">{mob.placementId}</span>
-                          ) : (
-                            <span className="text-[#475569]">Mobile Only</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-[11px]">
-                          {desk.bottom ? (
-                            <span className="text-purple-400">{desk.bottom.placementId}</span>
-                          ) : (
-                            <span className="text-[#475569]">Standby</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+          {/* Active Section */}
+          <div className="p-4 sm:p-6 min-w-0">
+            {dataLoading && !overview ? (
+              <div className="text-xs text-[#94a3b8]">Loading Ad Manager...</div>
+            ) : (
+              <>
+                {activeNav === 'overview' && (
+                  <OverviewTab
+                    overview={overview}
+                    stats={stats}
+                    providers={providers}
+                    upcomingOrExpiringCampaigns={upcomingOrExpiring}
+                    warnings={warnings}
+                    auditLog={auditLog}
+                    onNavigate={setActiveNav}
+                    onFilterDateRange={loadAllAdminData}
+                  />
+                )}
+                {activeNav === 'placements' && (
+                  <PlacementsTab
+                    placements={placements}
+                    games={games}
+                    campaigns={campaigns}
+                    providers={providers}
+                    onUpdatePlacement={handleUpdatePlacement}
+                  />
+                )}
+                {activeNav === 'campaigns' && (
+                  <CampaignsTab
+                    campaigns={campaigns}
+                    creatives={creatives}
+                    advertisers={advertisers}
+                    games={games}
+                    placements={placements}
+                    currency={settings?.reportingCurrency || 'INR'}
+                    onCreate={handleCreateCampaign}
+                    onUpdate={handleUpdateCampaign}
+                    onCreateCreative={handleCreateCreative}
+                  />
+                )}
+                {activeNav === 'advertisers' && (
+                  <AdvertisersTab
+                    advertisers={advertisers}
+                    onCreate={handleCreateAdvertiser}
+                    onUpdate={handleUpdateAdvertiser}
+                  />
+                )}
+                {activeNav === 'providers' && (
+                  <ProvidersTab
+                    providers={providers}
+                    onConfigureProvider={handleConfigureProvider}
+                  />
+                )}
+                {activeNav === 'creatives' && (
+                  <CreativesTab
+                    creatives={creatives}
+                    advertisers={advertisers}
+                    onCreate={handleCreateCreative}
+                    onArchive={handleArchiveCreative}
+                  />
+                )}
+                {activeNav === 'reports' && (
+                  <AnalyticsTab
+                    overview={overview}
+                    games={overview?.gameBreakdown || []}
+                    campaigns={campaigns}
+                    onRefreshRange={loadAllAdminData}
+                  />
+                )}
+                {activeNav === 'settings' && (
+                  <SettingsTab
+                    settings={settings}
+                    games={games}
+                    auditLog={auditLog}
+                    onSaveSettings={handleSaveSettings}
+                    onToggleGame={(gameId, gameEnabled) =>
+                      handleUpdatePlacement({ gameId, gameEnabled })
+                    }
+                  />
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>

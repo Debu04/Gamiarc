@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
 import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 import {
   GRAVITY, CHAPTERS, ALL_CAMPAIGN_LEVELS,
   createLevelState, applyGravity, restartLevel,
@@ -111,9 +112,8 @@ export default function GravityShiftGame() {
   const [endlessScore, setEndlessScore] = useState(0);
   const [endlessSeed, setEndlessSeed] = useState(1);
   const [showHint, setShowHint] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
   const containerRef = useRef(null);
+  const { isFullscreen, toggleFullscreen } = useGameFullscreen(containerRef);
   const touchStartRef = useRef(null);
   const startTime = useRef(Date.now());
   const isLoaded = store.progress !== null;
@@ -143,35 +143,7 @@ export default function GravityShiftGame() {
     return () => clearInterval(id);
   }, []);
 
-  const toggleFullscreen = useCallback(() => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      const docEl = document.documentElement;
-      const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-      if (reqFs) {
-        try { reqFs.call(docEl).catch(() => {}); } catch {}
-      }
-    } else {
-      setIsFullscreen(false);
-      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-      if (exitFs && (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement)) {
-        try { exitFs.call(document).catch(() => {}); } catch {}
-      }
-    }
-  }, [isFullscreen]);
-
-  useEffect(() => {
-    const onFsChange = () => {
-      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
-      if (!active && isFullscreen) setIsFullscreen(false);
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-    };
-  }, [isFullscreen]);
+  // Fullscreen handled via useGameFullscreen(containerRef)
 
   useEffect(() => {
     if (isFullscreen) {
@@ -930,23 +902,8 @@ function GameScreen({
       {/* Mobile reserved top ad space between HUD and board */}
       <MobileTopAdSlot gameId="gravity-shift" />
 
-      {/* Canvas with Swipe Support (wrapped in FullscreenAdStage when fullscreen) */}
-      {isFullscreen ? (
-        <FullscreenAdStage gameId="gravity-shift">
-          <div
-            className="gs-canvas-wrap"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <GravityShiftRenderer
-              levelState={levelState}
-              gravityDir={gravityDir}
-              isFlashing={isFlashing}
-              reducedMotion={reducedMotion}
-            />
-          </div>
-        </FullscreenAdStage>
-      ) : (
+      {/* Canvas with Swipe Support (keeps same DOM node so game never restarts on fullscreen) */}
+      <FullscreenAdStage gameId="gravity-shift" active={isFullscreen}>
         <div
           className="gs-canvas-wrap"
           onTouchStart={handleTouchStart}
@@ -959,7 +916,7 @@ function GameScreen({
             reducedMotion={reducedMotion}
           />
         </div>
-      )}
+      </FullscreenAdStage>
 
       {/* Mobile gravity controls */}
       <div className="gs-mobile-controls">

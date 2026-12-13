@@ -60,14 +60,66 @@ export default function TemporaryAdCreative({
   gameId,
   position,
   format,
+  customAd = null,
 }) {
-  const creative = CREATIVES[gameId] || CREATIVES.ludo;
+  const defaultCreative = CREATIVES[gameId] || CREATIVES.ludo;
+  const creative =
+    customAd && customAd.enabled && (customAd.title || customAd.imageUrl)
+      ? {
+          accent: customAd.accentColor || defaultCreative.accent,
+          title: customAd.title || defaultCreative.title,
+          subtitle: customAd.subtitle || '',
+          cta: customAd.ctaText || 'Learn More',
+          href: customAd.linkUrl || '/games',
+          imageUrl: customAd.imageUrl || '',
+          isExternal: Boolean(
+            customAd.linkUrl && /^https?:\/\//i.test(customAd.linkUrl)
+          ),
+        }
+      : { ...defaultCreative, imageUrl: '', isExternal: false };
   const isVertical =
     typeof format?.height === 'number' &&
     typeof format?.width === 'number' &&
     format.height > format.width;
   const isCompact =
     typeof format?.height === 'number' && format.height <= 60;
+
+  if (creative.imageUrl) {
+    const imgNode = (
+      <img
+        src={creative.imageUrl}
+        alt={creative.title || 'Sponsored Ad'}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          borderRadius: isCompact ? '10px' : '12px',
+          display: 'block',
+        }}
+      />
+    );
+    return creative.isExternal ? (
+      <a
+        href={creative.href}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        data-temp-ad="true"
+        data-placement-id={placementId}
+        style={{ width: '100%', height: '100%', display: 'block', position: 'relative' }}
+      >
+        {imgNode}
+      </a>
+    ) : (
+      <Link
+        href={creative.href}
+        data-temp-ad="true"
+        data-placement-id={placementId}
+        style={{ width: '100%', height: '100%', display: 'block', position: 'relative' }}
+      >
+        {imgNode}
+      </Link>
+    );
+  }
 
   if (isVertical) {
     return (

@@ -48,6 +48,14 @@ function mergeGamesConfig(baseGames = {}, overrideGames = {}) {
     merged[gameId] = {
       ...baseGame,
       ...gameOverride,
+      customAd: {
+        ...(baseGame.customAd || {}),
+        ...(gameOverride.customAd || {}),
+      },
+      adsenseSlots: {
+        ...(baseGame.adsenseSlots || {}),
+        ...(gameOverride.adsenseSlots || {}),
+      },
       placements: mergedPlacements,
     };
   }
@@ -110,11 +118,25 @@ function readStoredOverrides() {
 export function AdManagerProvider({ children, configOverrides = null }) {
   const [storedOverrides, setStoredOverrides] = useState(null);
 
+  const [serverServeState, setServerServeState] = useState(null);
+
   useEffect(() => {
     setStoredOverrides(readStoredOverrides());
 
+    const fetchServerConfig = () => {
+      fetch('/api/ads/serve')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data) setServerServeState(data);
+        })
+        .catch(() => {});
+    };
+
+    fetchServerConfig();
+
     const handleSync = () => {
       setStoredOverrides(readStoredOverrides());
+      fetchServerConfig();
     };
 
     window.addEventListener('storage', handleSync);
@@ -125,10 +147,33 @@ export function AdManagerProvider({ children, configOverrides = null }) {
     };
   }, []);
 
-  const config = useMemo(
-    () => mergeAdConfig(AD_CONFIG, configOverrides, storedOverrides),
-    [configOverrides, storedOverrides]
-  );
+  const config = useMemo(() => {
+    const serverOv = serverServeState
+      ? {
+          globalMode: serverServeState.mode,
+          provider: {
+            type:
+              serverServeState.activeProvider === 'adsense'
+                ? AD_PROVIDERS.ADSENSE
+                : serverServeState.activeProvider === 'gam'
+                  ? AD_PROVIDERS.CUSTOM
+                  : AD_PROVIDERS.NONE,
+            supportsResponsiveFormat: serverServeState.adsenseResponsive,
+            adsense: {
+              publisherId: serverServeState.adsensePublisherId || '',
+            },
+          },
+          safety: serverServeState.safety
+            ? { minGameSeparationPx: serverServeState.safety.minGameSeparationPx }
+            : undefined,
+          breakpoints: serverServeState.safety
+            ? { desktopRailMin: serverServeState.safety.desktopRailMinPx }
+            : undefined,
+          games: serverServeState.games || undefined,
+        }
+      : null;
+    return mergeAdConfig(AD_CONFIG, configOverrides, serverOv, storedOverrides);
+  }, [configOverrides, serverServeState, storedOverrides]);
 
   const effectiveMode = useMemo(
     () => resolveAdMode(config.globalMode),
@@ -320,6 +365,7 @@ export function AdManagerProvider({ children, configOverrides = null }) {
     () => ({
       mode: effectiveMode,
       config,
+      serverServeState,
       storedOverrides,
       viewport,
       isFullscreen,
@@ -334,6 +380,7 @@ export function AdManagerProvider({ children, configOverrides = null }) {
     [
       effectiveMode,
       config,
+      serverServeState,
       storedOverrides,
       viewport,
       isFullscreen,
@@ -365,6 +412,7 @@ export function useAdManager() {
   return {
     mode: AD_MODES.DISABLED,
     config: AD_CONFIG,
+    serverServeState: null,
     storedOverrides: null,
     viewport: { width: 0, height: 0 },
     isFullscreen: false,
