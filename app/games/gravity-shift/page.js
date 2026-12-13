@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './gravity-shift.css';
 import GravityShiftGame from './GravityShiftGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const ogImage = `${siteUrl}/images/gravity-shift-game-cover-by-aiartz.webp`;
@@ -425,11 +426,13 @@ export default function GravityShiftPage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="gravity-shift">
           <GameErrorBoundary>
             <GravityShiftGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT SECTION ===== */}

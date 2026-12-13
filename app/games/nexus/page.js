@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './nexus.css';
 import NexusGame from './NexusGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const nexusCoverUrl = `${siteUrl}/images/nexus-energy-network-game-by-aiartz.webp`;
@@ -391,11 +392,13 @@ export default function NexusPage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="nexus">
           <GameErrorBoundary>
             <NexusGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT SECTION ===== */}

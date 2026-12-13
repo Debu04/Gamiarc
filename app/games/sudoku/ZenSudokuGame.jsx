@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 
 // =====================================================
 // CONSTANTS
@@ -405,7 +408,8 @@ export default function ZenSudokuGame() {
   const [showHintExplain, setShowHintExplain]   = useState(null);
   const [statsDiffTab, setStatsDiffTab]         = useState('medium');
   const [toast, setToast]                       = useState(null);
-  const [isFullscreen, setIsFullscreen]         = useState(false);
+  const fsOverlayRef = useRef(null);
+  const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
 
   // --- Persistence ---
   const [mounted, setMounted]   = useState(false);
@@ -494,71 +498,7 @@ export default function ZenSudokuGame() {
     };
   }, [isFullscreen]);
 
-  // Fullscreen toggle handler with mobile & browser API synchronization
-  const toggleFullscreen = useCallback(() => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      try {
-        const docEl = document.documentElement;
-        const reqFs =
-          docEl.requestFullscreen ||
-          docEl.webkitRequestFullscreen ||
-          docEl.mozRequestFullScreen ||
-          docEl.msRequestFullscreen;
-        const isFsActive =
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement;
-        if (reqFs && !isFsActive) {
-          const res = reqFs.call(docEl);
-          if (res && typeof res.catch === 'function') res.catch(() => {});
-        }
-      } catch (e) {}
-    } else {
-      setIsFullscreen(false);
-      try {
-        const isFsActive =
-          document.fullscreenElement ||
-          document.webkitFullscreenElement ||
-          document.mozFullScreenElement ||
-          document.msFullscreenElement;
-        const exitFs =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen ||
-          document.msExitFullscreen;
-        if (isFsActive && exitFs) {
-          const res = exitFs.call(document);
-          if (res && typeof res.catch === 'function') res.catch(() => {});
-        }
-      } catch (e) {}
-    }
-  }, [isFullscreen]);
-
-  // Handle native ESC / browser exit fullscreen events
-  useEffect(() => {
-    function onFsChange() {
-      const isFsActive =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
-      if (!isFsActive && isFullscreen) {
-        setIsFullscreen(false);
-      }
-    }
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    document.addEventListener('mozfullscreenchange', onFsChange);
-    document.addEventListener('MSFullscreenChange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-      document.removeEventListener('mozfullscreenchange', onFsChange);
-      document.removeEventListener('MSFullscreenChange', onFsChange);
-    };
-  }, [isFullscreen]);
+  // Fullscreen handled via useGameFullscreen(fsOverlayRef)
 
   // ---- Keyboard handler ----
   useEffect(() => {
@@ -1577,7 +1517,7 @@ export default function ZenSudokuGame() {
     if (!mounted || !isFullscreen || typeof document === 'undefined') return null;
 
     const overlay = (
-      <div className="sdk-fullscreen-overlay" role="dialog" aria-label="Fullscreen Zen Sudoku Mode">
+      <div ref={fsOverlayRef} className="sdk-fullscreen-overlay" role="dialog" aria-label="Fullscreen Zen Sudoku Mode">
         {/* Topbar spanning 100% width matching Neon Ludo & Tic-Tac-Toe */}
         <div className="sdk-fs-topbar">
           <div className="sdk-fs-topbar-left">
@@ -1631,7 +1571,11 @@ export default function ZenSudokuGame() {
           </div>
         </div>
 
-        {/* Centered Game Arena */}
+        {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+        <MobileTopAdSlot gameId="sudoku" />
+
+        {/* Centered Game Arena with Desktop Dual Side Rails */}
+        <FullscreenAdStage gameId="sudoku">
         <div className="sdk-fs-game-wrapper">
           <div style={{ position: 'relative' }}>
             {renderBoard()}
@@ -1640,6 +1584,7 @@ export default function ZenSudokuGame() {
           {renderNumPad()}
           {renderControls(true)}
         </div>
+        </FullscreenAdStage>
 
         {/* Modals & Popups while in Fullscreen */}
         {showModeSelector && renderModeSelector(false)}
@@ -1728,6 +1673,9 @@ export default function ZenSudokuGame() {
               </button>
             </div>
           </div>
+
+          {/* Mobile reserved top ad space between header bar and board */}
+          <MobileTopAdSlot gameId="sudoku" />
 
           {/* Main layout */}
           <div className="sdk-game-layout">

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './ludo.css';
 import NeonLudoGame from './NeonLudoGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const ludoCoverUrl = `${siteUrl}/images/gamiarc-ludo-game-cover-by-ai-artz.webp`;
@@ -332,11 +333,13 @@ export default function LudoPage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="ludo">
           <GameErrorBoundary>
             <NeonLudoGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT & STANDOUT FEATURES ===== */}

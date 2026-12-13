@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { getSafeStorage } from '../../../lib/storage';
+import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
+import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
+import { useGameFullscreen } from '../../../lib/useGameFullscreen';
 
 // ============================================================
 // LUDO CONSTANTS & 2–8 PLAYER ENGINE
@@ -1514,7 +1517,8 @@ export default function NeonLudoGame() {
   const [capturedEffect, setCapturedEffect] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const fsOverlayRef = useRef(null);
+  const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
   const [hasHydrated, setHasHydrated] = useState(false);
 
   const audioCtxRef = useRef(null);
@@ -1914,56 +1918,7 @@ export default function NeonLudoGame() {
     }
   }
 
-  // Fullscreen toggle handler with mobile and browser API synchronization
-  function toggleFullscreen() {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      try {
-        const docEl = document.documentElement;
-        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-        const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
-        if (reqFs && !isFsActive) {
-          const res = reqFs.call(docEl);
-          if (res && typeof res.catch === 'function') {
-            res.catch(() => {});
-          }
-        }
-      } catch (e) {}
-    } else {
-      setIsFullscreen(false);
-      try {
-        const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
-        const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-        if (isFsActive && exitFs) {
-          const res = exitFs.call(document);
-          if (res && typeof res.catch === 'function') {
-            res.catch(() => {});
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  // Handle native ESC / exit fullscreen events
-  useEffect(() => {
-    function onFsChange() {
-      const isFsActive = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
-      if (!isFsActive && isFullscreen) {
-        const isNativeSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.mozFullScreenEnabled);
-        if (isNativeSupported) {
-          setIsFullscreen(false);
-        }
-      }
-    }
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    document.addEventListener('mozfullscreenchange', onFsChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-      document.removeEventListener('mozfullscreenchange', onFsChange);
-    };
-  }, [isFullscreen]);
+  // Fullscreen handled via useGameFullscreen(fsOverlayRef)
 
   // Keyboard accessibility
   useEffect(() => {
@@ -2185,7 +2140,7 @@ export default function NeonLudoGame() {
 
       {/* ── FULLSCREEN OVERLAY ── */}
       {isFullscreen && (
-        <div className="nludo-fullscreen-overlay" role="dialog" aria-label="Fullscreen game mode">
+        <div ref={fsOverlayRef} className="nludo-fullscreen-overlay" role="dialog" aria-label="Fullscreen game mode">
           {/* Top bar: turn info + mute + exit fullscreen */}
           <div className="nludo-fs-topbar">
             <div className="nludo-fs-turn-info">
@@ -2227,7 +2182,11 @@ export default function NeonLudoGame() {
             </div>
           </div>
 
-          {/* Fullscreen Stage (Board + Tappable Dice) */}
+          {/* Mobile Fullscreen Top Ad Slot (between topbar and board) */}
+          <MobileTopAdSlot gameId="ludo" />
+
+          {/* Fullscreen Stage (Board + Tappable Dice) with Desktop Left Rail */}
+          <FullscreenAdStage gameId="ludo">
           <div className="nludo-fs-stage">
             {/* Maximized Board */}
             <div className="nludo-fs-board-wrap">
@@ -2287,8 +2246,12 @@ export default function NeonLudoGame() {
               </div>
             </div>
           </div>
+          </FullscreenAdStage>
         </div>
       )}
+
+      {/* ── MOBILE RESERVED TOP AD SLOT (Between Top Bar & Board) ── */}
+      <MobileTopAdSlot gameId="ludo" />
 
       {/* ── NORMAL GAME LAYOUT ── */}
       <div className="nludo-game-layout">

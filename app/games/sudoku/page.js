@@ -2,6 +2,7 @@ import Link from 'next/link';
 import './sudoku.css';
 import ZenSudokuGame from './ZenSudokuGame';
 import GameErrorBoundary from '../../../components/games/GameErrorBoundary';
+import GameAdLayout from '../../../components/ads/GameAdLayout';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const sudokuCoverUrl = `${siteUrl}/images/zen-sudoku-gamiarc-game-cover-by-aiartz.webp`;
@@ -316,11 +317,13 @@ export default function ZenSudokuPage() {
               </p>
             </div>
           </div>
+        </div>
 
+        <GameAdLayout gameId="sudoku">
           <GameErrorBoundary>
             <ZenSudokuGame />
           </GameErrorBoundary>
-        </div>
+        </GameAdLayout>
       </section>
 
       {/* ===== ABOUT ===== */}
