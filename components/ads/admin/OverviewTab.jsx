@@ -40,17 +40,18 @@ export default function OverviewTab({
 
   return (
     <div className="space-y-6">
-      {overview?.isDemoModeData && (
-        <div className="p-3.5 rounded-xl bg-[#8b5cf6]/10 border border-[#8b5cf6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div className="text-[#e2e8f0]">
-            <strong className="text-[#c4b5fd]">Demo Data Active:</strong> Sample advertisers, campaigns, and delivery metrics are loaded so you can explore how GamiArc Ad Manager works. Click <strong>Clear Demo Data</strong> in the top bar before going live.
-          </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#8b5cf6]/25 text-[#c4b5fd] self-start sm:self-center">
-            Demo Mode
-          </span>
-        </div>
-      )}
-
+      <section className="ga-inventory">
+        <h3>Active house ads</h3>
+        <button className="ga-button" onClick={() => onNavigate('placements')}>Manage placements</button>
+        {stats?.banners?.length ? (
+          <table>
+            <thead><tr><th>Banner</th><th>Game</th><th>Slots</th><th>Impressions</th><th>Clicks</th></tr></thead>
+            <tbody>{stats.banners.map(row => (
+              <tr key={row.id}><td>{row.title}</td><td>{row.games.join(', ')}</td><td>{row.slots}</td><td>{row.impressions}</td><td>{row.clicks}</td></tr>
+            ))}</tbody>
+          </table>
+        ) : <p>No active house banners.</p>}
+      </section>
       {/* Date Filter Bar */}
       <div className="flex flex-wrap items-end justify-between gap-3 p-4 rounded-xl bg-[#111827] border border-white/10">
         <div>
@@ -220,7 +221,7 @@ export default function OverviewTab({
             <div className="h-40 rounded-lg border border-dashed border-white/10 flex flex-col items-center justify-center text-center p-4">
               <div className="text-xs font-medium text-[#94a3b8]">No performance data recorded yet</div>
               <div className="text-[11px] text-[#64748b] mt-1">
-                Enable a placement with a Direct Campaign or Ad Provider to begin tracking.
+                Traffic appears when a visitor views or clicks an ad.
               </div>
             </div>
           ) : (
@@ -292,7 +293,7 @@ export default function OverviewTab({
           <div className="text-xs text-[#64748b]">No changes logged yet.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="ga-mobile-table w-full text-left text-xs">
               <thead className="text-[#64748b] border-b border-white/10">
                 <tr>
                   <th className="py-2 pr-4">Time</th>
@@ -304,12 +305,12 @@ export default function OverviewTab({
               <tbody className="divide-y divide-white/5">
                 {auditLog.slice(0, 6).map((entry) => (
                   <tr key={entry.id}>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-[#94a3b8]">
+                    <td data-label="Time" className="py-2 pr-4 font-mono text-[11px] text-[#94a3b8]">
                       {entry.timestamp.replace('T', ' ').slice(0, 19)}
                     </td>
-                    <td className="py-2 pr-4 text-white">{entry.action}</td>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-[#c4b5fd]">{entry.target}</td>
-                    <td className="py-2 text-[#94a3b8]">{entry.details || '—'}</td>
+                    <td data-label="Action" className="py-2 pr-4 text-white">{entry.action}</td>
+                    <td data-label="Target" className="py-2 pr-4 font-mono text-[11px] text-[#c4b5fd]">{entry.target}</td>
+                    <td data-label="Details" className="py-2 text-[#94a3b8]">{entry.details || '—'}</td>
                   </tr>
                 ))}
               </tbody>

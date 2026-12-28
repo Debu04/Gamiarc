@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import './globals.css';
 import Navbar from '../components/layout/Navbar';
 import MobileNav from '../components/layout/MobileNav';
@@ -131,7 +132,10 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce');
+  const admin = requestHeaders.get('x-admin-page') === '1';
   return (
     <html lang="en">
       <head>
@@ -140,11 +144,11 @@ export default function RootLayout({ children }) {
 
 
         {/* Google Tag (GTM-TB9CFNH3) */}
-        <script
+        {!admin && <script nonce={nonce}
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-TB9CFNH3"
-        />
-        <script
+        />}
+        <script nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -170,7 +174,7 @@ gtag('js', new Date());`,
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
         />
-        <script
+        <script nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
         />

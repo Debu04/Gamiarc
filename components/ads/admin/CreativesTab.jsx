@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { readWebpUpload, adImageReferenceError } from '../../../lib/ads/adImagePolicy';
 
 export default function CreativesTab({
   creatives = [],
@@ -9,6 +10,8 @@ export default function CreativesTab({
   onArchive,
 }) {
   const [showForm, setShowForm] = useState(false);
+  const [imageError, setImageError] = useState('');
+  const imageRequest = useRef(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('approved');
   const [confirmArchive, setConfirmArchive] = useState(null);
@@ -35,30 +38,28 @@ export default function CreativesTab({
     });
   }, [creatives, search, statusFilter]);
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['png', 'webp', 'jpg', 'jpeg', 'gif'].includes(ext || '')) return;
-    if (file.size > 1_500_000) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((f) => ({
-          ...f,
-          filename: f.filename || file.name,
-          format: ext,
-          imageUrl: reader.result,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
+    const request = ++imageRequest.current;
+    e.target.value = '';
+    setImageError('Checking WebP image…');
+    try {
+      const { dataUrl, width, height } = await readWebpUpload(file);
+      if (request !== imageRequest.current) return;
+      setForm(f => ({ ...f, filename: f.filename || file.name, format: 'webp', imageUrl: dataUrl, width, height }));
+      setImageError('');
+    } catch (error) {
+      if (request === imageRequest.current) setImageError(error.message || 'Unable to read the WebP image.');
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const ok = await onCreate(form);
+    if (imageError) return;
+    const error = adImageReferenceError(form.imageUrl);
+    if (error) { setImageError(error); return; }
+    const ok = await onCreate({ ...form, format: 'webp' });
     if (ok) {
       setShowForm(false);
       setForm({
@@ -80,7 +81,7 @@ export default function CreativesTab({
         <div>
           <h3 className="text-sm font-semibold text-white">Creative Library</h3>
           <p className="text-xs text-[#64748b]">
-            Shared raster image creatives (PNG, WEBP, JPG, GIF). HTML/JS execution is strictly blocked.
+            Shared WebP image creatives (max 1.5 MB). Convert other image formats to WebP before uploading.
           </p>
         </div>
         <button
@@ -170,22 +171,23 @@ export default function CreativesTab({
               <label className="block text-[11px] text-[#94a3b8] mb-1">Upload Image (≤1.5 MB)</label>
               <input
                 type="file"
-                accept="image/png,image/webp,image/jpeg,image/gif"
+                accept=".webp,image/webp"
                 onChange={handleFileUpload}
                 className="text-xs text-[#94a3b8]"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#94a3b8] mb-1">Or Image URL (https:// or /)</label>
+              <label className="block text-[11px] text-[#94a3b8] mb-1">Or Direct WebP Image URL (https:// or /)</label>
               <input
                 type="text"
                 value={form.imageUrl.startsWith('data:') ? '(Uploaded Image)' : form.imageUrl}
-                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                onChange={(e) => { imageRequest.current += 1; setImageError(''); setForm({ ...form, imageUrl: e.target.value }); }}
                 className="w-full px-3 py-2 rounded-lg bg-[#0b0f1a] border border-white/15 text-xs text-white"
               />
             </div>
           </div>
 
+          {imageError && <p role="alert" className="ga-size-warning">{imageError}</p>}
           <div className="flex justify-end">
             <button
               type="submit"

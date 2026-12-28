@@ -24,17 +24,12 @@ export default function SettingsTab({
         <div>
           <h3 className="text-sm font-semibold text-white">Global Advertising Mode</h3>
           <p className="text-xs text-[#64748b]">
-            Controls whether ads are off, showing demo/preview placeholders, or serving live configured sources.
+            Controls whether ads are off, showing preview placeholders, or serving live configured sources.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {[
-            {
-              id: AD_MODES.TEMPORARY,
-              title: 'Temporary Demo Ads',
-              desc: 'Shows GamiArc sample demo ads in existing game positions for local testing.',
-            },
             {
               id: AD_MODES.DISABLED,
               title: 'Disabled',
@@ -49,7 +44,7 @@ export default function SettingsTab({
             {
               id: AD_MODES.ENABLED,
               title: 'Enabled',
-              desc: 'Serves configured Ad Networks and active Direct Campaigns per placement.',
+              desc: 'Serves house banners, configured Ad Networks and active Direct Campaigns per placement.',
             },
           ].map((opt) => {
             const active = draft.globalMode === opt.id;
@@ -202,7 +197,7 @@ export default function SettingsTab({
           <div className="text-xs text-[#64748b]">No audit entries yet.</div>
         ) : (
           <div className="overflow-x-auto max-h-60 overflow-y-auto">
-            <table className="w-full text-left text-xs">
+            <table className="ga-mobile-table w-full text-left text-xs">
               <thead className="text-[#64748b] border-b border-white/10">
                 <tr>
                   <th className="py-2 pr-4">Timestamp</th>
@@ -215,13 +210,13 @@ export default function SettingsTab({
               <tbody className="divide-y divide-white/5">
                 {auditLog.map((e) => (
                   <tr key={e.id}>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-[#94a3b8]">
+                    <td data-label="Timestamp" className="py-2 pr-4 font-mono text-[11px] text-[#94a3b8]">
                       {e.timestamp.replace('T', ' ').slice(0, 19)}
                     </td>
-                    <td className="py-2 pr-4 text-[#cbd5e1]">{e.actor}</td>
-                    <td className="py-2 pr-4 text-white">{e.action}</td>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-[#c4b5fd]">{e.target}</td>
-                    <td className="py-2 text-[#94a3b8]">{e.details || '—'}</td>
+                    <td data-label="Actor" className="py-2 pr-4 text-[#cbd5e1]">{e.actor}</td>
+                    <td data-label="Action" className="py-2 pr-4 text-white">{e.action}</td>
+                    <td data-label="Target" className="py-2 pr-4 font-mono text-[11px] text-[#c4b5fd]">{e.target}</td>
+                    <td data-label="Details" className="py-2 text-[#94a3b8]">{e.details || '—'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,3 +1,4 @@
+import { readJson } from '../../../../../lib/ads/server/requestPolicy';
 import { NextResponse } from 'next/server';
 import { requireAdminRequest } from '../../../../../lib/ads/server/adminAuth';
 import { readAdDb } from '../../../../../lib/ads/server/adStore';
@@ -24,7 +25,7 @@ export async function POST(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 65536);
     const res = createCampaign(body, auth.actor);
     if (!res.ok) {
       return NextResponse.json({ error: res.errors.join(' ') }, { status: 400 });
@@ -42,7 +43,7 @@ export async function PATCH(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 65536);
     if (!body?.id) {
       return NextResponse.json({ error: 'Campaign id is required.' }, { status: 400 });
     }

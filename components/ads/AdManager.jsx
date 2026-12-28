@@ -124,7 +124,8 @@ export function AdManagerProvider({ children, configOverrides = null }) {
     setStoredOverrides(readStoredOverrides());
 
     const fetchServerConfig = () => {
-      fetch('/api/ads/serve')
+      const device = window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop';
+      fetch('/api/ads/serve?device=' + device)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (data) setServerServeState(data);
@@ -290,7 +291,7 @@ export function AdManagerProvider({ children, configOverrides = null }) {
   // Centralized provider script loader (only runs when mode === 'enabled' and provider is configured)
   useEffect(() => {
     if (effectiveMode !== AD_MODES.ENABLED) return;
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || /^\/admin(?:\/|$)/i.test(window.location.pathname)) return;
 
     const { provider } = config;
     if (!provider || provider.type === AD_PROVIDERS.NONE) {

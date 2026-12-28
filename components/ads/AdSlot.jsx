@@ -19,6 +19,7 @@ export default function AdSlot({
   placementId,
   gameId,
   position = 'bottom',
+  fullscreen = false,
   format,
   separationPx,
   lazy = true,
@@ -38,6 +39,10 @@ export default function AdSlot({
   const placementCfg = serverServeState?.placementConfigs?.[placementId] || null;
   const directCampaign = serverServeState?.directCampaigns?.[placementId] || null;
   const placementBanner = placementCfg?.customBanner;
+  const placementCode = placementCfg?.customCode;
+  const hasPlacementCode = Boolean(
+    placementCfg?.source === 'code' && placementCode?.htmlCode?.trim()
+  );
   const hasPlacementBanner = Boolean(
     placementCfg?.source === 'direct' &&
       (placementBanner?.imageUrl || placementBanner?.title)
@@ -85,7 +90,7 @@ export default function AdSlot({
   // Initialize provider slot once when visible & enabled
   useEffect(() => {
     if (mode !== AD_MODES.ENABLED) return;
-    if (!isVisible) return;
+    if (hasPlacementBanner || hasPlacementCode || directCampaign || !isVisible) return;
     if (!placementId) return;
 
     const { provider } = config;
@@ -99,7 +104,8 @@ export default function AdSlot({
     }
 
     // Prevent duplicate initialization across StrictMode / re-renders
-    if (localInitRef.current || isSlotInitialized(placementId)) {
+    // Fullscreen mounts a separate provider element for the same placement.
+    if (localInitRef.current || (!fullscreen && isSlotInitialized(placementId))) {
       return;
     }
 
@@ -107,7 +113,7 @@ export default function AdSlot({
       if (!provider.adsense?.publisherId) return;
       try {
         localInitRef.current = true;
-        markSlotInitialized(placementId);
+        if (!fullscreen) markSlotInitialized(placementId);
         if (typeof window !== 'undefined') {
           window.adsbygoogle = window.adsbygoogle || [];
           window.adsbygoogle.push({});
@@ -119,7 +125,7 @@ export default function AdSlot({
     } else if (provider.type === AD_PROVIDERS.CUSTOM) {
       try {
         localInitRef.current = true;
-        markSlotInitialized(placementId);
+        if (!fullscreen) markSlotInitialized(placementId);
         setSlotStatus('ready');
       } catch {
         setSlotStatus('error');
@@ -127,7 +133,8 @@ export default function AdSlot({
     }
   }, [
     mode,
-    isVisible,
+    isVisible, hasPlacementBanner, hasPlacementCode, directCampaign,
+    fullscreen,
     placementId,
     config,
     providerStatus,
@@ -151,6 +158,7 @@ export default function AdSlot({
   // In enabled mode, determine active source from placement priority/source
   const resolvedSource = (() => {
     if (mode !== AD_MODES.ENABLED) return null;
+    if (hasPlacementBanner || hasPlacementCode) return 'placement';
     if (placementCfg?.source === 'none') return 'none';
     if (placementCfg?.source === 'direct') {
       if (directCampaign) return 'direct';
@@ -243,7 +251,15 @@ export default function AdSlot({
           format={format}
           customAd={customAd}
         />
+      ) : hasPlacementCode ? (
+        <CustomCodeCreative
+          htmlCode={placementCode.htmlCode}
+          placementId={placementId}
+          format={format}
+        />
       ) : hasPlacementBanner ? (
+        <DirectCampaignCreative campaign={{ receipt: placementCfg.bannerReceipt, campaignId: placementId }}
+          placementId={placementId} gameId={gameId} position={position} format={format}>
         <TemporaryAdCreative
           placementId={placementId}
           gameId={gameId}
@@ -252,13 +268,15 @@ export default function AdSlot({
           customAd={{
             enabled: true,
             title: placementBanner.title || 'Sponsored',
-            subtitle: '',
-            ctaText: 'Open',
+            subtitle: placementBanner.subtitle || '',
+            ctaText: placementBanner.ctaText || 'Open',
             linkUrl: placementBanner.destinationUrl || '/games',
             imageUrl: placementBanner.imageUrl || '',
             altText: placementBanner.altText || 'Advertisement',
+            accentColor: placementBanner.accentColor || '#06b6d4',
           }}
         />
+        </DirectCampaignCreative>
       ) : mode === AD_MODES.PREVIEW ? (
         <AdPreview
           placementId={placementId}
@@ -308,12 +326,12 @@ export default function AdSlot({
  * Direct Campaign creative with visibility-gated impression tracking (>=50% in view)
  * and genuine user click tracking. Never runs in preview or disabled modes.
  */
-function DirectCampaignCreative({ campaign, placementId, gameId, position, format }) {
+function DirectCampaignCreative({ children, campaign, placementId, gameId, position, format }) {
   const ref = useRef(null);
   const trackedRef = useRef(false);
 
   useEffect(() => {
-    if (trackedRef.current || !ref.current || typeof IntersectionObserver === 'undefined') return;
+    if (!campaign.receipt || trackedRef.current || !ref.current || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -324,7 +342,7 @@ function DirectCampaignCreative({ campaign, placementId, gameId, position, forma
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 type: 'impression',
-                campaignId: campaign.campaignId,
+                receipt: campaign.receipt,
                 gameId,
                 placementId,
                 position,
@@ -339,15 +357,16 @@ function DirectCampaignCreative({ campaign, placementId, gameId, position, forma
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [campaign.campaignId, gameId, placementId, position]);
+  }, [campaign.receipt, campaign.campaignId, gameId, placementId, position]);
 
   const handleClick = () => {
+    if (!campaign.receipt) return;
     fetch('/api/ads/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         type: 'click',
-        campaignId: campaign.campaignId,
+        receipt: campaign.receipt,
         gameId,
         placementId,
         position,
@@ -355,6 +374,12 @@ function DirectCampaignCreative({ campaign, placementId, gameId, position, forma
       keepalive: true,
     }).catch(() => {});
   };
+
+  if (children) return (
+    <div ref={ref} onClickCapture={handleClick} style={{ width: '100%', height: '100%' }}>
+      {children}
+    </div>
+  );
 
   return (
     <a
@@ -462,4 +487,39 @@ function ProviderCreative({ provider, placementId, adsenseSlotId, format, isVisi
   }
 
   return null;
+}
+
+/**
+ * Custom HTML / Ad Code renderer for placements configured with `source === 'code'`.
+ */
+function CustomCodeCreative({ htmlCode, placementId, format }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!htmlCode || typeof window === 'undefined') return;
+    if (htmlCode.includes('adsbygoogle')) {
+      try {
+        window.adsbygoogle = window.adsbygoogle || [];
+        window.adsbygoogle.push({});
+      } catch {
+        // Ignore AdSense push errors
+      }
+    }
+  }, [htmlCode, placementId]);
+
+  return (
+    <div
+      ref={containerRef}
+      data-custom-code-slot={placementId}
+      style={{
+        width: format.isFluid ? '100%' : `${format.width}px`,
+        height: format.isFluid ? 'auto' : `${format.height}px`,
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+      dangerouslySetInnerHTML={{ __html: htmlCode }}
+    />
+  );
 }

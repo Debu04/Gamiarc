@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import AdPreview from '../AdPreview';
-import { AD_FORMATS } from '../../../lib/ads/adConfig';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { readWebpUpload, adImageReferenceError } from '../../../lib/ads/adImagePolicy';
+import PlacementLayoutPreview, { PlacementCreativePreview } from './PlacementLayoutPreview';
 
 function extractAdSenseSlotFromSnippet(raw) {
   if (!raw || typeof raw !== 'string') return '';
@@ -14,23 +14,57 @@ export default function PlacementsTab({
   placements = [],
   games = [],
   campaigns = [],
+  creatives = [],
   providers = [],
   onUpdatePlacement,
 }) {
   const [selectedGameId, setSelectedGameId] = useState(null);
   const [search, setSearch] = useState('');
+  const [releaseFilter, setReleaseFilter] = useState('published');
   const [activePlacement, setActivePlacement] = useState(null);
   const [draft, setDraft] = useState(null);
   const [snippetInput, setSnippetInput] = useState('');
   const [snippetMsg, setSnippetMsg] = useState('');
+  const [imageError, setImageError] = useState('');
+  const imageRequest = useRef(0);
 
+  useEffect(() => {
+    if (!activePlacement) return;
+    const drawer = document.querySelector('.ga-admin .ga-placement-editor');
+    const previous = document.activeElement;
+    const getFocusable = () => Array.from(drawer?.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]'
+    ) || []).filter(el => el.getClientRects().length);
+    getFocusable()[0]?.focus();
+    const handleKey = (event) => {
+      if (event.key === 'Escape') {
+        setActivePlacement(null);
+        setDraft(null);
+      } else if (event.key === 'Tab') {
+        const items = getFocusable();
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !drawer?.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !drawer?.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [activePlacement]);
   const filteredGames = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return games;
-    return games.filter(
+    const filtered = releaseFilter === 'all' ? games : games.filter(g => g.status === releaseFilter);
+    if (!q) return filtered;
+    return filtered.filter(
       (g) => g.name.toLowerCase().includes(q) || g.gameId.toLowerCase().includes(q)
     );
-  }, [games, search]);
+  }, [games, search, releaseFilter]);
 
   const selectedGame = games.find((g) => g.gameId === selectedGameId) || null;
 
@@ -45,6 +79,8 @@ export default function PlacementsTab({
   );
 
   const openPlacementPanel = (pl) => {
+    imageRequest.current += 1;
+    setImageError('');
     setActivePlacement(pl);
     setSnippetInput('');
     setSnippetMsg('');
@@ -59,32 +95,33 @@ export default function PlacementsTab({
         destinationUrl: pl.customBanner?.destinationUrl || '/games',
         altText: pl.customBanner?.altText || 'Sponsored Advertisement',
         title: pl.customBanner?.title || '',
+        subtitle: pl.customBanner?.subtitle || '',
+        ctaText: pl.customBanner?.ctaText || 'Open',
+        accentColor: pl.customBanner?.accentColor || '#06b6d4',
+      },
+      customCode: {
+        htmlCode: pl.customCode?.htmlCode || '',
+        label: pl.customCode?.label || 'Custom Ad Code',
       },
       priorityOrder: pl.priorityOrder || ['direct', 'network', 'secondary', 'none'],
       fallback: pl.fallback || 'none',
     });
   };
 
-  const handleBannerFile = (e) => {
+  const handleBannerFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['png', 'webp', 'jpg', 'jpeg', 'gif'].includes(ext || '')) return;
-    if (file.size > 1_500_000) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setDraft((d) => ({
-          ...d,
-          customBanner: {
-            ...d.customBanner,
-            imageUrl: reader.result,
-            title: d.customBanner.title || file.name,
-          },
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
+    const request = ++imageRequest.current;
+    e.target.value = '';
+    setImageError('Checking WebP image…');
+    try {
+      const { dataUrl } = await readWebpUpload(file);
+      if (request !== imageRequest.current) return;
+      setDraft(d => d ? ({ ...d, customBanner: { ...d.customBanner, imageUrl: dataUrl, title: d.customBanner.title || file.name } }) : d);
+      setImageError('');
+    } catch (error) {
+      if (request === imageRequest.current) setImageError(error.message || 'Unable to read the WebP image.');
+    }
   };
 
   const handleParseSnippet = () => {
@@ -99,6 +136,14 @@ export default function PlacementsTab({
 
   const handleSavePlacement = async (overrideEnabled = null) => {
     if (!activePlacement || !draft) return;
+    if (draft.source === 'direct') {
+      if (imageError) return;
+      const imageUrl = draft.customBanner?.imageUrl || '';
+      if (imageUrl !== (activePlacement.customBanner?.imageUrl || '')) {
+        const error = adImageReferenceError(imageUrl, { allowEmpty: true });
+        if (error) { setImageError(error); return; }
+      }
+    }
     const payload = {
       placementId: activePlacement.placementId,
       gameId: activePlacement.gameId,
@@ -108,7 +153,14 @@ export default function PlacementsTab({
       providerId: draft.source === 'network' ? draft.providerId : 'none',
       providerUnitId: draft.source === 'network' ? draft.providerUnitId : '',
       directCampaignId: draft.source === 'direct' ? draft.directCampaignId : '',
-      customBanner: draft.source === 'direct' ? draft.customBanner : { imageUrl: '', destinationUrl: '/games', altText: '', title: '' },
+      customBanner:
+        draft.source === 'direct'
+          ? draft.customBanner
+          : { imageUrl: '', destinationUrl: '/games', altText: '', title: '', subtitle: '', ctaText: 'Open', accentColor: '#06b6d4' },
+      customCode:
+        draft.source === 'code'
+          ? draft.customCode
+          : { htmlCode: '', label: 'Custom Ad Code' },
       priorityOrder: draft.priorityOrder,
       fallback: draft.fallback,
     };
@@ -139,7 +191,7 @@ export default function PlacementsTab({
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-white">All Games ({filteredGames.length})</h3>
+            <h3 className="text-sm font-semibold text-white">Game inventory ({filteredGames.length})</h3>
             <p className="text-xs text-[#64748b]">
               Existing desktop &amp; mobile ad spaces are automatically listed from the placement registry.
             </p>
@@ -152,6 +204,19 @@ export default function PlacementsTab({
             className="px-3.5 py-2 rounded-lg bg-[#0b0f1a] border border-white/15 text-xs text-white placeholder-[#64748b] w-full sm:w-60"
           />
         </div>
+
+
+        <div className="ga-game-filter" aria-label="Filter games by release">
+          {[
+            ['published', 'Published', games.filter(g => g.status === 'published').length],
+            ['coming-soon', 'Upcoming', games.filter(g => g.status === 'coming-soon').length],
+            ['all', 'All games', games.length],
+          ].map(([id, label, count]) => (
+            <button type="button" key={id} aria-pressed={releaseFilter === id}
+              onClick={() => setReleaseFilter(id)}>{label} ({count})</button>
+          ))}
+        </div>
+        {!filteredGames.length && <p className="p-4 rounded-xl bg-[#111827] border border-white/10">No games match your filters.</p>}
 
         {/* Mobile Cards (Phone friendly) */}
         <div className="grid grid-cols-1 gap-3 md:hidden">
@@ -176,7 +241,7 @@ export default function PlacementsTab({
                   <div className="min-w-0">
                     <div className="font-semibold text-sm text-white truncate">{g.name}</div>
                     <div className="text-[11px] text-[#64748b]">
-                      {g.enabledPlacementsCount}/{g.totalPlacements} spaces active · {g.status}
+                      {g.enabledPlacementsCount}/{g.totalPlacements} spaces active · {g.status === 'published' ? 'Published' : 'Upcoming'}
                     </div>
                   </div>
                 </div>
@@ -238,7 +303,7 @@ export default function PlacementsTab({
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#cbd5e1]">
-                      {g.status}
+                      {g.status === 'published' ? 'Published' : 'Upcoming'}
                     </span>
                   </td>
                   <td className="px-4 py-3 font-mono text-white">{g.totalPlacements}</td>
@@ -293,7 +358,7 @@ export default function PlacementsTab({
             pl.source === 'direct'
               ? pl.customBanner?.imageUrl
                 ? 'Custom Banner'
-                : 'Direct Campaign'
+                : pl.customBanner?.title ? 'House ad: ' + pl.customBanner.title : 'Direct Campaign'
               : pl.source === 'network'
                 ? `Ad Network (${pl.providerId})`
                 : 'No Ad';
@@ -344,13 +409,17 @@ export default function PlacementsTab({
           <tbody className="divide-y divide-white/5">
             {list.map((pl) => {
               const sourceLabel =
-                pl.source === 'direct'
-                  ? pl.customBanner?.imageUrl
-                    ? 'Custom Banner'
-                    : 'Direct Campaign'
-                  : pl.source === 'network'
-                    ? `Ad Network (${pl.providerId})`
-                    : 'No Ad';
+                pl.source === 'code'
+                  ? `Ad Code: ${pl.customCode?.label || 'HTML/Embed'}`
+                  : pl.source === 'direct'
+                    ? pl.customBanner?.imageUrl
+                      ? `Image Banner: ${pl.customBanner.title || 'Custom'}`
+                      : pl.customBanner?.title
+                        ? `House Ad: ${pl.customBanner.title}`
+                        : 'Direct Campaign'
+                    : pl.source === 'network'
+                      ? `Ad Network (${pl.providerId})`
+                      : 'No Ad';
               return (
                 <tr key={pl.placementId} className="hover:bg-white/[0.02]">
                   <td className="px-4 py-3">
@@ -428,12 +497,16 @@ export default function PlacementsTab({
         </button>
       </div>
 
+      <PlacementLayoutPreview game={selectedGame} placements={gamePlacements} onConfigure={openPlacementPanel} />
+
       {desktopPlacements.length > 0 && renderPlacementGroup('Desktop Positions', desktopPlacements)}
       {mobilePlacements.length > 0 && renderPlacementGroup('Mobile Positions', mobilePlacements)}
 
       {/* Placement Configuration Panel */}
       {activePlacement && draft && (
-        <div className="p-4 sm:p-6 rounded-xl bg-[#111827] border border-[#8b5cf6]/50 space-y-5">
+        <>
+        <div className="ga-editor-backdrop" aria-hidden="true" onClick={() => { setActivePlacement(null); setDraft(null); }} />
+        <div role="dialog" aria-modal="true" aria-label="Configure ad space" className="ga-placement-editor p-4 sm:p-6 rounded-xl bg-[#111827] border border-[#8b5cf6]/50 space-y-5">
           <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
             <div>
               <div className="text-[11px] uppercase tracking-wider text-[#a78bfa] font-semibold">
@@ -463,9 +536,10 @@ export default function PlacementsTab({
                 <p className="text-[11px] text-[#64748b] mb-2">
                   Serve your own banner image + link, connect an ad network (AdSense), or leave empty.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   {[
-                    { id: 'direct', label: 'Custom Banner / Campaign' },
+                    { id: 'direct', label: 'Image Banner / Campaign' },
+                    { id: 'code', label: 'Custom Ad Code' },
                     { id: 'network', label: 'Ad Network (AdSense)' },
                     { id: 'none', label: 'No Ad (Off)' },
                   ].map((opt) => (
@@ -484,6 +558,49 @@ export default function PlacementsTab({
                   ))}
                 </div>
               </div>
+
+              {/* Custom Ad Code Block Editor */}
+              {draft.source === 'code' && (
+                <div className="p-4 rounded-xl bg-[#0b0f1a] border border-white/10 space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-white mb-1">
+                      Ad Code Label (for your reference)
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.customCode?.label || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          customCode: { ...draft.customCode, label: e.target.value },
+                        })
+                      }
+                      placeholder="e.g. AdSense 160x600 or Custom HTML Banner"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-white/15 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-white mb-1">
+                      Ad HTML / AdSense Code Block
+                    </label>
+                    <p className="text-[10px] text-[#94a3b8] mb-1.5">
+                      Paste or edit the ad code for this game space. To show an image instead of code, switch to &ldquo;Image Banner / Campaign&rdquo; above.
+                    </p>
+                    <textarea
+                      rows={5}
+                      value={draft.customCode?.htmlCode || ''}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          customCode: { ...draft.customCode, htmlCode: e.target.value },
+                        })
+                      }
+                      placeholder='<ins class="adsbygoogle" ...></ins> or <a href="..."><img src="..." /></a>'
+                      className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-white/15 text-[11px] text-white font-mono"
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Network / Code Block Options */}
               {draft.source === 'network' && (
@@ -552,23 +669,23 @@ export default function PlacementsTab({
                 <div className="p-4 rounded-xl bg-[#0b0f1a] border border-white/10 space-y-4">
                   <div>
                     <label className="block text-[11px] font-semibold text-white mb-1">
-                      Option A: Put a Custom Banner Image + Clickable Link Directly Here
+                      House ad · Use a text banner or upload an image
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                       <div>
                         <label className="block text-[10px] text-[#94a3b8] mb-1">
-                          Upload Banner (PNG/WEBP/JPG/GIF)
+                          Upload WebP Banner (max 1.5 MB)
                         </label>
                         <input
                           type="file"
-                          accept="image/png,image/webp,image/jpeg,image/gif"
+                          accept=".webp,image/webp"
                           onChange={handleBannerFile}
                           className="text-xs text-[#94a3b8] w-full"
                         />
                       </div>
                       <div>
                         <label className="block text-[10px] text-[#94a3b8] mb-1">
-                          Or Paste Image URL
+                          Or Paste Direct WebP Image URL
                         </label>
                         <input
                           type="text"
@@ -577,12 +694,11 @@ export default function PlacementsTab({
                               ? '(Uploaded Image Ready)'
                               : draft.customBanner.imageUrl
                           }
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              customBanner: { ...draft.customBanner, imageUrl: e.target.value },
-                            })
-                          }
+                          onChange={(e) => {
+                            imageRequest.current += 1;
+                            setImageError('');
+                            setDraft({ ...draft, customBanner: { ...draft.customBanner, imageUrl: e.target.value } });
+                          }}
                           placeholder="https://... or /images/banner.webp"
                           className="w-full px-3 py-2 rounded-lg bg-[#111827] border border-white/15 text-xs text-white"
                         />
@@ -631,9 +747,23 @@ export default function PlacementsTab({
                     </div>
                   </div>
 
+                  {!draft.customBanner.imageUrl && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {Object.entries({ subtitle: 'Subtitle', ctaText: 'Button text', accentColor: 'Accent color' }).map(([key, label]) => (
+                        <label key={key} className="block text-xs">
+                          {label}
+                          <input className="block w-full mt-1 p-2 rounded-lg" type={key === 'accentColor' ? 'color' : 'text'}
+                            value={draft.customBanner[key]}
+                            onChange={event => setDraft({ ...draft, customBanner: { ...draft.customBanner, [key]: event.target.value } })} />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  {imageError && <p role="alert" className="ga-size-warning">{imageError}</p>}
+                  <p className="text-[11px] text-[#64748b]">WebP only, up to 1.5 MB. Convert PNG/JPG/GIF artwork to WebP first.</p>
                   <div className="pt-3 border-t border-white/10">
                     <label className="block text-[11px] font-semibold text-white mb-1">
-                      Option B: Or Link a Scheduled Direct Campaign
+                      Scheduled campaign · Clear the banner title and image to use a campaign
                     </label>
                     <select
                       value={draft.directCampaignId}
@@ -652,7 +782,7 @@ export default function PlacementsTab({
               )}
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2">
+              <div className="ga-placement-actions flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => handleSavePlacement(true)}
@@ -677,47 +807,10 @@ export default function PlacementsTab({
               </div>
             </div>
 
-            {/* Safe Preview Box */}
-            <div className="p-4 rounded-xl bg-[#0b0f1a] border border-white/10 flex flex-col items-center justify-between gap-3">
-              <div className="w-full flex items-center justify-between text-[11px]">
-                <span className="text-[#94a3b8] font-semibold">Live Slot Preview</span>
-                <span className="font-mono text-[#64748b]">{activePlacement.formatLabel}</span>
-              </div>
-              <div className="w-full flex items-center justify-center py-2">
-                {draft.source === 'direct' && draft.customBanner?.imageUrl ? (
-                  <img
-                    src={draft.customBanner.imageUrl}
-                    alt={draft.customBanner.altText || 'Banner Preview'}
-                    style={{
-                      maxWidth: '100%',
-                      maxHeight: activePlacement.formatId === 'skyscraper' ? '260px' : '90px',
-                      borderRadius: '10px',
-                      objectFit: 'cover',
-                    }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: activePlacement.formatId === 'skyscraper' ? '160px' : '100%',
-                      height: activePlacement.formatId === 'skyscraper' ? '240px' : '80px',
-                    }}
-                  >
-                    <AdPreview
-                      placementId={activePlacement.placementId}
-                      gameId={activePlacement.gameId}
-                      position={activePlacement.position}
-                      format={AD_FORMATS[activePlacement.formatId] || AD_FORMATS.leaderboard}
-                      separationPx={activePlacement.minSeparationPx}
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="text-[10px] text-[#64748b] text-center">
-                Status: {draft.slotEnabled ? 'Active' : 'Paused'} · Source: {draft.source}
-              </div>
-            </div>
+            <PlacementCreativePreview key={activePlacement.placementId} placement={activePlacement} draft={draft} campaigns={campaigns} creatives={creatives} />
           </div>
         </div>
+        </>
       )}
     </div>
   );

@@ -145,7 +145,7 @@ export default function AdvertisersTab({ advertisers = [], onCreate, onUpdate })
         </div>
       ) : (
         <div className="rounded-xl bg-[#111827] border border-white/10 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="ga-mobile-table w-full text-left text-xs">
             <thead className="bg-[#0b0f1a] text-[#94a3b8] uppercase text-[10px] tracking-wider border-b border-white/10">
               <tr>
                 <th className="px-4 py-3">Advertiser</th>
@@ -159,20 +159,20 @@ export default function AdvertisersTab({ advertisers = [], onCreate, onUpdate })
             <tbody className="divide-y divide-white/5">
               {filtered.map((a) => (
                 <tr key={a.id}>
-                  <td className="px-4 py-3 font-semibold text-white">{a.name}</td>
-                  <td className="px-4 py-3 text-[#94a3b8]">
+                  <td data-label="Advertiser" className="px-4 py-3 font-semibold text-white">{a.name}</td>
+                  <td data-label="Contact" className="px-4 py-3 text-[#94a3b8]">
                     {a.contactName || '—'} {a.contactEmail ? `(${a.contactEmail})` : ''}
                   </td>
-                  <td className="px-4 py-3 font-mono text-white">{a.campaignCount || 0}</td>
-                  <td className="px-4 py-3 font-mono text-[#cbd5e1]">
+                  <td data-label="Campaigns" className="px-4 py-3 font-mono text-white">{a.campaignCount || 0}</td>
+                  <td data-label="Contracted / Received" className="px-4 py-3 font-mono text-[#cbd5e1]">
                     {a.contractedTotal || 0} / {a.collectedTotal || 0}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/5 text-[#cbd5e1]">
                       {a.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
+                  <td data-label="Actions" className="px-4 py-3 text-right space-x-2">
                     <button
                       type="button"
                       onClick={() => openEdit(a)}

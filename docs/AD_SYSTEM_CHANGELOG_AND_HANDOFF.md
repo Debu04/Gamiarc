@@ -1,6 +1,9 @@
 # GamiArc — Centralized Ad System & Admin Center Handoff
 
-**Last Updated:** 2026-12-13  
+> **Current handoff:** [GAMIARC_ADMIN_HANDOFF.md](GAMIARC_ADMIN_HANDOFF.md) supersedes the earlier admin shell/navigation and database sections below. Includes the December 25 mobile dashboard, placement visualization, WebP-only validation, canonical SQL files, tests and remaining blockers. The old notes below preserve prior development history only.
+
+**Last Updated:** 2026-12-25
+**Latest change:** Canonical 12-table SQL schema, additive migration, 13-game/45-placement seed and WebP-only image validation saved. See docs/mysql/README_HOSTINGER_MYSQL.md. The runtime still uses JSON; no SQL migration has been executed.
 **Status:** Local Testing Mode (Admin Center login gate removed for local inspection; `globalMode` set to `temporary` with preloaded **Demo Data** across games & dashboard).
 
 ---
@@ -9,7 +12,7 @@
 1. Open `/admin` → **Ad Manager** → **Game Placements**.
 2. Click **Manage** on any game (e.g. *Neon Ludo*, *Zen Sudoku*, *Prism*).
 3. Pick an existing Desktop (`Left Rail` / `Right Rail`) or Mobile (`Mobile Top Banner`) space and click **Manage / Configure**:
-   - **To add a Custom Banner + Clickable Link**: Select **Custom Banner / Campaign** → upload an image (`PNG`, `WEBP`, `JPG`, `GIF`) or paste an image URL, enter the Destination URL, and click **Save & Activate**.
+   - **To add a Custom Banner + Clickable Link**: Select **Custom Banner / Campaign** → upload a verified `WebP` image (max 1.5 MB) or paste a direct .webp image URL, enter the Destination URL, and click **Save & Activate**.
    - **To add Google AdSense or a Code Block**: Select **Ad Network (AdSense)** → paste your numeric `data-ad-slot` OR paste the full `<ins class="adsbygoogle" ...>` snippet into the safe extractor box → click **Extract Slot ID** → **Save & Activate**.
    - **To turn off a space**: Click **Pause Space** (or use the game's **Master Switch** without losing your settings).
 

@@ -1,0 +1,23 @@
+-- MariaDB additive upgrade. Run 01 first to create absent tables.
+-- Export backup and verify database/version. No deletion or reset.
+SET NAMES utf8mb4;
+ALTER TABLE game_ad_placements
+  ADD COLUMN IF NOT EXISTS custom_banner_json LONGTEXT NULL,
+  ADD COLUMN IF NOT EXISTS custom_code_html LONGTEXT NULL,
+  ADD COLUMN IF NOT EXISTS custom_code_label VARCHAR(255) NULL,
+  ADD COLUMN IF NOT EXISTS priority_order_json TEXT NULL,
+  ADD COLUMN IF NOT EXISTS image_asset_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL;
+ALTER TABLE ad_creatives
+  ADD COLUMN IF NOT EXISTS image_asset_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  ADD COLUMN IF NOT EXISTS advertiser VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE direct_campaigns
+  ADD COLUMN IF NOT EXISTS advertiser_id VARCHAR(64) NULL,
+  ADD COLUMN IF NOT EXISTS mobile_creative_id VARCHAR(64) NULL,
+  ADD COLUMN IF NOT EXISTS internal_notes TEXT NULL,
+  ADD COLUMN IF NOT EXISTS start_time TIME NOT NULL DEFAULT '00:00:00',
+  ADD COLUMN IF NOT EXISTS end_time TIME NOT NULL DEFAULT '23:59:00',
+  ADD COLUMN IF NOT EXISTS max_clicks INT UNSIGNED NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS impressions BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS clicks BIGINT UNSIGNED NOT NULL DEFAULT 0;
+ALTER TABLE ad_provider_connections ADD COLUMN IF NOT EXISTS config_json TEXT NULL;
+ALTER TABLE ad_events ADD COLUMN IF NOT EXISTS position VARCHAR(32) NULL;

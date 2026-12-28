@@ -16,3 +16,12 @@ yarn-error.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local conversation archives (technical handoff docs are tracked separately)
+docs/conversation_archive/
+
+# Local runtime data and credentials
+.gamiarc-data/
+.env*
+!.env.example
+.next-security/

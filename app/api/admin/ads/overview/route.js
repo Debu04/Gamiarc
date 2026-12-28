@@ -1,3 +1,4 @@
+import { houseBannerId } from '../../../../../lib/ads/server/adReceipt';
 import { NextResponse } from 'next/server';
 import { requireAdminRequest } from '../../../../../lib/ads/server/adminAuth';
 import { readAdDb } from '../../../../../lib/ads/server/adStore';
@@ -22,15 +23,28 @@ export async function GET(request) {
   // Compute real placement warnings & campaigns starting/expiring soon
   const allPlacements = getAllGamePlacements();
   const warnings = [];
+  const banners = new Map();
   let activePlacementsCount = 0;
 
   for (const pl of allPlacements) {
     const gameEnabled = db.games?.[pl.gameId]?.enabled ?? pl.gameEnabled;
     const cfg = db.placementConfigs?.[pl.placementId] || {};
     const slotEnabled = typeof cfg.enabled === 'boolean' ? cfg.enabled : pl.slotEnabled;
-    const isActive = Boolean(gameEnabled && slotEnabled);
+    const isActive = Boolean(db.settings.globalMode === 'enabled' && gameEnabled && slotEnabled && cfg.source !== 'none');
     if (isActive) {
+      if (cfg.source === 'code' && !cfg.customCode?.htmlCode?.trim()) {
+        warnings.push({ id: pl.placementId, message: pl.name + ' has empty ad code.' });
+        continue;
+      }
       activePlacementsCount += 1;
+      const id = houseBannerId(db, pl);
+      if (id) {
+        const row = banners.get(id) || { id, games: [], title: cfg.customBanner.title || cfg.customBanner.altText || 'Image banner', slots: 0, impressions: 0, clicks: 0 };
+        if (!row.games.includes(pl.gameName)) row.games.push(pl.gameName);
+        row.slots++;
+        banners.set(id, row);
+        continue;
+      }
       if (cfg.source === 'network' && cfg.providerId === 'adsense' && !cfg.providerUnitId) {
         warnings.push({
           id: `warn-unit-${pl.placementId}`,
@@ -65,12 +79,18 @@ export async function GET(request) {
     return false;
   });
 
+  for (const event of db.events) {
+    const row = banners.get(event.bannerId);
+    if (!row || (dateFrom && event.date < dateFrom) || (dateTo && event.date > dateTo)) continue;
+    if (event.type === 'impression') row.impressions++;
+    if (event.type === 'click') row.clicks++;
+  }
   return NextResponse.json({
     overview,
-    isDemoModeData: Boolean(db.isDemoModeData),
     providers,
     settings: db.settings,
     stats: {
+      banners: [...banners.values()],
       activeCampaignsCount,
       activePlacementsCount,
       totalPlacementsCount: allPlacements.length,
