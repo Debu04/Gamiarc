@@ -235,25 +235,7 @@ DEALLOCATE PREPARE ga_step;
 -- 4. No default players or game records.
 
 
--- Compatibility views share existing records. Do not grant runtime access to password views.
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='users'),
-  'CREATE SQL SECURITY INVOKER VIEW users AS SELECT id,username,display_name,email,email_verified_at,password_hash,avatar_url,status,leaderboard_opt_in,last_login_at,created_at,updated_at FROM gamiarc_players', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='user_sessions'),
-  'CREATE SQL SECURITY INVOKER VIEW user_sessions AS SELECT token_hash,player_id AS user_id,expires_at FROM gamiarc_player_sessions', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='user_auth_accounts'),
-  'CREATE SQL SECURITY INVOKER VIEW user_auth_accounts AS SELECT id AS user_id,''google'' AS provider,google_sub AS provider_account_id FROM gamiarc_players WHERE google_sub IS NOT NULL', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
+-- The app uses base tables directly. Leave any legacy views untouched.
 
 -- 5. Verification
 SELECT DATABASE(), VERSION();

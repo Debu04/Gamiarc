@@ -16,12 +16,12 @@ Use the address left in the browser after redirects. For example, set `NEXT_PUBL
 ## 3. Connect the three databases
 
 1. In **Websites → Manage site → Databases**, reuse the existing matching databases or choose **Add database**. Create separate users and passwords. Copy the actual prefixed names and usernames from [database details](https://www.hostinger.com/support/1583552-how-to-find-your-mysql-database-details-in-hostinger/). Usually use `localhost:3306` from the same hosting plan. Your PC’s localhost is a different machine.
-2. Back up existing databases and test on copies. In phpMyAdmin select the target, open **SQL** and paste **only section 0 through END PREFLIGHT** from its file. Stop on REVIEW, duplicate groups or unexpected tables. After checking the results, use **Import → SQL → UTF-8 → Go** on the complete matching file. Review section 5. Skip section 6 cleanup. Do not import over an unknown or mixed schema.
+2. Back up existing databases and test on copies. In phpMyAdmin select the target, open **SQL** and paste **only section 0 through END PREFLIGHT** from its file. For games, copy only the SQL between `/*` and `*/`, excluding the markers. Reselect the games database after the checks and run `SELECT DATABASE();` separately. If the name is wrong, stop. Stop on REVIEW, duplicate groups or unexpected tables. After checking the results, use **Import → SQL → UTF-8 → Go** on the complete matching file. Review section 5. Skip section 6 cleanup. Do not import over an unknown or mixed schema.
 
 | Order | File under docs/mysql | Connection variable | Current purpose |
 | --- | --- | --- | --- |
-| 1 | gamiarc_admin.sql | ADMIN_MYSQL_URL | Reserved. Existing admin and ads still use private settings and files. |
-| 2 | gamiarc_games.sql | GAMES_MYSQL_URL | Ranking rules. Check for 108 categories. |
+| 1 | gamiarc_admin.sql | ADMIN_MYSQL_URL | Optional. Skip for current file-backed ads and admin authentication. Fresh SQL placement counts are zero. |
+| 2 | gamiarc_games.sql | GAMES_MYSQL_URL | Catalogue and score validation. Expect 108 ranking rules on a fresh install. |
 | 3 | gamiarc_users.sql | USERS_MYSQL_URL | Accounts, sessions, email tokens, profiles and personal bests. |
 
 3. Use the matching credentials in each URL. Example with invented values only: `mysql://u123_players:ExampleOnly%40x@localhost:3306/u123_users`. Encode special characters in the username and password separately (`@` becomes `%40`). Prefer long random URL-safe passwords. Never use online password encoders. Use `*_MYSQL_TLS=0` only on a trusted local connection. For remote use a certificate-validating connection with `1`. Keep old `PLAYER_MYSQL_*` blank on new installations. Do not enable remote database access just to run the site. See [CODEX.md](../CODEX.md) for table-level grants, cleanup jobs and rollback.

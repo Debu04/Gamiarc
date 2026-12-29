@@ -25,10 +25,17 @@ const read = name => fs.readFileSync(new URL('../docs/mysql/' + name, import.met
 const admin = read('gamiarc_admin.sql');
 const users = read('gamiarc_users.sql');
 const catalogue = read('gamiarc_games.sql');
-for (const [sql, count] of [[admin, 13], [users, 6], [catalogue, 5]]) {
+for (const [sql, count] of [[admin, 13], [users, 6], [catalogue, 3]]) {
   // Operators paste section 0 into phpMyAdmin before deciding whether to import.
   // Keep it free of writes and ensure every table has a key and column check.
   const [preflight, migration] = sql.split('-- END PREFLIGHT');
+  if (sql === catalogue) {
+    // Keep standalone metadata queries out of phpMyAdmin's import path.
+    assert.match(preflight, /\/\*\s*SELECT DATABASE\(\)[\s\S]*END;\s*\*\/\s*$/);
+    const executable = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*--.*$/gm, '');
+    assert.doesNotMatch(executable, /^\s*(USE\b|SELECT .*FROM information_schema\.)/im);
+    assert.match(executable, /^\s*SET NAMES utf8mb4;\s*CREATE TABLE IF NOT EXISTS games/);
+  }
   assert(migration, 'Missing preflight boundary');
   assert(!/\b(ALTER|CREATE|INSERT|UPDATE|DELETE|REPLACE|DROP|TRUNCATE)\b/i.test(
     preflight.replace(/^\s*--.*$/gm, '')
@@ -37,6 +44,7 @@ for (const [sql, count] of [[admin, 13], [users, 6], [catalogue, 5]]) {
     assert(preflight.includes("'" + table + "' AS object_name"), table);
     assert(preflight.includes("WHEN '" + table + "' THEN COUNT"), table);
   }
+  assert.doesNotMatch(migration, /CREATE[^;]*?\bVIEW\s+\w+\s+AS/i);
   assert.equal((sql.match(/CREATE TABLE IF NOT EXISTS/g) || []).length, count);
   assert.equal((sql.match(/ENGINE=InnoDB DEFAULT CHARSET=utf8mb4/g) || []).length, count);
   const executable = sql.replace(/^\s*--.*$/gm, '');
@@ -46,9 +54,15 @@ for (const [sql, count] of [[admin, 13], [users, 6], [catalogue, 5]]) {
 assert(!/INSERT (?:IGNORE )?INTO (?:gamiarc_players|user_game_records)\b/i.test(users));
 assert(!/CREATE TABLE IF NOT EXISTS (ad_image_assets|player_game_data|game_levels)\b/i.test(admin + users + catalogue));
 const { categories } = await import('../lib/records/categories.mjs');
-for (const { game, key, metric, direction } of categories) {
-  assert(catalogue.includes([game, key, metric, direction].map(v => "'" + v + "'").join(',')), key);
+assert.doesNotMatch(admin, /^INSERT\b/im);
+const rules = Array.from(catalogue.matchAll(/\('([^']+)','([^']+)','([^']+)','(asc|desc)'\)/g), m => m.slice(1));
+for (const [, game, prefix, count, metric, direction] of catalogue.matchAll(
+  /SELECT '([^']+)'(?: AS game_id)?, '([^']+)'(?: AS prefix)?, (\d+)(?: AS last_n)?, '([^']+)'(?: AS metric)?, '(asc|desc)'/g
+)) {
+  assert(Number(count) <= 50);
+  for (let n = 1; n <= Number(count); n++) rules.push([game, prefix + n, metric, direction]);
 }
+assert.deepEqual(rules.sort(), categories.map(({ game, key, metric, direction }) => [game, key, metric, direction]).sort());
 assert.match(users, /UNIQUE KEY uq_player_google_sub/);
 assert.match(admin, /UNIQUE INDEX uq_receipt_type/);
 // The original eight-table release used mime_type and had no placement slot_key.
@@ -57,9 +71,8 @@ for (const field of ['slot_key', 'format', 'alt_text', 'daily_impression_cap']) 
 }
 const games = getRegisteredGames(), placements = getAllGamePlacements();
 for (const game of games) {
-  assert(admin.includes("'" + game.gameId + "'"), game.gameId);
   assert(catalogue.includes("('" + game.gameId + "',"), game.gameId);
 }
-for (const slot of placements) assert(admin.includes("'" + slot.placementId + "'"), slot.placementId);
-assert.equal((admin.match(/\('gamiarc-/g) || []).length, placements.length);
+assert.equal(new Set(placements.map(slot => slot.placementId)).size, placements.length);
+for (const slot of placements) assert(games.some(game => game.gameId === slot.gameId), slot.placementId);
 console.log('PASS: WebP validation, three schemas, ' + games.length + ' games, ' + placements.length + ' placement IDs.');

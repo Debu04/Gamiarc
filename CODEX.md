@@ -313,3 +313,19 @@ Production-mode build and regression suite passed, including admin, ads and all 
 **Changes.** Added the ignored local .env.local worksheet and updated the safe .env.example template. The existing development admin overrides were preserved. See [Hostinger setup](docs/HOSTINGER_SETUP.md) for databases, mailbox DNS, Google client, MFA and deployment. lib/server/accountMail.mjs and the access API use Nodemailer over verified TLS on smtp.hostinger.com:465 when PLAYER_SMTP_USER and PLAYER_SMTP_PASSWORD are configured. Leave PLAYER_MAIL_ENDPOINT and PLAYER_MAIL_SECRET empty for this method. If both SMTP settings are absent the existing HTTPS adapter still works. No browser credentials, database migration, production settings or UI changes were required.
 
 **Checks and next steps.** The offline account-mail-test script checked both message bodies, recipient restrictions and TLS options without sending mail. Production dependency audit reported zero known vulnerabilities. Google offline checks, isolated production build, admin, ad and six-game regression tests passed. Git ignored .env.local, the standalone build excluded it and a dummy SMTP password was absent from browser assets. Configure production secrets in hPanel, deploy and test real inbox delivery, live Google login, database access and MFA. No live mail or deployment took place.
+
+## 2026-12-29 | Codex | SQL cleanup and upgrade checks
+
+**Starting point.** Reviewed the three scripts at 4069ff7 against the file-backed ad registry, static catalogue, account queries and score validation.
+
+**Changes.** This supersedes earlier SQL seed counts. Admin imports no longer insert provider, settings, game or placement rows. Existing rows remain. Games creates three tables (games, game_categories, leaderboard_categories). It retains 13 catalogue entries, generates 98 numbered rules alongside 10 fixed rules and leaves artwork to the static registry. Existing game_settings and game_daily_stats tables are flagged for review. User schema and runtime unchanged. Updated scripts/check-ad-storage.mjs and the Hostinger guide.
+
+**Verification and next steps.** Local MariaDB 11.4.5 passed repeat imports on three empty databases, three previous schemas, three historical admin releases and the password account schema. All rule keys, metrics and directions matched the application. A disabled rule and 45 existing placements survived. No production changes. No import needed solely for this cleanup. Before any upgrade, export backups and run section 0 separately on copies. Check external consumers and archived data before considering removal of legacy tables.
+
+## 2026-12-30 | Codex | Games import error 1044
+
+Hostinger reported information_schema as the CREATE target. The exact session change is unconfirmed. Isolated section 0 as a manual comment block, replaced the verification inventory with SHOW TABLES and retained conditional column checks for upgrades. Updated the guide and import regression check. Recheck the selected games database before retrying in phpMyAdmin. No live SQL executed.
+
+## 2026-12-30 | Codex | Hostinger object inventory
+
+Screenshots show 3 games tables, 6 player tables plus 3 views and 14 admin tables plus 6 views. The account and ranking queries use base tables. Removed automatic creation of unused compatibility views from the admin and user scripts and added a regression check. Existing objects remain untouched. Retain catalogue rows, ad settings and placements. Only retire the extra legacy ad_events table after verifying zero rows and no external consumers. Check external reports before manually retiring aliases. No hosted changes.
