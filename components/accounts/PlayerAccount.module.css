@@ -224,3 +224,15 @@
     text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+
+.card .profile { text-align: left; font-size: 14px; gap: 14px; color: #334155; }
+.profile label, .profile legend { font-weight: 600; }
+.profile input { display: block; margin-top: 6px; }
+.profile small { font-size: 13px; line-height: 1.45; color: #526177; }
+.avatars { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.avatars button { border: 2px solid transparent; border-radius: 50%; padding: 2px; }
+.avatars button[aria-pressed=true] { border-color: #2563eb; }
+.avatars img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.signout { color: #b42318; font-weight: 600; padding: 12px; }
+
+.card .meta button { min-height: 42px; padding: 6px 10px; }

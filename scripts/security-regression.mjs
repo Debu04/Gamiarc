@@ -52,6 +52,8 @@ try {
   }
   const routes = ['advertisers','campaigns','creatives','overview','placements','providers','reports'];
   for(const route of routes) await api(route,'GET',undefined,401);
+  await api('/api/admin/users','GET',undefined,401);
+  await api('/api/admin/users','PATCH',{id:1,action:'suspend'},401);
   await api('auth','POST',{password},403,'https://example.org');
   await api('auth','POST',{password:'wrong'},401);
   await api('auth','POST',{password});

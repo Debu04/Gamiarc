@@ -87,7 +87,7 @@ export async function POST(request) {
         !await store.allowAttempt(digest(windowId + ':' + action + ':' + email), 10)) {
       return reply({ error: 'Too many attempts. Try again in 15 minutes.' }, 429);
     }
-    let id, hash, password_hash;
+    let id, hash, password_hash, email_verified_at;
     if (action === 'signup') {
       hash = await passwordHash(password);
     } else {
@@ -95,12 +95,17 @@ export async function POST(request) {
       if (!await matches(password, player?.password_hash)) {
         return reply({ error: 'Incorrect email or password.' }, 401);
       }
-      ({ id, name, password_hash } = player);
+      ({ id, name, password_hash, email_verified_at } = player);
     }
     const token = randomBytes(32).toString('hex');
     await store.issueSession({ id, name, email, hash, password_hash }, digest(token), lifetime);
-    return withCookie({ name, email }, token);
+    const response = withCookie({ name, email }, token);
+    if (extended() && !email_verified_at) response.headers.set('X-Verify-Email', '1');
+    return response;
   } catch (error) {
+    if (error.code === 'ACCOUNT_INACTIVE') {
+      return reply({ error: 'Account access is suspended. Contact GamiArc support.' }, 403);
+    }
     if (body.action === 'google' && error.code === 'ER_DUP_ENTRY') {
       return reply({ error: 'This email is already registered. Sign in using your original method.' }, 409);
     }

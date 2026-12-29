@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import UsersTab from '../admin/UsersTab';
 import OverviewTab from './admin/OverviewTab';
 import PlacementsTab from './admin/PlacementsTab';
 import CampaignsTab from './admin/CampaignsTab';
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { id: 'providers', label: 'Ad Providers', icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9' },
   { id: 'creatives', label: 'Creative Library', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' },
   { id: 'reports', label: 'Reports', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+  { id: 'users', label: 'Users', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8' },
   { id: 'settings', label: 'Settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
 ];
 
@@ -255,6 +257,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
     creatives: 'Organize banner images and existing advertising creative assets.',
     providers: 'Configure your advertising networks and check delivery and reporting status.',
     reports: 'Review provider-reported earnings and direct campaign activity.',
+    users: 'Find player accounts and manage access across devices.',
     settings: 'Manage global delivery modes, game defaults and advertising configuration.',
   };
   const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeNav)?.label || 'Overview';
@@ -275,7 +278,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
           <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
         </button>
         </div>
-        <div className="ga-nav-label">Advertising</div>
+        <div className="ga-nav-label">Management</div>
         <nav id="ga-dashboard-navigation" className="ga-nav" aria-label="Dashboard navigation">
           {NAV_ITEMS.map((item) => (
             <button key={item.id} type="button" aria-current={activeNav === item.id ? 'page' : undefined}
@@ -301,11 +304,13 @@ export default function AdminAdManagerPanel({ embedded = false }) {
               if (response.ok) window.location.reload();
               else window.alert('Sign out failed. Please retry.');
             }}>Sign out</button>
+            {activeNav !== 'users' && <>
             <span className="ga-pill">{dataLoading ? 'Loading data' : 'Current data'}</span>
             <span className="ga-pill">Mode: {settings?.globalMode || 'Unknown'}</span>
             <button type="button" className="ga-button" disabled={dataLoading} onClick={() => loadAllAdminData()}>
               {dataLoading ? 'Refreshing…' : 'Refresh'}
             </button>
+            </>}
             <a className="ga-button" href="/">View website ↗</a>
           </div>
         </header>
@@ -325,7 +330,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
               </div>
             )}
 
-            {dataLoading && !overview ? (
+            {activeNav === 'users' ? <UsersTab /> : dataLoading && !overview ? (
               <div className="text-xs text-[#94a3b8]">Loading Ad Manager...</div>
             ) : (
               <>

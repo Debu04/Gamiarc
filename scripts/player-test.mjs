@@ -41,6 +41,20 @@ if (origin) {
     assert.deepEqual(await check(null, 200), {name, email});
     await check('signup', 409, {email: email.toUpperCase()});
     if (owner) {
+      const profileUrl = origin + '/api/player/profile';
+      const profile = await (await fetch(profileUrl, { headers: { cookie } })).json();
+      assert.equal(profile.email, email);
+      async function editProfile(changes) {
+        return fetch(profileUrl, {
+          method: 'PATCH', headers: { cookie, origin, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...profile, ...changes }),
+        });
+      }
+      assert.equal((await editProfile({ owner: 'stale' })).status, 403);
+      assert.equal((await editProfile({ avatar: 'https://example.invalid/test' })).status, 400);
+      assert.equal((await editProfile({ name: 'Updated' })).status, 200);
+      assert.equal((await (await fetch(profileUrl, { headers: { cookie } })).json()).name, 'Updated');
+      assert.equal((await editProfile({ name })).status, 200);
       // This newly created disposable account must remain private by default.
       async function submit(game, key, value, status = 200) {
         const response = await fetch(origin + '/api/records', {
@@ -69,6 +83,20 @@ if (origin) {
     assert.equal(await check(null, 200), null);
     await check('login', 401, {password: 'wrong'});
     assert.deepEqual(await check('login', 200), {name, email});
+    if (owner) {
+      const replacement = randomBytes(24).toString('hex');
+      const change = (current, source = origin) => fetch(origin + '/api/player/access', {
+        method: 'POST', headers: { cookie, origin: source, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'changePassword', current, password: replacement }),
+      });
+      assert.equal((await change(password, 'https://invalid.example')).status, 403);
+      assert.equal((await change('wrong')).status, 403);
+      assert.equal((await change(password)).status, 200);
+      assert.equal(await check(null, 200), null);
+      await check('login', 401);
+      assert.deepEqual(await check('login', 200, { password: replacement }), { name, email });
+      console.log('Password change and session revocation checks passed');
+    }
     await check('logout', 200);
     assert.equal(await check(null, 200), null);
   } else {

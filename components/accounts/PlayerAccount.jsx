@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { recordSession } from '../../lib/records/client.mjs';
+import AccountAccess, { accessRequest } from './AccountAccess';
+import ProfileEditor from './ProfileEditor';
 import GoogleButton from './GoogleButton';
 import styles from './PlayerAccount.module.css';
 
@@ -13,6 +15,29 @@ export default function PlayerAccount() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [visible, setVisible] = useState(false);
+
+  const [access, setAccess] = useState(null);
+  const [notice, setNotice] = useState('');
+
+  function openAccess(step) {
+    setError('');
+    setNotice('');
+    setAccess(step);
+    dialog.current.scrollTop = 0;
+  }
+
+  function completed(action) {
+    setAccess(null);
+    if (action === 'verify') {
+      setNotice('Email verified.');
+    } else {
+      recordSession(null);
+      setPlayer(null);
+      setSignup(false);
+      setNotice('Password updated. Sign in with your new password.');
+    }
+    dialog.current.scrollTop = 0;
+  }
 
   async function request(payload) {
     setBusy(true);
@@ -29,7 +54,18 @@ export default function PlayerAccount() {
       setPlayer(data.player);
       if (payload) {
         reset();
-        dialog.current?.close();
+        if (response.headers.get('X-Verify-Email') === '1' && dialog.current?.open) {
+          let step = 'requestVerification';
+          if (payload.action === 'signup') {
+            try {
+              await accessRequest({ action: 'requestVerification' });
+              step = 'verify';
+            } catch {
+              // Signup succeeded. Offer another attempt without claiming delivery.
+            }
+          }
+          if (dialog.current?.open) openAccess(step);
+        } else dialog.current?.close();
       }
     } catch {
       setError('Could not reach accounts. Check your connection and try again.');
@@ -43,6 +79,8 @@ export default function PlayerAccount() {
   function reset(next = false) {
     dialog.current?.querySelector('form')?.reset();
     setVisible(false);
+    setAccess(null);
+    setNotice('');
     setSignup(next);
     setError('');
   }
@@ -64,11 +102,13 @@ export default function PlayerAccount() {
       <section className={styles.card}>
         <button type="button" className={styles.close} aria-label="Close" onClick={() => dialog.current.close()}>×</button>
         <img className={styles.logo} width="60" height="60" src="/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp" alt="" />
-        <h2 id="player-title">{player ? 'Your account' : 'Sign in to Gamiarc'}</h2>
+        {access ? <AccountAccess initial={access} email={player?.email}
+          onBack={() => setAccess(null)} onDone={completed} /> : <>
+        {notice && <p role="status" className={styles.subtitle}>{notice}</p>}
+        <h2 id="player-title">{player ? 'Your profile' : 'Sign in to Gamiarc'}</h2>
         {player ? <>
-          <b>{player.name}</b>
-          <p className={styles.subtitle}>{player.email}</p>
-          <button className={styles.primary} disabled={busy} onClick={() => request({ action: 'logout' })}>Sign out</button>
+          {open && <ProfileEditor key={player.email} player={player} onSave={setPlayer} onAccess={openAccess} />}
+          <button className={styles.signout} disabled={busy} onClick={() => request({ action: 'logout' })}>Sign out</button>
         </> : <>
           <p className={styles.subtitle}>{signup ? 'Create an account to continue' : 'Welcome back'}</p>
           {open && <GoogleButton onUnavailable={setError} busy={busy} onCredential={credential => request({ action: 'google', credential })} />}
@@ -88,9 +128,12 @@ export default function PlayerAccount() {
             </div>
             <button className={styles.primary} disabled={busy}>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}</button>
           </form>
+          {!signup && <p className={styles.meta}><button type="button" disabled={busy}
+            onClick={() => openAccess('requestReset')}>Forgot password?</button></p>}
           <p className={styles.meta}>{signup ? 'Already have an account?' : "Don't have an account?"} <button disabled={busy} onClick={() => reset(!signup)}>{signup ? 'Sign in' : 'Sign up'}</button></p>
         </>}
         {error && <p role="alert">{error}</p>}
+        </>}
       </section>
     </dialog>
   </>;
