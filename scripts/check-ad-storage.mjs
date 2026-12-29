@@ -25,7 +25,7 @@ const read = name => fs.readFileSync(new URL('../docs/mysql/' + name, import.met
 const admin = read('gamiarc_admin.sql');
 const users = read('gamiarc_users.sql');
 const catalogue = read('gamiarc_games.sql');
-for (const [sql, count] of [[admin, 13], [users, 6], [catalogue, 3]]) {
+for (const [sql, count] of [[admin, 14], [users, 6], [catalogue, 3]]) {
   // Operators paste section 0 into phpMyAdmin before deciding whether to import.
   // Keep it free of writes and ensure every table has a key and column check.
   const [preflight, migration] = sql.split('-- END PREFLIGHT');

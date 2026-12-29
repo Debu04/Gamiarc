@@ -16,7 +16,7 @@ export async function GET(request) {
   const dateFrom = searchParams.get('from') || '';
   const dateTo = searchParams.get('to') || '';
 
-  const db = readAdDb();
+  const db = await readAdDb(true);
   const overview = buildOverviewReport(db, { dateFrom, dateTo });
   const providers = getAllProviderStatuses(process.env, db);
 

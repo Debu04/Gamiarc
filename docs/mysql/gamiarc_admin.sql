@@ -45,6 +45,8 @@ LEFT JOIN (
     UNION ALL
     SELECT 'admin_sessions' AS object_name, 'token_hash' AS expected_key
     UNION ALL
+    SELECT 'ad_receipts' AS object_name, 'receipt_hash' AS expected_key
+    UNION ALL
     SELECT 'ad_daily_stats' AS object_name, 'stat_date,game_id,placement_id,source_id,device_type' AS expected_key
 ) AS plan ON plan.object_name = t.table_name
 LEFT JOIN (
@@ -76,6 +78,7 @@ HAVING CASE table_name
     WHEN 'ad_advertisers' THEN COUNT(CASE WHEN column_name IN ('id', 'name', 'contact_name', 'contact_email', 'notes', 'status', 'created_at', 'updated_at') THEN 1 END) < 8
     WHEN 'game_ad_settings' THEN COUNT(CASE WHEN column_name IN ('game_id', 'enabled', 'updated_at') THEN 1 END) < 3
     WHEN 'admin_sessions' THEN COUNT(CASE WHEN column_name IN ('token_hash', 'admin_id', 'expires_at') THEN 1 END) < 3
+    WHEN 'ad_receipts' THEN COUNT(CASE WHEN column_name IN ('receipt_hash','expires_at') THEN 1 END) < 2
     WHEN 'ad_daily_stats' THEN COUNT(CASE WHEN column_name IN ('stat_date', 'game_id', 'placement_id', 'source_id', 'device_type', 'impressions', 'clicks') THEN 1 END) < 7
     ELSE FALSE
 END;
@@ -278,6 +281,13 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   expires_at DATETIME NOT NULL,
   INDEX idx_admin_expiry (expires_at),
   FOREIGN KEY (admin_id) REFERENCES admin_accounts(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Only a one-hour replay guard for signed ad receipts. No visitor identifiers.
+CREATE TABLE IF NOT EXISTS ad_receipts (
+  receipt_hash BINARY(32) PRIMARY KEY,
+  expires_at DATETIME NOT NULL,
+  INDEX idx_receipt_expiry (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ad_daily_stats (
@@ -606,7 +616,7 @@ PREPARE ga_step FROM @ddl;
 EXECUTE ga_step;
 DEALLOCATE PREPARE ga_step;
 
--- 4. No seed rows. The live ad store owns settings, providers and placements.
+-- 4. No seed rows. SQL mode uses registry defaults for missing settings and placements.
 -- Empty registry counts below are expected on a fresh installation.
 -- The app uses base tables directly. Leave any legacy views untouched.
 

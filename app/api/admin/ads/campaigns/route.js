@@ -14,7 +14,7 @@ export async function GET(request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   return NextResponse.json({ campaigns: db.campaigns || [] });
 }
 
@@ -26,7 +26,7 @@ export async function POST(request) {
 
   try {
     const body = await readJson(request, 65536);
-    const res = createCampaign(body, auth.actor);
+    const res = await createCampaign(body, auth.actor);
     if (!res.ok) {
       return NextResponse.json({ error: res.errors.join(' ') }, { status: 400 });
     }
@@ -47,7 +47,7 @@ export async function PATCH(request) {
     if (!body?.id) {
       return NextResponse.json({ error: 'Campaign id is required.' }, { status: 400 });
     }
-    const res = updateCampaign(body.id, body, auth.actor);
+    const res = await updateCampaign(body.id, body, auth.actor);
     if (!res.ok) {
       return NextResponse.json({ error: res.errors.join(' ') }, { status: 400 });
     }
@@ -69,7 +69,7 @@ export async function DELETE(request) {
     return NextResponse.json({ error: 'Campaign id is required.' }, { status: 400 });
   }
 
-  const res = deleteCampaign(id, auth.actor);
+  const res = await deleteCampaign(id, auth.actor);
   if (!res.ok) {
     return NextResponse.json({ error: res.errors.join(' ') }, { status: 404 });
   }

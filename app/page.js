@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { GAMES } from '../lib/games';
+import { catalogue } from '../lib/server/catalogue.mjs';
 import GameCard from '../components/games/GameCard';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
@@ -58,7 +58,10 @@ const pageSchema = {
   },
 };
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const GAMES = await catalogue();
   // Get the featured games shown on homepage
   const featuredGames = [
     GAMES.find((g) => g.id === 'nexus'),

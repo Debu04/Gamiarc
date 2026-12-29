@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { GAMES } from '../../lib/games';
+
 import GameCard from '../../components/games/GameCard';
 
 const CATEGORIES = [
@@ -94,13 +94,13 @@ const SORT_OPTIONS = [
   { id: 'rating', label: 'Top Rated' },
 ];
 
-export default function GamesLibraryContent({ initialSearch = '' }) {
+export default function GamesLibraryContent({ games, initialSearch = '' }) {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeSort, setActiveSort] = useState('newest');
 
-  const publishedGames = useMemo(() => GAMES.filter((g) => g.status === 'published'), []);
-  const upcomingGames = useMemo(() => GAMES.filter((g) => g.status !== 'published'), []);
+  const publishedGames = useMemo(() => games.filter((g) => g.status === 'published'), [games]);
+  const upcomingGames = useMemo(() => games.filter((g) => g.status !== 'published'), [games]);
 
   // Filter and sort published games only
   const filteredGames = useMemo(() => {

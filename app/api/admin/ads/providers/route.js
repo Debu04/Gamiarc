@@ -10,7 +10,7 @@ export async function GET(request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   const providers = getAllProviderStatuses(process.env, db);
   return NextResponse.json({ providers, providerConfigs: db.providers || {} });
 }
@@ -28,7 +28,7 @@ export async function PATCH(request) {
       return NextResponse.json({ error: 'providerId is required.' }, { status: 400 });
     }
 
-    const db = readAdDb();
+    const db = await readAdDb();
     db.providers = db.providers || {};
 
     if (providerId === 'adsense') {
@@ -69,7 +69,7 @@ export async function PATCH(request) {
       target: providerId,
       details: disconnect ? 'Cleared delivery config' : 'Updated delivery settings',
     });
-    writeAdDb(db);
+    await writeAdDb(db);
 
     return NextResponse.json({
       ok: true,
