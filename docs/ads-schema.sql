@@ -1,3 +1,0 @@
--- Historical schema consolidated into docs/mysql/01_create_tables.sql.
--- See docs/mysql/README_HOSTINGER_MYSQL.md for fresh setup and additive upgrade.
--- Intentionally no executable statements: avoid duplicate, divergent schemas.

@@ -1,5 +1,7 @@
 'use client';
 
+import { beginRecord, finishRecord } from '../../../lib/records/client.mjs';
+
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import NexusBoard from './NexusBoard';
@@ -70,6 +72,7 @@ export default function NexusGame() {
   const [highlightCell, setHighlightCell] = useState(null);
 
   // Fullscreen state
+  const recordOwner = useRef(null);
   const fsOverlayRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
   const [mounted, setMounted] = useState(false);
@@ -194,6 +197,7 @@ export default function NexusGame() {
     setHintsUsed(0);
     setTimerSeconds(0);
     setIsPaused(false);
+    recordOwner.current = beginRecord();
     setIsCompleted(false);
     setVictoryData(null);
     setHighlightCell(null);
@@ -300,6 +304,7 @@ export default function NexusGame() {
     setHintsUsed(0);
     setTimerSeconds(0);
     setIsPaused(false);
+    recordOwner.current = beginRecord();
     setIsCompleted(false);
     setVictoryData(null);
     setUndoStack([]);
@@ -328,6 +333,7 @@ export default function NexusGame() {
 
     if (!target) return;
 
+    recordOwner.current = null; // The delayed rotation can itself complete the puzzle.
     setHintsUsed((h) => h + 1);
     setHighlightCell({ r: target.r, c: target.c });
     nexusAudio.playHint(settings.soundEnabled);
@@ -346,6 +352,10 @@ export default function NexusGame() {
   // =====================================================
   const handleVictory = useCallback((winningGrid, finalMoves) => {
     setIsCompleted(true);
+    if (activeMode === 'journey' && hintsUsed === 0) {
+      const level = JOURNEY_LEVELS.findIndex(item => item.id === currentJourneyLevel.id) + 1;
+      finishRecord(recordOwner.current, 'nexus', 'journey-' + level, finalMoves);
+    }
     nexusAudio.playVictory(settings.soundEnabled);
     nexusAudio.haptic([40, 60, 80], settings.hapticsEnabled);
 

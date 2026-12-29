@@ -24,6 +24,8 @@ const password = randomBytes(24).toString('hex');
 const child = spawn(process.execPath, [join(standalone,'server.js')], {
   stdio: 'inherit',
   env: { ...process.env, PORT:port, HOSTNAME:'127.0.0.1', GAMIARC_TEST_BUILD: '1', NODE_ENV: 'production',
+    GAMIARC_REQUIRE_ADMIN_MFA: '0', GAMIARC_ADMIN_TOTP_SECRET: '', PLAYER_FEATURES_ENABLED: '0',
+    USERS_MYSQL_URL: '', PLAYER_MYSQL_URL: '', GAMES_MYSQL_URL: '', ADMIN_MYSQL_URL: '',
     GAMIARC_ORIGIN: origin, GAMIARC_ADMIN_PASSWORD: password, GAMIARC_AD_DATA_DIR: temp,
     GAMIARC_ADMIN_SECRET: randomBytes(32).toString('hex'), GAMIARC_TRUST_PROXY: '0' },
 });
@@ -62,6 +64,11 @@ try {
   await api('providers','PATCH',{providerId:'adsense',disconnect:true});
   const image = await sharp({create:{width:32,height:32,channels:3,background:'red'}}).webp().toBuffer();
   const {creative} = await api('creatives','POST',{filename:'qa.webp',imageUrl:'data:image/webp;base64,'+image.toString('base64')},201);
+  assert.match(creative.imageUrl, /^\/ad-media\/[a-f0-9]{64}\.webp$/);
+  const media = await fetch(origin + creative.imageUrl);
+  assert.equal(media.headers.get('content-type'), 'image/webp');
+  assert.deepEqual(Buffer.from(await media.arrayBuffer()), image);
+  assert.equal((await fetch(origin + '/ad-media/ads-db.json')).status, 404);
   await api('creatives','PATCH',{id:creative.id,altText:'Test banner'});
   const {placementId, gameId} = (await api('placements')).placements.find(p=>p.enabled);
   const slot = {placementId,gameId,slotEnabled:true};
@@ -108,8 +115,8 @@ try {
   page.on('console',msg=>{if(/Content Security Policy/i.test(msg.text())) errors.push(msg.text().slice(0,180))});
   await page.goto(origin+'/admin');
   assert.equal(await page.locator('script[src*="googletagmanager"]').count(),0);
-  await page.fill('input[name=password]',password);
-  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.fill('#admin-password',password);
+  await page.locator('.admin-login button[type=submit]').click();
   await page.locator('.ga-nav').waitFor();
   assert((await page.locator('.ga-nav button').count()) >= 7);
   for(const button of await page.locator('.ga-nav button').all()) {
@@ -117,7 +124,7 @@ try {
     assert.equal(await button.getAttribute('aria-current'),'page');
   }
   await page.getByText('Sign out',{exact:true}).click();
-  await page.locator('input[name=password]').waitFor();
+  await page.locator('#admin-password').waitFor();
   console.log('Admin browser checks passed');
   for (const path of ['/','/games','/about','/contact','/privacy-policy','/terms-of-service']) {
     assert.equal((await page.goto(origin+path)).status(),200);

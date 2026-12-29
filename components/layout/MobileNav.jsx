@@ -91,9 +91,13 @@ export default function MobileNav() {
           {/* 3. Leaderboard — Trophy (Opens Coming Soon Popup) */}
           <button
             type="button"
-            onClick={() => openUpcoming('Leaderboards')}
+            onClick={() => {
+                if (process.env.NEXT_PUBLIC_LEADERBOARDS !== '1') return openUpcoming('Leaderboards');
+                const game = window.location.pathname.split('/')[2] || '';
+                window.location.assign('/leaderboards?game=' + encodeURIComponent(game));
+              }}
             className="relative flex items-center justify-center w-12 h-12 rounded-xl transition-all active:scale-90 text-[#94a3b8] hover:text-white"
-            aria-label="Leaderboards (Coming Soon)"
+            aria-label={process.env.NEXT_PUBLIC_LEADERBOARDS === '1' ? 'Leaderboards' : 'Leaderboards (Coming Soon)'}
           >
             <svg
               width="24"

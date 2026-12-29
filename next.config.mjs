@@ -73,11 +73,11 @@ const nextConfig = {
         destination: '/games/tic-tac-toe',
         permanent: true,
       },
-      {
+      ...(process.env.NEXT_PUBLIC_LEADERBOARDS === '1' ? [] : [{
         source: '/leaderboards',
         destination: '/games',
         permanent: false,
-      },
+      }]),
       {
         source: '/community',
         destination: '/games',

@@ -3,7 +3,7 @@ import { clientId, withinLimit } from '../../../../lib/ads/server/requestPolicy'
 import { cleanAdCode } from '../../../../lib/ads/server/adMarkup';
 import { isValidDestinationUrl, selectEligibleCampaign } from '../../../../lib/ads/server/directCampaignService';
 import { NextResponse } from 'next/server';
-import { readAdDb } from '../../../../lib/ads/server/adStore';
+import { servingSnapshot } from '../../../../lib/ads/server/adStore';
 import { getAllGamePlacements } from '../../../../lib/ads/adPlacementRegistry';
 import { AD_MODES } from '../../../../lib/ads/adConfig';
 
@@ -17,7 +17,7 @@ export async function GET(request) {
   const gameId = searchParams.get('gameId') || '';
   const deviceType = ['mobile', 'tablet'].includes(searchParams.get('device')) ? searchParams.get('device') : 'desktop';
 
-  const db = readAdDb();
+  const db = servingSnapshot();
   const mode = db.settings?.globalMode || AD_MODES.DISABLED;
 
   const effectiveMode =

@@ -1,5 +1,7 @@
 'use client';
 
+import { beginRecord, finishRecord } from '../../../lib/records/client.mjs';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
@@ -129,6 +131,7 @@ export default function TicTacToeGame() {
   const [logEntries, setLogEntries] = useState([]);
   const [statusMessage, setStatusMessage] = useState('Pick a mode to start playing.');
   const [showModeSelector, setShowModeSelector] = useState(false);
+  const recordOwner = useRef(null);
   const fsOverlayRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
   const [mounted, setMounted] = useState(false);
@@ -136,6 +139,8 @@ export default function TicTacToeGame() {
 
   const soundEnabledRef = useRef(soundEnabled);
   const audioCtxRef = useRef(null);
+  const streak = useRef(0);
+  const roundDifficulty = useRef(null);
   const botTimeoutRef = useRef(null);
 
   useEffect(() => {
@@ -240,6 +245,7 @@ export default function TicTacToeGame() {
 
   const startMatch = (chosenMode) => {
     if (botTimeoutRef.current) clearTimeout(botTimeoutRef.current);
+    streak.current = 0;
     setMode(chosenMode);
     setScores({ X: 0, O: 0, draw: 0 });
     setLogEntries([]);
@@ -254,6 +260,9 @@ export default function TicTacToeGame() {
     setBoard(Array(9).fill(null));
     setCurrentPlayer(HUMAN);
     setGameActive(true);
+    if (!winner || roundDifficulty.current !== difficulty || recordOwner.current !== beginRecord()) streak.current = 0;
+    recordOwner.current = beginRecord();
+    roundDifficulty.current = difficulty;
     setWinner(null);
     setWinCombo(null);
     setStatusMessage(
@@ -345,6 +354,9 @@ export default function TicTacToeGame() {
     const winningCombo = checkWin(nextBoard, mark);
     if (winningCombo) {
       setWinner(mark);
+      if (mode === 'bot' && mark === HUMAN && roundDifficulty.current === difficulty) {
+        finishRecord(recordOwner.current, 'tic-tac-toe', 'bot-' + difficulty, ++streak.current);
+      } else streak.current = 0;
       setWinCombo(winningCombo);
       setGameActive(false);
       setScores((prev) => ({ ...prev, [mark]: prev[mark] + 1 }));
@@ -358,6 +370,7 @@ export default function TicTacToeGame() {
 
     // Check Draw
     if (nextBoard.every((c) => c !== null)) {
+      streak.current = 0;
       setWinner('draw');
       setGameActive(false);
       setScores((prev) => ({ ...prev, draw: prev.draw + 1 }));
@@ -730,7 +743,7 @@ export default function TicTacToeGame() {
                       <button
                         key={lvl}
                         type="button"
-                        onClick={() => setDifficulty(lvl)}
+                        onClick={() => { if (difficulty !== lvl) { streak.current = 0; roundDifficulty.current = null; } setDifficulty(lvl); }}
                         className={`difficulty-btn ${difficulty === lvl ? 'active' : ''}`}
                         style={{
                           padding: '3px 8px',

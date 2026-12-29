@@ -1,9 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { categories } from '../../lib/records/categories.mjs';
+import { beginRecord } from '../../lib/records/client.mjs';
+
+const live = process.env.NEXT_PUBLIC_LEADERBOARDS === '1';
+const games = [...new Set(categories.map(rule => rule.game))];
 import Link from 'next/link';
 
-const PODIUM = [
+const previewPodium = [
   {
     rank: 1,
     badge: '01',
@@ -34,7 +39,7 @@ const PODIUM = [
   },
 ];
 
-const LEADERBOARD_ROWS = [
+const previewRows = [
   {
     rank: '04',
     name: 'Neon_Pulse',
@@ -79,6 +84,52 @@ const LEADERBOARD_ROWS = [
 
 export default function LeaderboardsPage() {
   const [timeframe, setTimeframe] = useState('monthly');
+  const [rule, setRule] = useState(null);
+  const [board, setBoard] = useState(null);
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!live) return;
+    const game = new URLSearchParams(window.location.search).get('game');
+    setRule(categories.find(item => item.game === game) || categories[0]);
+    function refresh() {
+      setBoard(null);
+      setRule(previous => previous && { ...previous });
+    }
+    window.addEventListener('gamiarc-session', refresh);
+    return () => window.removeEventListener('gamiarc-session', refresh);
+  }, []);
+  useEffect(() => {
+    if (!rule) return;
+    const controller = new AbortController();
+    setBoard(null);
+    setMessage('');
+    fetch('/api/records?game=' + rule.game + '&key=' + rule.key, { signal: controller.signal })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => { if (!controller.signal.aborted) setBoard(data); })
+      .catch(() => { if (!controller.signal.aborted) setMessage('Rankings unavailable.'); });
+    return () => controller.abort();
+  }, [rule]);
+
+  async function toggleVisibility() {
+    const optIn = !board.optedIn;
+    if (optIn && !window.confirm('Publish all your personal bests under your public username? You can hide them again here.')) return;
+    try {
+      const response = await fetch('/api/records', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner: beginRecord(), optIn }),
+      });
+      if (!response.ok) throw new Error();
+      setRule({ ...rule });
+    } catch { setMessage('Sign in with a verified account and try again.'); }
+  }
+
+  const format = value => value == null ? '—' : rule?.metric === 'time_ms' ? (value / 1000).toFixed(3) + ' s' : String(value);
+  const rows = (board?.rows || []).map(({ username, value }, i) => ({
+    rank: i + 1, name: username, xp: format(value), avatar: '/favicon.webp',
+    title: 'Unverified', sub: 'Unverified',
+  }));
+  const PODIUM = live ? rows : previewPodium;
+  const LEADERBOARD_ROWS = live ? rows.slice(rows.length >= 3 ? 3 : 0) : previewRows;
 
   return (
     <div className="pt-24 pb-20 px-4 sm:px-6 max-w-7xl mx-auto relative">
@@ -93,8 +144,8 @@ export default function LeaderboardsPage() {
             </svg>
           </div>
           <div>
-            <p className="text-sm font-bold text-white">Leaderboards is Under Development</p>
-            <p className="text-xs text-[#94a3b8]">Live competitive rankings will launch in an upcoming release. Preview the mock interface below.</p>
+            <p className="text-sm font-bold text-white">{live ? 'All-time personal bests · Unverified' : 'Leaderboards is Under Development'}</p>
+            <p className="text-xs text-[#94a3b8]">{live ? message || (board ? 'Client-reported scores. Only opted-in public usernames appear.' : 'Loading…') : 'Live competitive rankings will launch in an upcoming release. Preview the mock interface below.'}</p>
           </div>
         </div>
         <Link
@@ -110,10 +161,23 @@ export default function LeaderboardsPage() {
         <div>
           <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white mb-2">Global Rankings</h1>
           <p className="text-[#64748b] text-xs font-semibold uppercase tracking-widest">
-            Sector: Elite Operatives // 2026 Protocol
+            {live ? [rule?.game, rule?.key, rule?.metric].join(' · ') : 'Sector: Elite Operatives // 2026 Protocol'}
           </p>
         </div>
         <div className="flex gap-2 bg-white/[0.03] p-1.5 rounded-xl border border-white/10">
+          {live ? <>
+            <select aria-label="Game" className="bg-[#0e1320] text-white text-xs max-w-28" value={rule?.game || ''}
+              onChange={e => setRule(categories.find(item => item.game === e.target.value))}>
+              {games.map(game => <option key={game}>{game}</option>)}
+            </select>
+            <select aria-label="Category" className="bg-[#0e1320] text-white text-xs max-w-28" value={rule?.key || ''}
+              onChange={e => setRule(categories.find(item => item.game === rule.game && item.key === e.target.value))}>
+              {categories.filter(item => item.game === rule?.game).map(item => <option key={item.key}>{item.key}</option>)}
+            </select>
+            <button className="text-xs text-white" disabled={board?.optedIn == null} onClick={toggleVisibility}>
+              {board?.optedIn == null ? 'Private' : board.optedIn ? 'Hide all' : 'Publish all'}
+            </button>
+          </> : <>
           <button
             onClick={() => setTimeframe('weekly')}
             className={`px-5 py-2 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors ${
@@ -138,11 +202,12 @@ export default function LeaderboardsPage() {
           >
             All-Time
           </button>
+          </>}
         </div>
       </div>
 
       {/* ===== PODIUM (TOP 3 OPERATIVES) ===== */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end mb-14 max-w-6xl mx-auto relative z-20">
+      {PODIUM.length >= 3 && <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end mb-14 max-w-6xl mx-auto relative z-20">
         {/* Rank 2 */}
         <div className="order-2 md:order-1 flex flex-col items-center">
           <div className="relative w-full aspect-[4/5] game-card border border-white/10 group p-1 rounded-2xl overflow-hidden">
@@ -153,12 +218,12 @@ export default function LeaderboardsPage() {
               alt={`GamiArc leaderboard rank 2 – ${PODIUM[1].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-white/10 z-20">
-              <div className="text-xl font-bold uppercase text-white">{PODIUM[1].name}</div>
+              <div className="text-xl font-bold uppercase text-white break-all">{PODIUM[1].name}</div>
               <div className="flex justify-between items-center mt-1">
                 <span className="bg-[#a855f7]/20 text-[#c084fc] text-[10px] px-2 py-0.5 rounded font-bold tracking-widest">
                   {PODIUM[1].title}
                 </span>
-                <span className="text-sm font-bold text-white">{PODIUM[1].xp}</span>
+                <span className="text-sm font-bold text-white break-all">{PODIUM[1].xp}</span>
               </div>
             </div>
             <div className="absolute top-3 left-3 w-10 h-10 bg-[#a855f7] text-white rounded-xl flex items-center justify-center text-lg font-black italic z-20">
@@ -177,12 +242,12 @@ export default function LeaderboardsPage() {
               alt={`GamiArc leaderboard rank 1 – ${PODIUM[0].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-[#2563eb]/40 z-20">
-              <div className="text-2xl font-black uppercase text-[#3b82f6] tracking-tight">{PODIUM[0].name}</div>
+              <div className="text-2xl font-black uppercase text-[#3b82f6] tracking-tight break-all">{PODIUM[0].name}</div>
               <div className="flex justify-between items-center mt-1">
                 <span className="bg-[#2563eb]/20 text-[#60a5fa] text-[10px] px-2 py-0.5 rounded font-bold tracking-widest">
                   {PODIUM[0].title}
                 </span>
-                <span className="text-base font-bold text-white">{PODIUM[0].xp}</span>
+                <span className="text-base font-bold text-white break-all">{PODIUM[0].xp}</span>
               </div>
             </div>
             <div className="absolute top-3 left-3 w-12 h-12 bg-[#2563eb] text-white rounded-xl flex items-center justify-center text-xl font-black italic z-20 shadow-lg">
@@ -201,12 +266,12 @@ export default function LeaderboardsPage() {
               alt={`GamiArc leaderboard rank 3 – ${PODIUM[2].name}`}
             />
             <div className="absolute bottom-0 left-0 w-full p-6 bg-black/60 backdrop-blur-md border-t border-white/10 z-20">
-              <div className="text-xl font-bold uppercase text-white">{PODIUM[2].name}</div>
+              <div className="text-xl font-bold uppercase text-white break-all">{PODIUM[2].name}</div>
               <div className="flex justify-between items-center mt-1">
                 <span className="bg-[#a855f7]/20 text-[#c084fc] text-[10px] px-2 py-0.5 rounded font-bold tracking-widest">
                   {PODIUM[2].title}
                 </span>
-                <span className="text-sm font-bold text-white">{PODIUM[2].xp}</span>
+                <span className="text-sm font-bold text-white break-all">{PODIUM[2].xp}</span>
               </div>
             </div>
             <div className="absolute top-3 left-3 w-10 h-10 bg-[#a855f7] text-white rounded-xl flex items-center justify-center text-lg font-black italic z-20">
@@ -214,22 +279,22 @@ export default function LeaderboardsPage() {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* ===== USER RANK STICKY BAR & LEADERBOARD ROWS ===== */}
       <div className="space-y-3 relative z-20">
         {/* Sticky User Row */}
         <div className="game-card p-4 rounded-xl flex items-center gap-4 border-l-4 border-[#2563eb] sticky top-20 z-30 shadow-lg">
-          <span className="font-black text-[#2563eb] text-xl w-8 text-center">42</span>
+          <span className="font-black text-[#2563eb] text-xl w-8 text-center">{live ? '—' : '42'}</span>
           <div className="w-10 h-10 rounded-lg overflow-hidden border border-[#2563eb]/40 flex-shrink-0 bg-white/5 flex items-center justify-center">
             <span className="material-symbols-outlined text-[#2563eb]">account_circle</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm uppercase text-white truncate">YOU (OPERATOR)</p>
-            <p className="text-[10px] text-[#3b82f6] font-semibold">TOP 5% OF OPERATORS</p>
+            <p className="font-bold text-sm uppercase text-white truncate">{live ? 'YOUR BEST' : 'YOU (OPERATOR)'}</p>
+            <p className="text-[10px] text-[#3b82f6] font-semibold">{live ? 'UNVERIFIED' : 'TOP 5% OF OPERATORS'}</p>
           </div>
           <div className="text-right">
-            <p className="font-bold text-sm text-white">12,450 XP</p>
+            <p className="font-bold text-sm text-white">{live ? format(board?.best) : '12,450 XP'}</p>
           </div>
         </div>
 

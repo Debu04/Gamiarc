@@ -69,7 +69,11 @@ export default function Navbar() {
             </Link>
             <button
               type="button"
-              onClick={(e) => openUpcoming(e, 'Leaderboards')}
+              onClick={(e) => {
+                if (process.env.NEXT_PUBLIC_LEADERBOARDS !== '1') return openUpcoming(e, 'Leaderboards');
+                const game = window.location.pathname.split('/')[2] || '';
+                window.location.assign('/leaderboards?game=' + encodeURIComponent(game));
+              }}
               className="text-sm font-medium transition-colors text-[#666] hover:text-white"
             >
               Leaderboards

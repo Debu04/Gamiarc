@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { recordSession } from '../../lib/records/client.mjs';
 import GoogleButton from './GoogleButton';
 import styles from './PlayerAccount.module.css';
 
@@ -24,6 +25,7 @@ export default function PlayerAccount() {
       });
       const data = await response.json();
       if (!response.ok) return setError(data.error || 'Please try again.');
+      recordSession(response.headers.get('X-Record-Session'));
       setPlayer(data.player);
       if (payload) {
         reset();

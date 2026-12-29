@@ -82,8 +82,8 @@ export async function GET(request) {
   for (const event of db.events) {
     const row = banners.get(event.bannerId);
     if (!row || (dateFrom && event.date < dateFrom) || (dateTo && event.date > dateTo)) continue;
-    if (event.type === 'impression') row.impressions++;
-    if (event.type === 'click') row.clicks++;
+    if (event.type === 'impression') row.impressions += event.count ?? 1;
+    if (event.type === 'click') row.clicks += event.count ?? 1;
   }
   return NextResponse.json({
     overview,

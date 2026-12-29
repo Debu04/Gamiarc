@@ -4,6 +4,7 @@ import { requireAdminRequest } from '../../../../../lib/ads/server/adminAuth';
 import { appendAuditLog, readAdDb, writeAdDb } from '../../../../../lib/ads/server/adStore';
 import { isValidDestinationUrl } from '../../../../../lib/ads/server/directCampaignService';
 
+import { storeArtwork } from '../../../../../lib/ads/server/media';
 import { validateAdImage } from '../../../../../lib/ads/server/adImageValidation';
 
 export async function GET(request) {
@@ -53,6 +54,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Invalid destination URL.' }, { status: 400 });
     }
 
+    const storedUrl = await storeArtwork(image);
     const db = readAdDb();
     const creative = {
       id: `crt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -61,7 +63,7 @@ export async function POST(request) {
       format,
       width: image.width || Math.max(1, Number(body.width) || 160),
       height: image.height || Math.max(1, Number(body.height) || 600),
-      imageUrl,
+      imageUrl: storedUrl,
       destinationUrl,
       altText: String(body.altText || filename).trim(),
       status: 'approved',

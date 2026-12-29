@@ -1,5 +1,7 @@
 'use client';
 
+import { beginRecord, finishRecord } from '../../../lib/records/client.mjs';
+
 import { useState, useEffect, useCallback, useRef } from 'react';
 import MobileTopAdSlot from '../../../components/ads/MobileTopAdSlot';
 import FullscreenAdStage from '../../../components/ads/FullscreenAdStage';
@@ -112,6 +114,7 @@ export default function GravityShiftGame() {
   const [endlessScore, setEndlessScore] = useState(0);
   const [endlessSeed, setEndlessSeed] = useState(1);
   const [showHint, setShowHint] = useState(false);
+  const recordOwner = useRef(null);
   const containerRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useGameFullscreen(containerRef);
   const touchStartRef = useRef(null);
@@ -319,6 +322,8 @@ export default function GravityShiftGame() {
         unlockedChapter: nextLevel ? Math.max(prevP.unlockedChapter, nextLevel.chapter) : prevP.unlockedChapter,
       };
       store.updateProgress(nextProg);
+      finishRecord(recordOwner.current, 'gravity-shift', 'level-' + nextLevelIdx, timeMs);
+      if (nextLevel) finishRecord(recordOwner.current, 'gravity-shift', 'campaign', nextLevelIdx + 1);
 
       const prevS = store.stats;
       const nextStats = {
@@ -394,6 +399,7 @@ export default function GravityShiftGame() {
     setShowHint(false);
     const state = createLevelState(template);
     setLevelState(state);
+    recordOwner.current = beginRecord();
     startTime.current = Date.now();
     setScreen(SCREEN.GAME);
   }, []);
@@ -405,6 +411,7 @@ export default function GravityShiftGame() {
     setCurrentTemplate(template);
     const state = createLevelState(template);
     setLevelState(state);
+    recordOwner.current = beginRecord();
     startTime.current = Date.now();
     setScreen(SCREEN.GAME);
   }, []);
@@ -419,6 +426,7 @@ export default function GravityShiftGame() {
     setCurrentTemplate(template);
     const state = createLevelState(template);
     setLevelState(state);
+    recordOwner.current = beginRecord();
     startTime.current = Date.now();
     setScreen(SCREEN.GAME);
   }, []);
@@ -428,6 +436,7 @@ export default function GravityShiftGame() {
     GravityShiftAudio.uiClick();
     const state = restartLevel(currentTemplate);
     setLevelState(state);
+    recordOwner.current = beginRecord();
     startTime.current = Date.now();
     const nextRestarts = restartCount + 1;
     setRestartCount(nextRestarts);

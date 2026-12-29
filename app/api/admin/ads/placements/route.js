@@ -11,6 +11,7 @@ import {
 import { getAllGamePlacements, getRegisteredGames } from '../../../../../lib/ads/adPlacementRegistry';
 import { AD_MODES } from '../../../../../lib/ads/adConfig';
 import { GAMES } from '../../../../../lib/games';
+import { storeArtwork } from '../../../../../lib/ads/server/media';
 import { validateAdImage } from '../../../../../lib/ads/server/adImageValidation';
 
 export async function GET(request) {
@@ -83,7 +84,7 @@ export async function PATCH(request) {
     if (body.customCode?.htmlCode && !cleanAdCode(body.customCode.htmlCode).trim()) {
       return NextResponse.json({ error: 'Use a safe HTML banner or AdSense ins element.' }, { status: 400 });
     }
-    const db = readAdDb();
+    let db = readAdDb();
 
     if ((body.gameId && !Object.hasOwn(db.games, body.gameId)) ||
         (body.placementId && !Object.hasOwn(db.placementConfigs, body.placementId))) {
@@ -98,6 +99,9 @@ export async function PATCH(request) {
       if (nextImageUrl !== oldImageUrl) {
         const image = await validateAdImage(nextImageUrl, { allowEmpty: true });
         if (image.error) return NextResponse.json({ error: image.error }, { status: 400 });
+        body.customBanner.imageUrl = await storeArtwork(image);
+        // Never overwrite a concurrent tracking update with a pre-decode snapshot.
+        db = readAdDb();
       }
     }
 
