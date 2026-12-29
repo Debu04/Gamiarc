@@ -45,6 +45,8 @@ LEFT JOIN (
     UNION ALL
     SELECT 'admin_sessions' AS object_name, 'token_hash' AS expected_key
     UNION ALL
+    SELECT 'ad_receipts' AS object_name, 'receipt_hash' AS expected_key
+    UNION ALL
     SELECT 'ad_daily_stats' AS object_name, 'stat_date,game_id,placement_id,source_id,device_type' AS expected_key
 ) AS plan ON plan.object_name = t.table_name
 LEFT JOIN (
@@ -76,6 +78,7 @@ HAVING CASE table_name
     WHEN 'ad_advertisers' THEN COUNT(CASE WHEN column_name IN ('id', 'name', 'contact_name', 'contact_email', 'notes', 'status', 'created_at', 'updated_at') THEN 1 END) < 8
     WHEN 'game_ad_settings' THEN COUNT(CASE WHEN column_name IN ('game_id', 'enabled', 'updated_at') THEN 1 END) < 3
     WHEN 'admin_sessions' THEN COUNT(CASE WHEN column_name IN ('token_hash', 'admin_id', 'expires_at') THEN 1 END) < 3
+    WHEN 'ad_receipts' THEN COUNT(CASE WHEN column_name IN ('receipt_hash','expires_at') THEN 1 END) < 2
     WHEN 'ad_daily_stats' THEN COUNT(CASE WHEN column_name IN ('stat_date', 'game_id', 'placement_id', 'source_id', 'device_type', 'impressions', 'clicks') THEN 1 END) < 7
     ELSE FALSE
 END;
@@ -278,6 +281,13 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   expires_at DATETIME NOT NULL,
   INDEX idx_admin_expiry (expires_at),
   FOREIGN KEY (admin_id) REFERENCES admin_accounts(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Only a one-hour replay guard for signed ad receipts. No visitor identifiers.
+CREATE TABLE IF NOT EXISTS ad_receipts (
+  receipt_hash BINARY(32) PRIMARY KEY,
+  expires_at DATETIME NOT NULL,
+  INDEX idx_receipt_expiry (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ad_daily_stats (
@@ -606,120 +616,9 @@ PREPARE ga_step FROM @ddl;
 EXECUTE ga_step;
 DEALLOCATE PREPARE ga_step;
 
--- 4. Defaults for missing keys only. No sample campaigns or simulated events.
--- GamiArc: idempotent registry and settings seed generated from lib/ads.
--- 13 games / 45 slots. Existing primary keys and configuration remain untouched.
-SET NAMES utf8mb4;
-INSERT IGNORE INTO admin_settings (setting_key,setting_value) VALUES
-  ('globalMode','disabled'),('activeProvider','none'),
-  ('providerPriority','["direct","adsense","gam"]'),('newGameDefaultEnabled','false'),
-  ('reportingCurrency','INR'),('reportingTimezone','Asia/Kolkata'),('dataRetentionDays','365'),
-  ('minGameSeparationPx','150'),('desktopRailMinPx','1200'),
-  ('consent','{"requireConsentForPersonalizedAds":true,"gdprAppliesDefault":false,"ccpaAppliesDefault":false}'),
-  ('adsensePublisherId',''),('adsenseResponsive','true'),('isDemoModeData','false');
-INSERT IGNORE INTO ad_provider_connections (id,provider_type,account_ref,state) VALUES
-  ('direct','direct','first-party-builtin','connected'),('adsense','adsense',NULL,'not_configured'),('gam','gam',NULL,'not_configured');
-INSERT IGNORE INTO game_ad_settings (game_id,enabled) VALUES
-  ('tic-tac-toe',1),
-  ('ludo',1),
-  ('sudoku',1),
-  ('nexus',1),
-  ('gravity-shift',1),
-  ('prism',1),
-  ('solitaire',0),
-  ('neon-shadow',0),
-  ('cyber-drift',0),
-  ('glitch-protocol',0),
-  ('void-runner',0),
-  ('neural-link',0),
-  ('data-breach',0);
-INSERT IGNORE INTO game_ad_placements
-  (placement_id,game_id,slot_key,name,position,devices_json,format_id,enabled,priority,fallback_position)
-VALUES
-  ('gamiarc-ttt-desktop-rail-left','tic-tac-toe','sideRail','Neon Tic-Tac-Toe — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-ttt-desktop-rail-right','tic-tac-toe','sideRail','Neon Tic-Tac-Toe — Right Side Rail','right-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-ttt-mobile-top','tic-tac-toe','top','Neon Tic-Tac-Toe — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-ttt-desktop-bottom','tic-tac-toe','bottom','Neon Tic-Tac-Toe — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-ludo-desktop-rail','ludo','sideRail','Neon Ludo — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-ludo-mobile-top','ludo','top','Neon Ludo — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-ludo-desktop-bottom','ludo','bottom','Neon Ludo — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-sudoku-desktop-rail-left','sudoku','sideRail','Zen Sudoku — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-sudoku-desktop-rail-right','sudoku','sideRail','Zen Sudoku — Right Side Rail','right-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-sudoku-mobile-top','sudoku','top','Zen Sudoku — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-sudoku-desktop-bottom','sudoku','bottom','Zen Sudoku — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-nexus-desktop-rail-left','nexus','sideRail','Nexus – Energy Network — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-nexus-desktop-rail-right','nexus','sideRail','Nexus – Energy Network — Right Side Rail','right-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-nexus-mobile-top','nexus','top','Nexus – Energy Network — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-nexus-desktop-bottom','nexus','bottom','Nexus – Energy Network — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-gravity-desktop-rail-left','gravity-shift','sideRail','Gravity Shift — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-gravity-desktop-rail-right','gravity-shift','sideRail','Gravity Shift — Right Side Rail','right-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-gravity-mobile-top','gravity-shift','top','Gravity Shift — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-gravity-desktop-bottom','gravity-shift','bottom','Gravity Shift — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-prism-desktop-rail-left','prism','sideRail','Prism – Color Fusion — Left Side Rail','left-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-prism-desktop-rail-right','prism','sideRail','Prism – Color Fusion — Right Side Rail','right-rail','["desktop"]','skyscraper',1,1,'bottom'),
-  ('gamiarc-prism-mobile-top','prism','top','Prism – Color Fusion — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',1,1,'none'),
-  ('gamiarc-prism-desktop-bottom','prism','bottom','Prism – Color Fusion — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',1,2,'none'),
-  ('gamiarc-solitaire-desktop-rail-left','solitaire','sideRail','Crystal Solitaire — Left Side Rail','left-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-solitaire-desktop-rail-right','solitaire','sideRail','Crystal Solitaire — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-solitaire-mobile-top','solitaire','top','Crystal Solitaire — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,1,'none'),
-  ('gamiarc-solitaire-desktop-bottom','solitaire','bottom','Crystal Solitaire — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-neon-shadow-desktop-rail','neon-shadow','sideRail','Neon Shadow — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-neon-shadow-mobile-top','neon-shadow','top','Neon Shadow — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-neon-shadow-desktop-bottom','neon-shadow','bottom','Neon Shadow — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-cyber-drift-desktop-rail','cyber-drift','sideRail','Cyber Drift — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-cyber-drift-mobile-top','cyber-drift','top','Cyber Drift — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-cyber-drift-desktop-bottom','cyber-drift','bottom','Cyber Drift — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-glitch-protocol-desktop-rail','glitch-protocol','sideRail','Glitch Protocol — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-glitch-protocol-mobile-top','glitch-protocol','top','Glitch Protocol — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-glitch-protocol-desktop-bottom','glitch-protocol','bottom','Glitch Protocol — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-void-runner-desktop-rail','void-runner','sideRail','Void Runner — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-void-runner-mobile-top','void-runner','top','Void Runner — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-void-runner-desktop-bottom','void-runner','bottom','Void Runner — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-neural-link-desktop-rail','neural-link','sideRail','Neural Link — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-neural-link-mobile-top','neural-link','top','Neural Link — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-neural-link-desktop-bottom','neural-link','bottom','Neural Link — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none'),
-  ('gamiarc-data-breach-desktop-rail','data-breach','sideRail','Data Breach — Right Side Rail','right-rail','["desktop"]','skyscraper',0,1,'bottom'),
-  ('gamiarc-data-breach-mobile-top','data-breach','top','Data Breach — Mobile Top Banner','top','["mobile","tablet"]','mobileBannerCompact',0,3,'none'),
-  ('gamiarc-data-breach-desktop-bottom','data-breach','bottom','Data Breach — Desktop Below-Game Fallback','bottom','["desktop","tablet"]','leaderboard',0,2,'none');
-
-
--- Compatibility views share existing records. Do not grant runtime access to password views.
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='admin_users'),
-  'CREATE SQL SECURITY INVOKER VIEW admin_users AS SELECT id, username, name, email, password_hash, role, IF(enabled=1,''active'',''disabled'') AS status, last_login_at, created_at, updated_at FROM admin_accounts', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='ad_campaigns'),
-  'CREATE SQL SECURITY INVOKER VIEW ad_campaigns AS SELECT * FROM direct_campaigns', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='ad_placements'),
-  'CREATE SQL SECURITY INVOKER VIEW ad_placements AS SELECT * FROM game_ad_placements', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='ad_assignments'),
-  'CREATE SQL SECURITY INVOKER VIEW ad_assignments AS SELECT * FROM campaign_targets', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='platform_settings'),
-  'CREATE SQL SECURITY INVOKER VIEW platform_settings AS SELECT * FROM admin_settings', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
-
-SET @ddl = IF(NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='admin_audit_logs'),
-  'CREATE SQL SECURITY INVOKER VIEW admin_audit_logs AS SELECT * FROM admin_audit_log', 'DO 0');
-PREPARE ga_step FROM @ddl;
-EXECUTE ga_step;
-DEALLOCATE PREPARE ga_step;
+-- 4. No seed rows. SQL mode uses registry defaults for missing settings and placements.
+-- Empty registry counts below are expected on a fresh installation.
+-- The app uses base tables directly. Leave any legacy views untouched.
 
 -- 5. Verification
 -- Read-only verification: select the GamiArc database first.

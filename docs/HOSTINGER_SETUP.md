@@ -16,15 +16,39 @@ Use the address left in the browser after redirects. For example, set `NEXT_PUBL
 ## 3. Connect the three databases
 
 1. In **Websites → Manage site → Databases**, reuse the existing matching databases or choose **Add database**. Create separate users and passwords. Copy the actual prefixed names and usernames from [database details](https://www.hostinger.com/support/1583552-how-to-find-your-mysql-database-details-in-hostinger/). Usually use `localhost:3306` from the same hosting plan. Your PC’s localhost is a different machine.
-2. Back up existing databases and test on copies. In phpMyAdmin select the target, open **SQL** and paste **only section 0 through END PREFLIGHT** from its file. Stop on REVIEW, duplicate groups or unexpected tables. After checking the results, use **Import → SQL → UTF-8 → Go** on the complete matching file. Review section 5. Skip section 6 cleanup. Do not import over an unknown or mixed schema.
+2. Back up existing databases and test on copies. In phpMyAdmin select the target, open **SQL** and paste **only section 0 through END PREFLIGHT** from its file. For games, copy only the SQL between `/*` and `*/`, excluding the markers. Reselect the games database after the checks and run `SELECT DATABASE();` separately. If the name is wrong, stop. Stop on REVIEW, duplicate groups or unexpected tables. After checking the results, use **Import → SQL → UTF-8 → Go** on the complete matching file. Review section 5. Skip section 6 cleanup. Do not import over an unknown or mixed schema.
 
 | Order | File under docs/mysql | Connection variable | Current purpose |
 | --- | --- | --- | --- |
-| 1 | gamiarc_admin.sql | ADMIN_MYSQL_URL | Reserved. Existing admin and ads still use private settings and files. |
-| 2 | gamiarc_games.sql | GAMES_MYSQL_URL | Ranking rules. Check for 108 categories. |
+| 1 | gamiarc_admin.sql | ADMIN_MYSQL_URL | Enabled owner and sessions, ad configuration, campaigns, reporting and receipt replay protection. |
+| 2 | gamiarc_games.sql | GAMES_MYSQL_URL | Catalogue and score validation. Expect 108 ranking rules on a fresh install. |
 | 3 | gamiarc_users.sql | USERS_MYSQL_URL | Accounts, sessions, email tokens, profiles and personal bests. |
 
 3. Use the matching credentials in each URL. Example with invented values only: `mysql://u123_players:ExampleOnly%40x@localhost:3306/u123_users`. Encode special characters in the username and password separately (`@` becomes `%40`). Prefer long random URL-safe passwords. Never use online password encoders. Use `*_MYSQL_TLS=0` only on a trusted local connection. For remote use a certificate-validating connection with `1`. Keep old `PLAYER_MYSQL_*` blank on new installations. Do not enable remote database access just to run the site. See [CODEX.md](../CODEX.md) for table-level grants, cleanup jobs and rollback.
+
+### Switch the running site to MySQL
+
+Use the exact case from hPanel. The database names shown in the project screenshots map to these private variables. Replace each USER and PASSWORD separately with the corresponding database login and URL-encoded password. Confirm the host in hPanel.
+
+```dotenv
+ADMIN_MYSQL_URL=mysql://ADMIN_USER:ADMIN_PASSWORD@localhost:3306/u742092954_GA_Adb
+USERS_MYSQL_URL=mysql://PLAYER_USER:PLAYER_PASSWORD@localhost:3306/u742092954_GA_user
+GAMES_MYSQL_URL=mysql://GAMES_USER:GAMES_PASSWORD@localhost:3306/u742092954_GA_gamedata
+GAMIARC_ADMIN_EMAIL=replace-with-your-owner-email
+PLAYER_FEATURES_ENABLED=1
+```
+
+1. **Prepare before setting the live admin URL.** Back up the databases and the running server's private ad directory. For an existing installation with the previous 13 admin tables, run only the `CREATE TABLE IF NOT EXISTS ad_receipts` statement in gamiarc_admin.sql in the admin database. This 14th table holds hashes for one-hour ad receipt replay protection. Expired rows are pruned in batches during tracking. Leave ad_events and compatibility views alone. The users and games schemas need no new changes for this release.
+2. **Authorize the existing owner.** Check `SELECT id,email,role,enabled FROM admin_accounts;`. Use an existing enabled owner if available. Otherwise replace the example address in the following command and run it once in the admin database. The exclamation mark is an unusable password placeholder. Keep the existing private admin password, signing secrets and MFA. The email must match GAMIARC_ADMIN_EMAIL. The runtime user needs SELECT on admin_accounts, no privilege to create owners. Use SELECT on the games tables and only the required read/write grants on the respective user and admin tables. Do not grant schema changes to the runtime users.
+
+```sql
+INSERT INTO admin_accounts (email,password_hash,role,enabled)
+SELECT 'owner@example.invalid','!','owner',1
+WHERE NOT EXISTS (SELECT 1 FROM admin_accounts WHERE email='owner@example.invalid');
+```
+
+3. **Existing file-backed site only.** Pause edits and tracking during cutover. In a private checkout with dependencies installed and Node 22, point GAMIARC_AD_DATA_DIR at a copy of the current server directory containing ads-db.json. Keep media in the persistent location. From the project root on a machine with database access, preview with `node --env-file=.env.local scripts/import-ad-store.mjs`. If the private variables are already exported, omit `--env-file=.env.local`. Verify the displayed database name. Preview is read-only. After review use the same command with `--apply`. For conflicting settings or slots the command stops unless you explicitly append `--keep-sql` to retain SQL values. Reconcile differences first if the file should win. Stop on overlapping history, unsupported formats, provider imports or an initialized target. This is a one-time transfer. Keep media and backups private. A fresh site without a file can skip this step. Missing settings and slots use shipped defaults.
+4. **Activate together.** Set the variables in hPanel and deploy the updated code. Keep public rankings at their current setting. Sign in again, check the player list, compare ad settings and reports, test an edit and reload, then check a guest game and signed-in best. A configured SQL outage closes admin access and disables ad delivery. Guest pages can use the shipped catalogue. To roll back, pause edits, preserve new SQL changes, restore the previous deployment and private directory, clear ADMIN_MYSQL_URL and restart. File mode does not automatically receive SQL edits.
 
 ## 4. Google signup and login
 

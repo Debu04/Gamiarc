@@ -17,7 +17,7 @@ export async function GET(request) {
   const gameId = searchParams.get('gameId') || '';
   const deviceType = ['mobile', 'tablet'].includes(searchParams.get('device')) ? searchParams.get('device') : 'desktop';
 
-  const db = servingSnapshot();
+  const db = await servingSnapshot().catch(() => ({ settings: { globalMode: AD_MODES.DISABLED } }));
   const mode = db.settings?.globalMode || AD_MODES.DISABLED;
 
   const effectiveMode =

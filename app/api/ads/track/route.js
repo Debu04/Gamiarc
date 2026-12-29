@@ -12,7 +12,7 @@ export async function POST(request) {
     const body = await readJson(request, 4096);
     const receipt = readReceipt(request, body.receipt);
     if (!receipt) return NextResponse.json({ ok: false }, { status: 400 });
-    const res = recordAdEvent({ ...receipt, type: body.type, clientKey: clientId(request, true) });
+    const res = await recordAdEvent({ ...receipt, type: body.type, clientKey: clientId(request, true) });
     if (!res.ok) {
       return NextResponse.json({ ok: false, reason: res.reason }, { status: 400 });
     }

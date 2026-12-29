@@ -13,7 +13,7 @@ export async function GET(request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   const campaigns = db.campaigns || [];
   const creatives = (db.creatives || []).map((cr) => {
     const usedBy = campaigns.filter(
@@ -55,7 +55,7 @@ export async function POST(request) {
     }
 
     const storedUrl = await storeArtwork(image);
-    const db = readAdDb();
+    const db = await readAdDb();
     const creative = {
       id: `crt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       filename,
@@ -77,7 +77,7 @@ export async function POST(request) {
       target: creative.id,
       details: `${creative.filename} (${creative.width}x${creative.height})`,
     });
-    writeAdDb(db);
+    await writeAdDb(db);
 
     return NextResponse.json({ creative }, { status: 201 });
   } catch {
@@ -96,7 +96,7 @@ export async function PATCH(request) {
     if (!body?.id) {
       return NextResponse.json({ error: 'Creative id is required.' }, { status: 400 });
     }
-    const db = readAdDb();
+    const db = await readAdDb();
     const idx = (db.creatives || []).findIndex((c) => c.id === body.id);
     if (idx === -1) {
       return NextResponse.json({ error: 'Creative not found.' }, { status: 404 });
@@ -118,7 +118,7 @@ export async function PATCH(request) {
       target: body.id,
       details: `status=${db.creatives[idx].status}`,
     });
-    writeAdDb(db);
+    await writeAdDb(db);
     return NextResponse.json({ creative: db.creatives[idx] });
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
@@ -137,7 +137,7 @@ export async function DELETE(request) {
     return NextResponse.json({ error: 'Creative id is required.' }, { status: 400 });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   const inUse = (db.campaigns || []).some(
     (c) => (c.creativeId === id || c.mobileCreativeId === id) && c.status !== 'archived'
   );
@@ -154,7 +154,7 @@ export async function DELETE(request) {
     action: 'creative.delete',
     target: id,
   });
-  writeAdDb(db);
+  await writeAdDb(db);
 
   return NextResponse.json({ ok: true });
 }

@@ -14,7 +14,7 @@ export async function GET(request) {
   const dateTo = searchParams.get('to') || '';
   const format = searchParams.get('format') || 'json';
 
-  const db = readAdDb();
+  const db = await readAdDb(true);
   const overview = buildOverviewReport(db, { dateFrom, dateTo });
   const games = buildGameRevenueReport(db, { dateFrom, dateTo });
 

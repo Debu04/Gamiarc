@@ -1,5 +1,5 @@
 import GamesLibraryContent from './GamesLibraryContent';
-import { GAMES } from '../../lib/games';
+import { catalogue } from '../../lib/server/catalogue.mjs';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://gamiarc.com';
 const mainCoverUrl = `${siteUrl}/images/black-gamiarc-website-main-image-by-subhra-prakash-mohanty-as-aiartz.webp`;
@@ -41,7 +41,7 @@ export const metadata = {
   },
 };
 
-const gamesSchema = {
+const gamesSchema = GAMES => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -85,17 +85,18 @@ const gamesSchema = {
       ],
     },
   ],
-};
+});
 
 export default async function GamesLibraryPage({ searchParams }) {
+  const games = await catalogue();
   const resolvedSearchParams = await searchParams;
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(gamesSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(gamesSchema(games)).replaceAll('<', '\\u003c') }}
       />
-      <GamesLibraryContent initialSearch={resolvedSearchParams?.search || ''} />
+      <GamesLibraryContent games={games} initialSearch={resolvedSearchParams?.search || ''} />
     </>
   );
 }

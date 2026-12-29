@@ -9,7 +9,7 @@ export async function GET(request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   const campaigns = db.campaigns || [];
   const advertisers = (db.advertisers || []).map((adv) => {
     const advCampaigns = campaigns.filter(
@@ -39,7 +39,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Advertiser name must be at least 2 characters.' }, { status: 400 });
     }
 
-    const db = readAdDb();
+    const db = await readAdDb();
     const adv = {
       id: `adv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       name,
@@ -57,7 +57,7 @@ export async function POST(request) {
       target: adv.id,
       details: adv.name,
     });
-    writeAdDb(db);
+    await writeAdDb(db);
     return NextResponse.json({ advertiser: adv }, { status: 201 });
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
@@ -75,7 +75,7 @@ export async function PATCH(request) {
     if (!body?.id) {
       return NextResponse.json({ error: 'Advertiser id is required.' }, { status: 400 });
     }
-    const db = readAdDb();
+    const db = await readAdDb();
     const idx = (db.advertisers || []).findIndex((a) => a.id === body.id);
     if (idx === -1) {
       return NextResponse.json({ error: 'Advertiser not found.' }, { status: 404 });
@@ -96,7 +96,7 @@ export async function PATCH(request) {
       target: body.id,
       details: db.advertisers[idx].name,
     });
-    writeAdDb(db);
+    await writeAdDb(db);
     return NextResponse.json({ advertiser: db.advertisers[idx] });
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });

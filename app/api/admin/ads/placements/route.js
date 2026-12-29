@@ -20,7 +20,7 @@ export async function GET(request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const db = readAdDb();
+  const db = await readAdDb();
   const games = getRegisteredGames();
   const placements = getAllGamePlacements().map((pl) => {
     const dbGame = db.games?.[pl.gameId];
@@ -84,7 +84,7 @@ export async function PATCH(request) {
     if (body.customCode?.htmlCode && !cleanAdCode(body.customCode.htmlCode).trim()) {
       return NextResponse.json({ error: 'Use a safe HTML banner or AdSense ins element.' }, { status: 400 });
     }
-    let db = readAdDb();
+    let db = await readAdDb();
 
     if ((body.gameId && !Object.hasOwn(db.games, body.gameId)) ||
         (body.placementId && !Object.hasOwn(db.placementConfigs, body.placementId))) {
@@ -101,7 +101,7 @@ export async function PATCH(request) {
         if (image.error) return NextResponse.json({ error: image.error }, { status: 400 });
         body.customBanner.imageUrl = await storeArtwork(image);
         // Never overwrite a concurrent tracking update with a pre-decode snapshot.
-        db = readAdDb();
+        db = await readAdDb();
       }
     }
 
@@ -208,7 +208,7 @@ export async function PATCH(request) {
       });
     }
 
-    writeAdDb(db);
+    await writeAdDb(db);
     return NextResponse.json({ ok: true, settings: db.settings });
   } catch {
     return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400 });
