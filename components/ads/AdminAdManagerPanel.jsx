@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import UsersTab from '../admin/UsersTab';
 import OverviewTab from './admin/OverviewTab';
 import PlacementsTab from './admin/PlacementsTab';
 import CampaignsTab from './admin/CampaignsTab';
@@ -12,22 +13,28 @@ import SettingsTab from './admin/SettingsTab';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-  { id: 'placements', label: 'Game Placements', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z' },
-  { id: 'campaigns', label: 'Direct Campaigns', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z' },
+  { id: 'placements', label: 'Game Ads', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z' },
+  { id: 'campaigns', label: 'Campaigns', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z' },
   { id: 'advertisers', label: 'Advertisers', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
   { id: 'providers', label: 'Ad Providers', icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9' },
   { id: 'creatives', label: 'Creative Library', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' },
   { id: 'reports', label: 'Reports', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+  { id: 'users', label: 'Users', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8' },
   { id: 'settings', label: 'Settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
 ];
 
 export default function AdminAdManagerPanel({ embedded = false }) {
   const [activeNav, setActiveNav] = useState('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigateTo = (id) => {
+    setActiveNav(id);
+    setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
+  };
   const [feedback, setFeedback] = useState(null);
   const [dataLoading, setDataLoading] = useState(true);
 
   const [overview, setOverview] = useState(null);
-  const [isDemoData, setIsDemoData] = useState(false);
   const [stats, setStats] = useState(null);
   const [warnings, setWarnings] = useState([]);
   const [upcomingOrExpiring, setUpcomingOrExpiring] = useState([]);
@@ -73,7 +80,6 @@ export default function AdminAdManagerPanel({ embedded = false }) {
       }
 
       setOverview(ov.overview || null);
-      setIsDemoData(Boolean(ov.isDemoModeData));
       setStats(ov.stats || null);
       setWarnings(ov.warnings || []);
       setUpcomingOrExpiring(ov.upcomingOrExpiringCampaigns || []);
@@ -243,114 +249,88 @@ export default function AdminAdManagerPanel({ embedded = false }) {
     await loadAllAdminData();
   };
 
-  const handleDemoAction = async (demoAction) => {
-    const res = await fetch('/api/admin/ads/placements', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ demoAction }),
-    });
-    if (!res.ok) {
-      notify('error', 'Failed to update demo data.');
-      return;
-    }
-    notify(
-      'success',
-      demoAction === 'clear'
-        ? 'Demo data cleared. Ready for clean production setup.'
-        : 'Demo advertisers, campaigns, and placement data restored.'
-    );
-    await loadAllAdminData();
-    window.dispatchEvent(new Event('gamiarc-ad-config-updated'));
+  const descriptions = {
+    overview: 'Monitor advertising performance, revenue and inventory across GamiArc.',
+    placements: 'Manage the existing desktop and mobile ad spaces for each game.',
+    campaigns: 'Create and manage direct advertising campaigns, creatives and schedules.',
+    advertisers: 'Manage your advertiser records and campaign relationships.',
+    creatives: 'Organize banner images and existing advertising creative assets.',
+    providers: 'Configure your advertising networks and check delivery and reporting status.',
+    reports: 'Review provider-reported earnings and direct campaign activity.',
+    users: 'Find player accounts and manage access across devices.',
+    settings: 'Manage global delivery modes, game defaults and advertising configuration.',
   };
-
   const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeNav)?.label || 'Overview';
 
   return (
-    <section
-      className={embedded ? 'w-full' : 'max-w-7xl mx-auto mb-16'}
-      aria-label="GamiArc Ad Manager"
-    >
-      <div className="rounded-2xl bg-[#0b0f1a] border border-white/10 overflow-hidden">
-        {/* Console Header */}
-        <div className="px-6 py-4 border-b border-white/10 bg-[#0e1526] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="text-[11px] text-[#64748b]">
-              Admin Center / Ad Manager / <span className="text-[#c4b5fd]">{currentNavLabel}</span>
-            </div>
-            <h2 className="text-lg font-bold text-white mt-0.5">{currentNavLabel}</h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {isDemoData ? (
-              <button
-                type="button"
-                onClick={() => handleDemoAction('clear')}
-                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-semibold text-amber-200"
-              >
-                Clear Demo Data
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => handleDemoAction('restore')}
-                className="px-3 py-1.5 rounded-lg bg-[#8b5cf6]/15 hover:bg-[#8b5cf6]/25 border border-[#8b5cf6]/35 text-xs font-semibold text-[#c4b5fd]"
-              >
-                Load Demo Data
-              </button>
-            )}
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#cbd5e1]">
-              Mode: <strong className="text-white uppercase">{settings?.globalMode || 'temporary'}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => loadAllAdminData()}
-              className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-[#cbd5e1]"
-            >
-              Refresh
-            </button>
-          </div>
+    <section className="ga-shell" aria-label="GamiArc Ad Manager">
+      <aside className={'ga-sidebar' + (mobileMenuOpen ? ' ga-menu-open' : '')} onKeyDown={e => { if (e.key === 'Escape') setMobileMenuOpen(false); }}>
+        <div className="ga-brand-row">
+        <div className="ga-brand">
+          <img src="/images/logo-gamiarc-website-by-subhra-prakash-mohanty-as-aiartz.webp" alt="" />
+          <div><strong>GamiArc</strong><small>Admin Center</small></div>
         </div>
-
-        {feedback && (
-          <div
-            className={`px-6 py-2.5 text-xs border-b ${
-              feedback.type === 'error'
-                ? 'bg-red-950/40 border-red-500/30 text-red-200'
-                : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
-            }`}
-          >
-            {feedback.text}
+        <button type="button" className="ga-mobile-menu" aria-expanded={mobileMenuOpen}
+          aria-controls="ga-dashboard-navigation" onClick={() => setMobileMenuOpen(open => !open)}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            {mobileMenuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+          </svg>
+          <span>{mobileMenuOpen ? 'Close' : 'Menu'}</span>
+        </button>
+        </div>
+        <div className="ga-nav-label">Management</div>
+        <nav id="ga-dashboard-navigation" className="ga-nav" aria-label="Dashboard navigation">
+          {NAV_ITEMS.map((item) => (
+            <button key={item.id} type="button" aria-current={activeNav === item.id ? 'page' : undefined}
+              onClick={() => navigateTo(item.id)}>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d={item.icon} />
+              </svg>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="ga-sidebar-footer">
+          <span>GamiArc administration</span>
+          <a href="/">← View website</a>
+        </div>
+      </aside>
+      <div className="ga-work">
+        <header className="ga-topbar">
+          <div className="ga-crumb">Admin Center / <strong>{currentNavLabel}</strong></div>
+          <div className="ga-actions">
+            <button type="button" className="ga-pill ga-test" onClick={async () => {
+              const response = await fetch('/api/admin/ads/auth', { method: 'DELETE' });
+              if (response.ok) window.location.reload();
+              else window.alert('Sign out failed. Please retry.');
+            }}>Sign out</button>
+            {activeNav !== 'users' && <>
+            <span className="ga-pill">{dataLoading ? 'Loading data' : 'Current data'}</span>
+            <span className="ga-pill">Mode: {settings?.globalMode || 'Unknown'}</span>
+            <button type="button" className="ga-button" disabled={dataLoading} onClick={() => loadAllAdminData()}>
+              {dataLoading ? 'Refreshing…' : 'Refresh'}
+            </button>
+            </>}
+            <a className="ga-button" href="/">View website ↗</a>
           </div>
-        )}
+        </header>
+        <div className="ga-body">
+          <div className="ga-heading">
+            <div><h1>{currentNavLabel}</h1><p>{descriptions[activeNav]}</p></div>
+          </div>
+          {feedback && (
+            <div role={feedback.type === 'error' ? 'alert' : 'status'} className={'ga-feedback ' + feedback.type}>{feedback.text}</div>
+          )}
+          <div className="ga-content" aria-busy={dataLoading}>
+            {activeNav === 'overview' && (
+              <div className="ga-quick" aria-label="Quick actions">
+                <button type="button" onClick={() => navigateTo('placements')}>Manage game ads →</button>
+                <button type="button" onClick={() => navigateTo('campaigns')}>View campaigns</button>
+                <button type="button" onClick={() => navigateTo('providers')}>Ad providers</button>
+              </div>
+            )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr]">
-          {/* Persistent Sidebar */}
-          <nav className="border-b lg:border-b-0 lg:border-r border-white/10 p-3 flex lg:flex-col gap-1 overflow-x-auto bg-[#090d16]">
-            {NAV_ITEMS.map((item) => {
-              const active = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveNav(item.id)}
-                  className={`px-3.5 py-2.5 rounded-lg text-xs font-medium text-left transition-colors flex items-center gap-2.5 flex-shrink-0 ${
-                    active
-                      ? 'bg-[#8b5cf6]/20 text-white border border-[#8b5cf6]/40'
-                      : 'text-[#94a3b8] hover:text-white hover:bg-white/[0.04] border border-transparent'
-                  }`}
-                >
-                  <svg className="w-4 h-4 flex-shrink-0 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d={item.icon} />
-                  </svg>
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Active Section */}
-          <div className="p-4 sm:p-6 min-w-0">
-            {dataLoading && !overview ? (
+            {activeNav === 'users' ? <UsersTab /> : dataLoading && !overview ? (
               <div className="text-xs text-[#94a3b8]">Loading Ad Manager...</div>
             ) : (
               <>
@@ -362,7 +342,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
                     upcomingOrExpiringCampaigns={upcomingOrExpiring}
                     warnings={warnings}
                     auditLog={auditLog}
-                    onNavigate={setActiveNav}
+                    onNavigate={navigateTo}
                     onFilterDateRange={loadAllAdminData}
                   />
                 )}
@@ -371,6 +351,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
                     placements={placements}
                     games={games}
                     campaigns={campaigns}
+                    creatives={creatives}
                     providers={providers}
                     onUpdatePlacement={handleUpdatePlacement}
                   />
@@ -431,6 +412,7 @@ export default function AdminAdManagerPanel({ embedded = false }) {
               </>
             )}
           </div>
+
         </div>
       </div>
     </section>

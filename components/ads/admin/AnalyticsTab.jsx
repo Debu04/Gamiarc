@@ -79,7 +79,7 @@ export default function AnalyticsTab({ overview, games = [], campaigns = [], onR
         <div className="px-4 py-3 border-b border-white/10 text-xs font-semibold text-white">
           Performance by Game
         </div>
-        <table className="w-full text-left text-xs">
+        <table className="ga-mobile-table w-full text-left text-xs">
           <thead className="bg-[#0b0f1a] text-[#94a3b8] uppercase text-[10px] tracking-wider border-b border-white/10">
             <tr>
               <th className="px-4 py-3">Game</th>
@@ -93,16 +93,16 @@ export default function AnalyticsTab({ overview, games = [], campaigns = [], onR
           <tbody className="divide-y divide-white/5">
             {visibleGames.map((g) => (
               <tr key={g.gameId}>
-                <td className="px-4 py-3 font-semibold text-white">{g.name}</td>
-                <td className="px-4 py-3 text-[#cbd5e1]">
+                <td data-label="Game" className="px-4 py-3 font-semibold text-white">{g.name}</td>
+                <td data-label="Provider revenue" className="px-4 py-3 text-[#cbd5e1]">
                   {g.providerRevenue === null ? 'Not available at game level' : g.providerRevenue.toFixed(2)}
                 </td>
-                <td className="px-4 py-3 font-mono text-white">{g.directImpressions}</td>
-                <td className="px-4 py-3 font-mono text-white">{g.directClicks}</td>
-                <td className="px-4 py-3 text-[#cbd5e1]">
+                <td data-label="Direct impressions" className="px-4 py-3 font-mono text-white">{g.directImpressions}</td>
+                <td data-label="Direct clicks" className="px-4 py-3 font-mono text-white">{g.directClicks}</td>
+                <td data-label="CTR" className="px-4 py-3 text-[#cbd5e1]">
                   {g.ctr === null ? 'N/A' : `${g.ctr.toFixed(2)}%`}
                 </td>
-                <td className="px-4 py-3 text-[#94a3b8]">{g.providerCoverage}</td>
+                <td data-label="Source" className="px-4 py-3 text-[#94a3b8]">{g.providerCoverage}</td>
               </tr>
             ))}
           </tbody>
@@ -117,7 +117,7 @@ export default function AnalyticsTab({ overview, games = [], campaigns = [], onR
         {campaigns.length === 0 ? (
           <div className="p-6 text-xs text-[#64748b] text-center">No direct campaigns recorded.</div>
         ) : (
-          <table className="w-full text-left text-xs">
+          <table className="ga-mobile-table w-full text-left text-xs">
             <thead className="bg-[#0b0f1a] text-[#94a3b8] uppercase text-[10px] tracking-wider border-b border-white/10">
               <tr>
                 <th className="px-4 py-3">Campaign</th>
@@ -130,11 +130,11 @@ export default function AnalyticsTab({ overview, games = [], campaigns = [], onR
             <tbody className="divide-y divide-white/5">
               {campaigns.map((c) => (
                 <tr key={c.id}>
-                  <td className="px-4 py-3 font-semibold text-white">{c.name}</td>
-                  <td className="px-4 py-3 text-[#94a3b8]">{c.advertiser}</td>
-                  <td className="px-4 py-3 font-mono text-white">{c.impressions || 0}</td>
-                  <td className="px-4 py-3 font-mono text-white">{c.clicks || 0}</td>
-                  <td className="px-4 py-3 font-mono text-[#cbd5e1]">
+                  <td data-label="Campaign" className="px-4 py-3 font-semibold text-white">{c.name}</td>
+                  <td data-label="Advertiser" className="px-4 py-3 text-[#94a3b8]">{c.advertiser}</td>
+                  <td data-label="Impressions" className="px-4 py-3 font-mono text-white">{c.impressions || 0}</td>
+                  <td data-label="Clicks" className="px-4 py-3 font-mono text-white">{c.clicks || 0}</td>
+                  <td data-label="Contracted / received" className="px-4 py-3 font-mono text-[#cbd5e1]">
                     {c.contractedAmount || 0} / {c.collectedAmount || 0}
                   </td>
                 </tr>

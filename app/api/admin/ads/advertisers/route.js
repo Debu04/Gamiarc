@@ -1,3 +1,4 @@
+import { readJson } from '../../../../../lib/ads/server/requestPolicy';
 import { NextResponse } from 'next/server';
 import { requireAdminRequest } from '../../../../../lib/ads/server/adminAuth';
 import { appendAuditLog, readAdDb, writeAdDb } from '../../../../../lib/ads/server/adStore';
@@ -32,7 +33,7 @@ export async function POST(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 65536);
     const name = String(body.name || '').trim();
     if (name.length < 2) {
       return NextResponse.json({ error: 'Advertiser name must be at least 2 characters.' }, { status: 400 });
@@ -70,7 +71,7 @@ export async function PATCH(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 65536);
     if (!body?.id) {
       return NextResponse.json({ error: 'Advertiser id is required.' }, { status: 400 });
     }

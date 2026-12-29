@@ -93,7 +93,8 @@ export default function FullscreenAdStage({
       {leftRail && (
         <div style={{ flexShrink: 0 }}>
           <AdSlot
-            placementId={`${leftRail.placementId}-fs`}
+            placementId={leftRail.placementId}
+            fullscreen
             gameId={gameId}
             position="fs-left-rail"
             format={leftRail.format}
@@ -121,7 +122,8 @@ export default function FullscreenAdStage({
       {rightRail && (
         <div style={{ flexShrink: 0 }}>
           <AdSlot
-            placementId={`${rightRail.placementId}-fs`}
+            placementId={rightRail.placementId}
+            fullscreen
             gameId={gameId}
             position="fs-right-rail"
             format={rightRail.format}

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import PlayerAccount from '../accounts/PlayerAccount';
 import UpcomingModal from '../common/UpcomingModal';
 
 export default function Navbar() {
@@ -68,7 +69,11 @@ export default function Navbar() {
             </Link>
             <button
               type="button"
-              onClick={(e) => openUpcoming(e, 'Leaderboards')}
+              onClick={(e) => {
+                if (process.env.NEXT_PUBLIC_LEADERBOARDS !== '1') return openUpcoming(e, 'Leaderboards');
+                const game = window.location.pathname.split('/')[2] || '';
+                window.location.assign('/leaderboards?game=' + encodeURIComponent(game));
+              }}
               className="text-sm font-medium transition-colors text-[#666] hover:text-white"
             >
               Leaderboards
@@ -107,23 +112,8 @@ export default function Navbar() {
                 className="bg-white/[0.05] border border-white/10 rounded-full py-2 pr-4 text-sm text-white focus:outline-none focus:border-[#2563eb]/60 focus:bg-white/[0.08] transition-all w-52 lg:w-60 placeholder:text-[#64748b] font-sans"
               />
             </form>
-            <button
-              type="button"
-              className="hidden md:block px-5 py-2 bg-white hover:bg-white/85 text-black font-semibold text-sm rounded-full transition-colors flex-shrink-0"
-            >
-              Sign In
-            </button>
-            <div
-              className="md:hidden w-8 h-8 rounded-full bg-gradient-to-br from-[#d4956a] to-[#b5723a] border border-[#8a5a2a]/60 flex items-center justify-center overflow-hidden hover:opacity-80 transition-opacity cursor-pointer"
-              title="Profile"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M14.5 5.5 C14.5 3.5 13 2 11.5 2 C9.5 2 8 3.8 8.5 6 C8.8 7.5 9.5 8.5 10.5 9.2 C9 9.8 7.5 10.8 6.5 12.5 C5.5 14 5 16 5 18 L5 22 L18 22 L18 18 C18 15.5 17 13 15.5 11.5 C14.5 10.5 13.5 10 12.5 9.5 C13.8 8.5 14.5 7.2 14.5 5.5 Z"
-                  fill="rgba(255,220,180,0.9)"
-                />
-              </svg>
-            </div>
+            <PlayerAccount />
+
           </div>
         </div>
       </header>

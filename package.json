@@ -5,17 +5,24 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:security": "node scripts/security-unit.mjs && node scripts/security-regression.mjs"
   },
   "dependencies": {
-    "next": "15.5.28",
-    "next": "14.2.35",
+    "jose": "^6.3.1",
+    "mysql2": "^3.27.0",
+    "next": "15.5.31",
+    "nodemailer": "11.4.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "sanitize-html": "2.19.0",
     "sharp": "0.35.5"
   },
   "overrides": {
     "postcss": "^8.5.32",
     "source-map-js": "^1.2.2"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

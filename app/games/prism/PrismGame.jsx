@@ -1,5 +1,7 @@
 'use client';
 
+import { beginRecord, finishRecord } from '../../../lib/records/client.mjs';
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import PrismBoard from './PrismBoard';
@@ -52,6 +54,7 @@ const PARTICLE_VECTORS = [
 ];
 
 export default function PrismGame() {
+  const recordOwner = useRef(null);
   const shellRef = useRef(null);
   const fxIdRef = useRef(1);
   const timersRef = useRef([]);
@@ -162,6 +165,7 @@ export default function PrismGame() {
       setFxItems([]);
       setBeams([]);
       setEmergedKeys(new Set());
+      recordOwner.current = beginRecord();
       setGameStatus('playing');
       setIsAnimating(false);
       setScreen('game');
@@ -190,6 +194,7 @@ export default function PrismGame() {
     setFxItems([]);
     setBeams([]);
     setEmergedKeys(new Set());
+    recordOwner.current = beginRecord();
     setGameStatus('playing');
     setIsAnimating(false);
     setScreen('game');
@@ -214,6 +219,7 @@ export default function PrismGame() {
     setFxItems([]);
     setBeams([]);
     setEmergedKeys(new Set());
+    recordOwner.current = beginRecord();
     setGameStatus('playing');
     setIsAnimating(false);
     setScreen('game');
@@ -242,6 +248,7 @@ export default function PrismGame() {
     setFxItems([]);
     setBeams([]);
     setEmergedKeys(new Set());
+    recordOwner.current = beginRecord();
     setGameStatus('playing');
     setIsAnimating(false);
     setScreen('game');
@@ -253,6 +260,7 @@ export default function PrismGame() {
     if (rushTimeLeft <= 0) {
       setGameStatus('lost');
       PrismAudio.fail();
+      finishRecord(recordOwner.current, 'prism', 'rush', score);
       const updated = updatePrismStats({
         timeRushScore: score,
         timeRushWave: rushWave,
@@ -498,6 +506,7 @@ export default function PrismGame() {
           PrismAudio.victory();
 
           if (mode === 'classic') {
+            finishRecord(recordOwner.current, 'prism', 'classic-' + classicLevelId, nextScore);
             const nextProg = saveClassicLevelResult(
               classicLevelId,
               nextScore,
@@ -525,6 +534,7 @@ export default function PrismGame() {
 
         // Check failure (out of moves or no valid moves remaining)
         if (nextMovesLeft <= 0 || !hasAnyValidMoves(nextBoard)) {
+          if (mode === 'rush') finishRecord(recordOwner.current, 'prism', 'rush', nextScore);
           setGameStatus('lost');
           PrismAudio.fail();
         }

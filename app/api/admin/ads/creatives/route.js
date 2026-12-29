@@ -1,10 +1,11 @@
+import { readJson } from '../../../../../lib/ads/server/requestPolicy';
 import { NextResponse } from 'next/server';
 import { requireAdminRequest } from '../../../../../lib/ads/server/adminAuth';
 import { appendAuditLog, readAdDb, writeAdDb } from '../../../../../lib/ads/server/adStore';
 import { isValidDestinationUrl } from '../../../../../lib/ads/server/directCampaignService';
 
-const ALLOWED_FORMATS = ['png', 'webp', 'jpg', 'jpeg', 'gif'];
-const MAX_DATA_URI_LENGTH = 2_100_000; // ~1.5 MB base64 image
+import { storeArtwork } from '../../../../../lib/ads/server/media';
+import { validateAdImage } from '../../../../../lib/ads/server/adImageValidation';
 
 export async function GET(request) {
   const auth = await requireAdminRequest(request);
@@ -35,7 +36,7 @@ export async function POST(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 2200000);
     const filename = String(body.filename || '').trim();
     const imageUrl = String(body.imageUrl || '').trim();
     const destinationUrl = String(body.destinationUrl || '/games').trim();
@@ -44,41 +45,25 @@ export async function POST(request) {
     if (!filename) {
       return NextResponse.json({ error: 'Creative name/filename is required.' }, { status: 400 });
     }
-    if (!ALLOWED_FORMATS.includes(format)) {
-      return NextResponse.json(
-        { error: 'Only safe raster image formats (PNG, WEBP, JPG, JPEG, GIF) are permitted.' },
-        { status: 400 }
-      );
+    if (format !== 'webp') {
+      return NextResponse.json({ error: 'Only WebP (.webp) images are accepted. Convert the image first.' }, { status: 400 });
     }
-
-    const isSafeDataUri = /^data:image\/(png|webp|jpeg|jpg|gif);base64,[A-Za-z0-9+/=]+$/.test(imageUrl);
-    const isSafeUrl = imageUrl.startsWith('https://') || (imageUrl.startsWith('/') && !imageUrl.startsWith('//'));
-
-    if (!imageUrl || (!isSafeDataUri && !isSafeUrl)) {
-      return NextResponse.json(
-        { error: 'Image must be a valid uploaded PNG/WEBP/JPG/GIF or an https:// or / URL.' },
-        { status: 400 }
-      );
-    }
-    if (isSafeDataUri && imageUrl.length > MAX_DATA_URI_LENGTH) {
-      return NextResponse.json(
-        { error: 'Uploaded image exceeds 1.5 MB limit.' },
-        { status: 400 }
-      );
-    }
+    const image = await validateAdImage(imageUrl);
+    if (image.error) return NextResponse.json({ error: image.error }, { status: 400 });
     if (!isValidDestinationUrl(destinationUrl)) {
       return NextResponse.json({ error: 'Invalid destination URL.' }, { status: 400 });
     }
 
+    const storedUrl = await storeArtwork(image);
     const db = readAdDb();
     const creative = {
       id: `crt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       filename,
       advertiser: String(body.advertiser || '').trim(),
       format,
-      width: Math.max(0, Number(body.width) || 160),
-      height: Math.max(0, Number(body.height) || 600),
-      imageUrl,
+      width: image.width || Math.max(1, Number(body.width) || 160),
+      height: image.height || Math.max(1, Number(body.height) || 600),
+      imageUrl: storedUrl,
       destinationUrl,
       altText: String(body.altText || filename).trim(),
       status: 'approved',
@@ -107,7 +92,7 @@ export async function PATCH(request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await readJson(request, 2200000);
     if (!body?.id) {
       return NextResponse.json({ error: 'Creative id is required.' }, { status: 400 });
     }

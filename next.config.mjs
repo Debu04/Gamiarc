@@ -1,17 +1,5 @@
 /** @type {import('next').NextConfig} */
 
-const ContentSecurityPolicy = `
-  default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval';
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' data: blob: https://images.unsplash.com https://lh3.googleusercontent.com;
-  font-src 'self' data: https://fonts.gstatic.com;
-  connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com;
-  frame-ancestors 'self';
-  base-uri 'self';
-  form-action 'self';
-`.replace(/\s{2,}/g, ' ').trim();
-
 const securityHeaders = [
   {
     key: 'X-DNS-Prefetch-Control',
@@ -23,7 +11,7 @@ const securityHeaders = [
   },
   {
     key: 'X-XSS-Protection',
-    value: '1; mode=block',
+    value: '0',
   },
   {
     key: 'X-Frame-Options',
@@ -41,16 +29,17 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
   },
-  {
-    key: 'Content-Security-Policy',
-    value: ContentSecurityPolicy,
-  },
+
 ];
 
 const nextConfig = {
+  distDir: process.env.GAMIARC_TEST_BUILD === '1' ? '.next-security' : '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   output: 'standalone',
+  outputFileTracingExcludes: {
+    '/**': ['./.gamiarc-data/ads-db.json', './.gamiarc-data/**/*', './.env*'],
+  },
   images: {
     remotePatterns: [
       {
@@ -65,6 +54,7 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
       {
         source: '/:path*',
         headers: securityHeaders,
@@ -83,11 +73,11 @@ const nextConfig = {
         destination: '/games/tic-tac-toe',
         permanent: true,
       },
-      {
+      ...(process.env.NEXT_PUBLIC_LEADERBOARDS === '1' ? [] : [{
         source: '/leaderboards',
         destination: '/games',
         permanent: false,
-      },
+      }]),
       {
         source: '/community',
         destination: '/games',

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { readWebpUpload } from '../../../lib/ads/adImagePolicy';
 
 const EMPTY_WIZARD = {
   name: '',
@@ -58,10 +59,17 @@ export default function CampaignsTab({
   const [form, setForm] = useState(EMPTY_WIZARD);
   const [viewingCampaign, setViewingCampaign] = useState(null);
   const [confirmArchiveId, setConfirmArchiveId] = useState(null);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia('(max-width: 900px)').matches) return;
+    const target = confirmArchiveId ? '.ga-campaign-confirm' : viewingCampaign ? '.ga-campaign-detail' : wizardOpen ? '.ga-campaign-wizard' : null;
+    if (target) document.querySelector(target)?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }, [wizardOpen, viewingCampaign, confirmArchiveId]);
 
   // Inline creative upload inside Step C
   const [uploadName, setUploadName] = useState('');
-  const [uploadFormat, setUploadFormat] = useState('webp');
+  const [uploadError, setUploadError] = useState('');
+  const [uploadDimensions, setUploadDimensions] = useState({ width: 160, height: 600 });
+  const uploadRequest = useRef(0);
   const [uploadDataUrl, setUploadDataUrl] = useState('');
 
   const filtered = useMemo(() => {
@@ -84,7 +92,10 @@ export default function CampaignsTab({
     });
   }, [campaigns, statusFilter, advertiserFilter, gameFilter]);
 
+  const clearUpload = () => { uploadRequest.current += 1; setUploadName(''); setUploadDataUrl(''); setUploadError(''); };
+
   const openCreate = () => {
+    clearUpload();
     setEditingId(null);
     setForm(EMPTY_WIZARD);
     setStep(1);
@@ -92,6 +103,7 @@ export default function CampaignsTab({
   };
 
   const openEdit = (cmp) => {
+    clearUpload();
     setEditingId(cmp.id);
     setForm({
       ...EMPTY_WIZARD,
@@ -134,32 +146,34 @@ export default function CampaignsTab({
     });
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['png', 'webp', 'jpg', 'jpeg', 'gif'].includes(ext || '')) return;
-    if (file.size > 1_500_000) return;
-
-    setUploadName(file.name);
-    setUploadFormat(ext);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setUploadDataUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    const request = ++uploadRequest.current;
+    e.target.value = '';
+    setUploadName('');
+    setUploadDataUrl('');
+    setUploadError('Checking WebP image…');
+    try {
+      const { dataUrl, width, height } = await readWebpUpload(file);
+      if (request !== uploadRequest.current) return;
+      setUploadName(file.name);
+      setUploadDataUrl(dataUrl);
+      setUploadDimensions({ width, height });
+      setUploadError('');
+    } catch (error) {
+      if (request === uploadRequest.current) setUploadError(error.message || 'Unable to read the WebP image.');
+    }
   };
 
   const handleSaveInlineCreative = async () => {
-    if (!uploadDataUrl || !uploadName) return;
+    if (!uploadDataUrl || !uploadName || uploadError) return;
     const created = await onCreateCreative?.({
       filename: uploadName,
       advertiser: form.advertiser,
-      format: uploadFormat,
-      width: 160,
-      height: 600,
+      format: 'webp',
+      width: uploadDimensions.width,
+      height: uploadDimensions.height,
       imageUrl: uploadDataUrl,
       destinationUrl: form.destinationUrl || '/games',
       altText: form.altText || 'Sponsored Advertisement',
@@ -259,7 +273,7 @@ export default function CampaignsTab({
 
       {/* 6-Step Create / Edit Wizard */}
       {wizardOpen && (
-        <div className="p-6 rounded-xl bg-[#111827] border border-[#8b5cf6]/45 space-y-5">
+        <div className="ga-campaign-wizard p-6 rounded-xl bg-[#111827] border border-[#8b5cf6]/45 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="text-sm font-bold text-white">
               {editingId ? 'Edit Direct Campaign' : 'Create Direct Campaign'}
@@ -486,15 +500,16 @@ export default function CampaignsTab({
               </div>
 
               <div className="p-4 rounded-xl bg-[#0b0f1a] border border-white/10 space-y-2">
-                <div className="text-xs font-semibold text-white">Or Upload New Banner Image (PNG/WEBP/JPG/GIF, ≤1.5MB)</div>
+                <div className="text-xs font-semibold text-white">Or Upload New WebP Banner (max 1.5 MB)</div>
                 <div className="flex flex-wrap items-center gap-3">
                   <input
                     type="file"
-                    accept="image/png,image/webp,image/jpeg,image/gif"
+                    accept=".webp,image/webp"
                     onChange={handleFileChange}
                     className="text-xs text-[#94a3b8]"
                   />
-                  {uploadDataUrl && (
+                  {uploadError && <p role="alert" className="ga-size-warning">{uploadError}</p>}
+                  {uploadDataUrl && !uploadError && (
                     <button
                       type="button"
                       onClick={handleSaveInlineCreative}
@@ -685,7 +700,9 @@ export default function CampaignsTab({
               <div className="text-[11px] text-[#94a3b8]">
                 {c.startDate} → {c.endDate || '∞'} · {c.contractedAmount} {currency} ({c.impressions || 0} imp)
               </div>
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="ga-mobile-campaign-actions flex flex-wrap gap-2 pt-1">
+                  <button type="button" onClick={() => setViewingCampaign(c)} className="px-2.5 py-1 rounded bg-white/5 text-[#94a3b8]">View</button>
+                  <button type="button" onClick={() => onCreate({ ...c, id: undefined, name: c.name + ' (Copy)', status: 'draft' })} className="px-2.5 py-1 rounded bg-white/5 text-[#94a3b8]">Duplicate</button>
                 <button type="button" onClick={() => openEdit(c)} className="px-2.5 py-1 rounded bg-[#8b5cf6]/20 text-[#c4b5fd] font-semibold">Edit</button>
                 <button type="button" onClick={() => onUpdate({ id: c.id, status: c.status === 'active' ? 'paused' : 'active' })} className="px-2.5 py-1 rounded bg-white/5 text-emerald-300">{c.status === 'active' ? 'Pause' : 'Activate'}</button>
                 {c.status !== 'archived' && <button type="button" onClick={() => setConfirmArchiveId(c.id)} className="px-2.5 py-1 rounded bg-white/5 text-amber-300">Archive</button>}
@@ -797,7 +814,7 @@ export default function CampaignsTab({
       )}
 
       {viewingCampaign && (
-        <div className="p-5 rounded-xl bg-[#111827] border border-white/15 space-y-2 text-xs">
+        <div className="ga-campaign-detail p-5 rounded-xl bg-[#111827] border border-white/15 space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-bold text-white">{viewingCampaign.name}</h4>
             <button
@@ -819,7 +836,7 @@ export default function CampaignsTab({
       )}
 
       {confirmArchiveId && (
-        <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-500/40 flex items-center justify-between">
+        <div className="ga-campaign-confirm p-4 rounded-xl bg-amber-950/30 border border-amber-500/40 flex items-center justify-between">
           <span className="text-xs text-amber-200">Archive this campaign? Delivery will stop immediately.</span>
           <div className="flex gap-2">
             <button

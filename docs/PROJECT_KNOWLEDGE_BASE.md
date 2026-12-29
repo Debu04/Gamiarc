@@ -1,5 +1,7 @@
 # GamiArc — Complete Project Knowledge Base & Architecture Reference
 
+> **Current administration work (25 December 2026):** Read [GAMIARC_ADMIN_HANDOFF.md](GAMIARC_ADMIN_HANDOFF.md) before working on the Admin Center, Ad Manager, WebP uploads, mobile dashboard or MySQL integration. It records implemented changes, source files, verified tests and production blockers. Player localStorage remains separate from the advertising JSON store; Hostinger MySQL scripts are prepared but not connected to the runtime. Older directory lists and historical design discussions are reference only.
+
 > **Confidentiality Notice**: This file is maintained strictly for developer reference inside the private GitHub repository. Next.js does not serve the `/docs` directory to the public; only files inside `/public` are exposed to web clients.
 
 ---

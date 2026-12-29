@@ -1,5 +1,7 @@
 'use client';
 
+import { beginRecord, finishRecord } from '../../../lib/records/client.mjs';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { loadGameData, saveGameData } from '../../../lib/storage';
@@ -408,6 +410,7 @@ export default function ZenSudokuGame() {
   const [showHintExplain, setShowHintExplain]   = useState(null);
   const [statsDiffTab, setStatsDiffTab]         = useState('medium');
   const [toast, setToast]                       = useState(null);
+  const recordOwner = useRef(null);
   const fsOverlayRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useGameFullscreen(fsOverlayRef);
 
@@ -596,6 +599,7 @@ export default function ZenSudokuGame() {
     setMistakes(0);
     setHintsUsed(0);
     setHintCell(null);
+    recordOwner.current = beginRecord();
     setGameComplete(false);
     setIsNewRecord(false);
     setNewAchievements([]);
@@ -714,6 +718,7 @@ export default function ZenSudokuGame() {
     const hint = getSmartHint(board, solution, notes);
     if (!hint) { showToast('No hints available — puzzle may be complete!', 'info'); return; }
 
+    recordOwner.current = null; // Hints also disqualify the final filled cell.
     setHintsUsed(h => h + 1);
     setSelected(hint.index);
     setHintCell(hint.index);
@@ -752,6 +757,9 @@ export default function ZenSudokuGame() {
 
     clearInterval(timerRef.current);
     setGameComplete(true);
+    if (mode === 'classic' && hintsUsed === 0 && solution && b.length === 81) {
+      finishRecord(recordOwner.current, 'sudoku', difficulty, timer * 1000);
+    }
     playSudokuSound('win', soundEnabled, audioCtxRef);
     vibrate([50, 30, 100, 30, 150]);
 

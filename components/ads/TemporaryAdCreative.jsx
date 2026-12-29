@@ -3,57 +3,19 @@
 import React from 'react';
 import Link from 'next/link';
 
-const CREATIVES = {
-  ludo: {
-    accent: '#06b6d4',
-    title: 'GamiArc Arcade',
-    subtitle: 'Instant browser games. Zero downloads.',
-    cta: 'Browse Games',
-    href: '/games',
-  },
-  sudoku: {
-    accent: '#3b82f6',
-    title: 'Daily Brain Training',
-    subtitle: 'Challenge yourself with Nexus & Prism.',
-    cta: 'Play Puzzles',
-    href: '/games/nexus',
-  },
-  'tic-tac-toe': {
-    accent: '#818cf8',
-    title: 'More Strategy Hits',
-    subtitle: 'Try 1–8 player Neon Ludo free.',
-    cta: 'Play Ludo',
-    href: '/games/ludo',
-  },
-  nexus: {
-    accent: '#00f0ff',
-    title: 'Shift Gravity Next',
-    subtitle: '48 physics chambers await you.',
-    cta: 'Play Now',
-    href: '/games/gravity-shift',
-  },
-  'gravity-shift': {
-    accent: '#00e5ff',
-    title: 'Fuse the Spectrum',
-    subtitle: 'Try Prism Color Fusion on GamiArc.',
-    cta: 'Play Prism',
-    href: '/games/prism',
-  },
-  prism: {
-    accent: '#a855f7',
-    title: 'Zen Sudoku Daily',
-    subtitle: '5 difficulty tiers. 100% free.',
-    cta: 'Play Sudoku',
-    href: '/games/sudoku',
-  },
+const FALLBACK_CREATIVE = {
+  accent: '#06b6d4',
+  title: 'GamiArc Arcade',
+  subtitle: 'Instant browser games. Zero downloads.',
+  cta: 'Browse Games',
+  href: '/games',
 };
 
 /**
  * TemporaryAdCreative
  *
- * House-ad creative rendered in `temporary` mode so reserved ad slots
- * are clearly visible on desktop side rails and mobile top banners without
- * loading external ad scripts or making network requests.
+ * Renders the placement's configured house/custom banner creative from the
+ * Ad Manager database (image, title, subtitle, CTA, destination URL).
  */
 export default function TemporaryAdCreative({
   placementId,
@@ -62,21 +24,21 @@ export default function TemporaryAdCreative({
   format,
   customAd = null,
 }) {
-  const defaultCreative = CREATIVES[gameId] || CREATIVES.ludo;
   const creative =
     customAd && customAd.enabled && (customAd.title || customAd.imageUrl)
       ? {
-          accent: customAd.accentColor || defaultCreative.accent,
-          title: customAd.title || defaultCreative.title,
+          accent: customAd.accentColor || FALLBACK_CREATIVE.accent,
+          title: customAd.title || FALLBACK_CREATIVE.title,
           subtitle: customAd.subtitle || '',
           cta: customAd.ctaText || 'Learn More',
-          href: customAd.linkUrl || '/games',
+          href: customAd.linkUrl || customAd.destinationUrl || '/games',
           imageUrl: customAd.imageUrl || '',
           isExternal: Boolean(
-            customAd.linkUrl && /^https?:\/\//i.test(customAd.linkUrl)
+            (customAd.linkUrl || customAd.destinationUrl) &&
+              /^https?:\/\//i.test(customAd.linkUrl || customAd.destinationUrl)
           ),
         }
-      : { ...defaultCreative, imageUrl: '', isExternal: false };
+      : { ...FALLBACK_CREATIVE, imageUrl: '', isExternal: false };
   const isVertical =
     typeof format?.height === 'number' &&
     typeof format?.width === 'number' &&

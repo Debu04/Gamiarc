@@ -1,31 +1,18 @@
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
+import { readReceipt } from '../../../../lib/ads/server/adReceipt';
+import { clientId, readJson, validOrigin, withinLimit } from '../../../../lib/ads/server/requestPolicy';
 import { recordAdEvent } from '../../../../lib/ads/server/directCampaignService';
 
 export async function POST(request) {
   try {
-    const body = await request.json();
-    const forwarded = request.headers.get('x-forwarded-for') || '';
-    const ip = forwarded.split(',')[0].trim() || 'local';
-    const ua = request.headers.get('user-agent') || '';
-
-    // Privacy-conscious ephemeral hash for deduplication (no raw IP/PII stored)
-    const clientKey = crypto
-      .createHash('sha256')
-      .update(`${ip}|${ua}`)
-      .digest('hex')
-      .slice(0, 16);
-
-    const res = recordAdEvent({
-      type: body?.type,
-      campaignId: String(body?.campaignId || ''),
-      gameId: String(body?.gameId || ''),
-      placementId: String(body?.placementId || ''),
-      position: String(body?.position || ''),
-      deviceType: String(body?.deviceType || 'desktop'),
-      clientKey,
-    });
-
+    if (!validOrigin(request)) return NextResponse.json({ ok: false }, { status: 403 });
+    if (!withinLimit('track:' + clientId(request), process.env.GAMIARC_TRUST_PROXY === '1' ? 120 : 3000)) {
+      return NextResponse.json({ ok: false }, { status: 429 });
+    }
+    const body = await readJson(request, 4096);
+    const receipt = readReceipt(request, body.receipt);
+    if (!receipt) return NextResponse.json({ ok: false }, { status: 400 });
+    const res = recordAdEvent({ ...receipt, type: body.type, clientKey: clientId(request, true) });
     if (!res.ok) {
       return NextResponse.json({ ok: false, reason: res.reason }, { status: 400 });
     }
